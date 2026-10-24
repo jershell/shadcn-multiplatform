@@ -42,6 +42,7 @@ import com.github.jershell.shadcn.components.typography.P
 import com.github.jershell.shadcn.components.typography.Small
 import com.github.jershell.shadcn.demoapp.generated.resources.Res
 import com.github.jershell.shadcn.demoapp.generated.resources.sidebar_24
+import com.github.jershell.shadcn.demoapp.generated.resources.sidebar_a_longer_label_that_wraps_onto_two_lines_when_the
 import com.github.jershell.shadcn.demoapp.generated.resources.sidebar_acme
 import com.github.jershell.shadcn.demoapp.generated.resources.sidebar_acme_inc
 import com.github.jershell.shadcn.demoapp.generated.resources.sidebar_api
@@ -49,6 +50,7 @@ import com.github.jershell.shadcn.demoapp.generated.resources.sidebar_basic
 import com.github.jershell.shadcn.demoapp.generated.resources.sidebar_collapsed_keeps_icons_only_scroll_position_survi
 import com.github.jershell.shadcn.demoapp.generated.resources.sidebar_collapsible_to_icons
 import com.github.jershell.shadcn.demoapp.generated.resources.sidebar_content_pane_on_the_left_of_the_right_sidebar
+import com.github.jershell.shadcn.demoapp.generated.resources.sidebar_custom_height
 import com.github.jershell.shadcn.demoapp.generated.resources.sidebar_docs
 import com.github.jershell.shadcn.demoapp.generated.resources.sidebar_floating
 import com.github.jershell.shadcn.demoapp.generated.resources.sidebar_header_content_with_groups_label_menu_button_ite
@@ -61,6 +63,7 @@ import com.github.jershell.shadcn.demoapp.generated.resources.sidebar_inset_cont
 import com.github.jershell.shadcn.demoapp.generated.resources.sidebar_inset_right_side
 import com.github.jershell.shadcn.demoapp.generated.resources.sidebar_item_one
 import com.github.jershell.shadcn.demoapp.generated.resources.sidebar_item_two
+import com.github.jershell.shadcn.demoapp.generated.resources.sidebar_items_can_be_taller_to_fit_two_line_labels
 import com.github.jershell.shadcn.demoapp.generated.resources.sidebar_more_actions
 import com.github.jershell.shadcn.demoapp.generated.resources.sidebar_november
 import com.github.jershell.shadcn.demoapp.generated.resources.sidebar_october
@@ -98,6 +101,7 @@ fun DemoSidebar() {
     val s_sidebar_docs = stringResource(Res.string.sidebar_docs)
     val s_sidebar_playground = stringResource(Res.string.sidebar_playground)
     val s_sidebar_platform = stringResource(Res.string.sidebar_platform)
+    val s_sidebar_a_longer_label = stringResource(Res.string.sidebar_a_longer_label_that_wraps_onto_two_lines_when_the)
     Column(
         modifier = Modifier.fillMaxWidth(),
         verticalArrangement = Arrangement.spacedBy(24.dp),
@@ -248,6 +252,39 @@ fun DemoSidebar() {
                 }
                 SidebarInset(modifier = Modifier.weight(0.65f)) {
                     PlaceholderPane(stringResource(Res.string.sidebar_collapsed_keeps_icons_only_scroll_position_survi))
+                }
+            }
+        }
+
+        DemoSection(
+            title = stringResource(Res.string.sidebar_custom_height),
+            description = stringResource(Res.string.sidebar_items_can_be_taller_to_fit_two_line_labels),
+        ) {
+            var selected by remember { mutableStateOf("docs") }
+            Row(modifier = Modifier.height(220.dp)) {
+                Sidebar(modifier = Modifier.weight(0.35f)) {
+                    Content {
+                        Group {
+                            Menu {
+                                Button(
+                                    label = s_sidebar_a_longer_label,
+                                    onClick = { selected = "docs" },
+                                    isSelected = selected == "docs",
+                                    icon = { SidebarIcon(Lucide.FileText) },
+                                    height = 48.dp,
+                                    maxLines = 2,
+                                )
+                                Button(
+                                    label = s_sidebar_settings,
+                                    onClick = { },
+                                    icon = { SidebarIcon(Lucide.Settings) },
+                                )
+                            }
+                        }
+                    }
+                }
+                SidebarInset(modifier = Modifier.weight(0.65f)) {
+                    PlaceholderPane(stringResource(Res.string.sidebar_page_content))
                 }
             }
         }

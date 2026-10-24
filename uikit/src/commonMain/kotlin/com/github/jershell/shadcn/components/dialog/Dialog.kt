@@ -88,6 +88,7 @@ interface DialogScope {
  * @param showCloseButton Whether the close (X) button is rendered in the top end corner.
  * @param contentPadding Inner padding of the panel; defaults to the shadcn `p-6`,
  *   pass `0.dp` for edge-to-edge panels (e.g. command palettes).
+ * @param maxWidth Maximum width of the panel; defaults to the shadcn `sm:max-w-lg`.
  * @param content Panel content, laid out vertically.
  */
 @Composable
@@ -98,6 +99,7 @@ fun Dialog(
     properties: DialogProperties = DialogProperties(),
     showCloseButton: Boolean = true,
     contentPadding: Dp = TwDimensions.paddingPxToken6, // p-6
+    maxWidth: Dp = TwDimensions.maxWidthMaxWLg, // sm:max-w-lg
     content: @Composable DialogScope.() -> Unit,
 ) {
     val currentOnOpenChange by rememberUpdatedState(onOpenChange)
@@ -130,6 +132,7 @@ fun Dialog(
                 modifier = modifier,
                 showCloseButton = showCloseButton,
                 contentPadding = contentPadding,
+                maxWidth = maxWidth,
                 onClose = { currentOnOpenChange(false) },
                 content = { scope.content() },
             )
@@ -156,6 +159,7 @@ internal fun DialogPanelBox(
     modifier: Modifier = Modifier,
     showCloseButton: Boolean,
     contentPadding: Dp,
+    maxWidth: Dp = TwDimensions.maxWidthMaxWLg, // sm:max-w-lg
     onClose: () -> Unit,
     content: @Composable DialogScope.() -> Unit,
 ) {
@@ -183,7 +187,7 @@ internal fun DialogPanelBox(
     ) {
         Box(
             modifier = modifier
-                .widthIn(max = TwDimensions.maxWidthMaxWLg) // sm:max-w-lg
+                .widthIn(max = maxWidth) // sm:max-w-lg
                 .fillMaxWidth()
                 .clip(shape)
                 .shadow(

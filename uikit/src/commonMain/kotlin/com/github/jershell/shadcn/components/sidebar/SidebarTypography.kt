@@ -7,6 +7,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.sp
 import com.composeunstyled.theme.Theme
 import com.github.jershell.shadcn.theme.ColorProps
@@ -27,11 +28,15 @@ internal fun SidebarText(
     style: SidebarTextStyle,
     modifier: Modifier = Modifier,
     fontWeight: FontWeight? = null,
+    maxLines: Int = Int.MAX_VALUE,
+    overflow: TextOverflow = TextOverflow.Clip,
 ) {
     BasicText(
         text = text,
         modifier = modifier,
         style = textStyle(style, fontWeight),
+        maxLines = maxLines,
+        overflow = overflow,
     )
 }
 

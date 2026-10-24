@@ -18,6 +18,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.composeunstyled.UnstyledIcon
 import com.composeunstyled.theme.Theme
@@ -97,6 +99,8 @@ internal fun SidebarMenuButton(
     isSelected: Boolean = false,
     variant: SidebarMenuButtonVariant = SidebarMenuButtonVariant.Default,
     size: SidebarMenuButtonSize = SidebarMenuButtonSize.Default,
+    height: Dp? = null,
+    maxLines: Int = 1,
     icon: (@Composable () -> Unit)? = null,
 ) {
     val sidebarState = requireSidebarState()
@@ -104,7 +108,7 @@ internal fun SidebarMenuButton(
     val radiusMd = Theme[DimProps][DimTokens.radiusMd]
     val borderWidth = Theme[DimProps][DimTokens.borderWidth]
 
-    val height = when (size) {
+    val resolvedHeight = height ?: when (size) {
         SidebarMenuButtonSize.Default -> SidebarDefaults.MenuButtonHeight
         SidebarMenuButtonSize.Sm -> SidebarDefaults.MenuButtonHeightSm
         SidebarMenuButtonSize.Lg -> SidebarDefaults.MenuButtonHeightLg
@@ -120,12 +124,12 @@ internal fun SidebarMenuButton(
     val buttonModifier = modifier
         .then(
             if (sidebarState.isIconCollapsed) {
-                Modifier.width(height)
+                Modifier.width(resolvedHeight)
             } else {
                 Modifier.fillMaxWidth()
             },
         )
-        .height(height)
+        .height(resolvedHeight)
         .then(
             if (variant == SidebarMenuButtonVariant.Outline) {
                 Modifier.border(borderWidth, sidebarBorder, shape)
@@ -145,7 +149,7 @@ internal fun SidebarMenuButton(
                 Box(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .height(height),
+                        .height(resolvedHeight),
                     contentAlignment = Alignment.Center,
                 ) {
                     SidebarMenuButtonIcon(
@@ -173,6 +177,8 @@ internal fun SidebarMenuButton(
                     SidebarText(
                         text = label,
                         style = textStyle,
+                        maxLines = maxLines,
+                        overflow = TextOverflow.Ellipsis,
                     )
                 }
             }
@@ -303,6 +309,8 @@ internal fun SidebarMenuSubButton(
     enabled: Boolean = true,
     isSelected: Boolean = false,
     size: SidebarMenuSubButtonSize = SidebarMenuSubButtonSize.Md,
+    height: Dp? = null,
+    maxLines: Int = 1,
 ) {
     val sidebarState = requireSidebarState()
     if (sidebarState.isIconCollapsed) return
@@ -317,7 +325,7 @@ internal fun SidebarMenuSubButton(
         onClick = onClick,
         modifier = modifier
             .fillMaxWidth()
-            .height(SidebarDefaults.MenuButtonHeightSm),
+            .height(height ?: SidebarDefaults.MenuButtonHeightSm),
         enabled = enabled,
         isSelected = isSelected,
         shape = RoundedCornerShape(radiusMd),
@@ -329,7 +337,12 @@ internal fun SidebarMenuSubButton(
                 horizontalArrangement = Arrangement.spacedBy(SidebarDefaults.ContentPadding),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                SidebarText(text = label, style = textStyle)
+                SidebarText(
+                    text = label,
+                    style = textStyle,
+                    maxLines = maxLines,
+                    overflow = TextOverflow.Ellipsis,
+                )
             }
         },
     )

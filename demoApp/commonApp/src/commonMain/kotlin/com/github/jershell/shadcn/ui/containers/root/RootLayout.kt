@@ -1,27 +1,34 @@
 package com.github.jershell.shadcn.ui.containers.root
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
+import androidx.compose.foundation.layout.width
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.navigation3.runtime.NavBackStack
 import androidx.navigation3.runtime.NavKey
 import com.composeunstyled.theme.Theme
-import com.github.jershell.features.root.ToolBar
+import com.github.jershell.shadcn.ui.containers.ToolBar
 import com.github.jershell.shadcn.components.sidebar.Sidebar
 import com.github.jershell.shadcn.components.sidebar.SidebarCollapsible
 import com.github.jershell.shadcn.components.sidebar.SidebarProvider
 import com.github.jershell.shadcn.components.typography.H4
+import com.github.jershell.shadcn.components.typography.Small
 import com.github.jershell.shadcn.theme.ColorProps
 import com.github.jershell.shadcn.theme.ColorTokens
+import com.github.jershell.shadcn.ui.components.GithubButton
 import com.github.jershell.shadcn.ui.navigation.Component
 import com.github.jershell.shadcn.ui.navigation.ComponentsRegistry
 import com.github.jershell.shadcn.ui.navigation.Icons
@@ -32,8 +39,9 @@ import com.github.jershell.shadcn.demoapp.generated.resources.root_layout_compon
 import com.github.jershell.shadcn.demoapp.generated.resources.root_layout_icons
 import com.github.jershell.shadcn.demoapp.generated.resources.root_layout_overview
 import com.github.jershell.shadcn.demoapp.generated.resources.root_layout_shadcn_for_compose
-import com.github.jershell.shadcn.demoapp.generated.resources.root_layout_text_in_footer
 import org.jetbrains.compose.resources.stringResource
+import com.github.jershell.shadcn.demoapp.generated.BuildConfig
+import com.github.jershell.shadcn.demoapp.generated.resources.sidebar_sdk_version
 
 @Composable
 fun RootLayout(navStack: NavBackStack<NavKey>, content: @Composable () -> Unit) {
@@ -107,7 +115,11 @@ fun RootLayout(navStack: NavBackStack<NavKey>, content: @Composable () -> Unit) 
                 }
                 Footer {
                     if (isExpanded) {
-                        H4(stringResource(Res.string.root_layout_text_in_footer))
+                        Row (Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.Center) {
+                            GithubButton()
+                            Spacer(Modifier.width(8.dp))
+                            Small(stringResource(Res.string.sidebar_sdk_version, BuildConfig.SDK_VERSION))
+                        }
                     }
                 }
             }

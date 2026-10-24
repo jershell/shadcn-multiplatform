@@ -455,9 +455,11 @@
                     <string name="dialog_global_imperative_dialogs_render_into_the_dialog">Global imperative dialogs render into the DialogHost inside ShadcnUI and can be shown from anywhere, including non-composable code.</string>
                     <string name="dialog_just_kidding">Just kidding.</string>
                     <string name="dialog_make_changes_to_your_profile_here_click_save_whe">Make changes to your profile here. Click save when you&apos;re done.</string>
+                    <string name="dialog_max_width">Max Width</string>
                     <string name="dialog_name">Name</string>
                     <string name="dialog_open_dialog">Open Dialog</string>
                     <string name="dialog_open_form_dialog">Open Form Dialog</string>
+                    <string name="dialog_open_narrow_dialog">Open Narrow Dialog</string>
                     <string name="dialog_opens_right_after_the_first_one">Opens right after the first one.</string>
                     <string name="dialog_queue">Queue</string>
                     <string name="dialog_queue_three_dialogs">Queue Three Dialogs</string>
@@ -466,6 +468,7 @@
                     <string name="dialog_second">Second</string>
                     <string name="dialog_show_alert">Show Alert</string>
                     <string name="dialog_the_host_renders_dialogs_one_at_a_time_fifo_the">The host renders dialogs one at a time (FIFO): the next dialog opens after the current one finishes its exit animation.</string>
+                    <string name="dialog_the_panel_is_capped_at_the_max_width_prop_the_default">The panel is capped at the maxWidth prop. The default is sm:max-w-lg (512dp); here it is narrowed to 320dp.</string>
                     <string name="dialog_this_will_permanently_remove_your_account_and_al">This will permanently remove your account and all of its data. This action cannot be undone.</string>
                     <string name="dialog_usage">Usage:</string>
                     <string name="dialog_username">Username</string>
@@ -548,6 +551,7 @@
                     <string name="field_we_will_send_confirmations_to_this_address">We will send confirmations to this address.</string>
                     <string name="field_you_example_com">you@example.com</string>
                     <string name="field_zip">Zip</string>
+                    <string name="github_link">GitHub</string>
                     <string name="icons_icons">Icons</string>
                     <string name="icons_loading_icons">Loading icons…</string>
                     <string name="icons_search_icons">Search icons…</string>
@@ -839,12 +843,19 @@
                     <string name="select_usage">Usage:</string>
                     <string name="separator_billing">Billing</string>
                     <string name="separator_blog">Blog</string>
+                    <string name="separator_dash">Dash</string>
                     <string name="separator_docs">Docs</string>
+                    <string name="separator_dot">Dot</string>
                     <string name="separator_horizontal">Horizontal</string>
                     <string name="separator_profile">Profile</string>
                     <string name="separator_separates_content_in_horizontal_layouts">Separates content in horizontal layouts.</string>
                     <string name="separator_separates_content_in_vertical_layouts">Separates content in vertical layouts.</string>
+                    <string name="separator_solid">Solid</string>
                     <string name="separator_source">Source</string>
+                    <string name="separator_styles">Styles</string>
+                    <string name="separator_styles_drawn_as_solid_dashed_or_dotted">Drawn as a solid, dashed or dotted line.</string>
+                    <string name="separator_thickness">Thickness</string>
+                    <string name="separator_thickness_set_the_line_thickness_with_the_thick">Set the line thickness with the thickness parameter.</string>
                     <string name="separator_usage">Usage:</string>
                     <string name="separator_vertical">Vertical</string>
                     <string name="sheet_done">Done</string>
@@ -860,6 +871,7 @@
                     <string name="sheet_the_same_configuration_sliding_from_the_left_edg">The same configuration, sliding from the left edge.</string>
                     <string name="sheet_usage">Usage:</string>
                     <string name="sidebar_24">24</string>
+                    <string name="sidebar_a_longer_label_that_wraps_onto_two_lines_when_the">A longer label that wraps onto two lines when the item is tall enough.</string>
                     <string name="sidebar_acme">Acme</string>
                     <string name="sidebar_acme_inc">Acme Inc.</string>
                     <string name="sidebar_api">API</string>
@@ -867,6 +879,7 @@
                     <string name="sidebar_collapsed_keeps_icons_only_scroll_position_survi">Collapsed keeps icons only; scroll position survives clicks.</string>
                     <string name="sidebar_collapsible_to_icons">Collapsible to icons</string>
                     <string name="sidebar_content_pane_on_the_left_of_the_right_sidebar">Content pane on the left of the right sidebar</string>
+                    <string name="sidebar_custom_height">Custom Height &amp; Wrapping</string>
                     <string name="sidebar_docs">Docs</string>
                     <string name="sidebar_floating">Floating</string>
                     <string name="sidebar_header_content_with_groups_label_menu_button_ite">Header, Content with groups (Label, Menu, Button, Item with Badge/Action/Sub) and Footer.</string>
@@ -879,6 +892,7 @@
                     <string name="sidebar_inset_right_side">Inset, right side</string>
                     <string name="sidebar_item_one">Item one</string>
                     <string name="sidebar_item_two">Item two</string>
+                    <string name="sidebar_items_can_be_taller_to_fit_two_line_labels">Items can be made taller (height) to fit two-line labels (maxLines); text ellipsizes beyond maxLines.</string>
                     <string name="sidebar_more_actions">More actions</string>
                     <string name="sidebar_november">November</string>
                     <string name="sidebar_october">October</string>
@@ -886,6 +900,7 @@
                     <string name="sidebar_platform">Platform</string>
                     <string name="sidebar_playground">Playground</string>
                     <string name="sidebar_reports">Reports</string>
+                    <string name="sidebar_sdk_version">SDK v%1$s</string>
                     <string name="sidebar_search">Search</string>
                     <string name="sidebar_settings">Settings</string>
                     <string name="sidebar_sidebarcollapsible_icon_trigger_panelleft_icon_o">SidebarCollapsible.Icon: Trigger (PanelLeft icon) or the clickable edge rail folds the sidebar down to icon buttons.</string>
@@ -1255,6 +1270,9 @@
     <string name="table_hover_description">rowHoverBackground / cellHoverBackground highlight the row and the cell under the mouse (off by default, here muted/50 like shadcn hover:bg-muted/50); onRowHover / onCellHover report enter and leave.</string>
     <string name="table_hover_none">Hover a row…</string>
     <string name="table_hover_state">Row %1$d (%2$s), column \"%3$s\"</string>
+    <string name="table_click">Row &amp; cell click</string>
+    <string name="table_click_description">onRowClick / onCellClick report the tapped row and cell; tapping a button inside a cell does not fire them.</string>
+    <string name="table_clicked">Clicked %1$s — cell %2$s</string>
     <string name="table_drag_grip">Grip</string>
     <string name="table_drag_row">Row</string>
     <string name="table_drag_both">Grip + row</string>

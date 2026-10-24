@@ -90,6 +90,17 @@ smallest overlap.
 - [ ] Verify the color difference reported by the master (all colors from tokens,
       matching shadcn neutral: track=muted=neutral-100, range/thumb-border=primary=neutral-900)
 
+## Sidebar — deferred niceties
+
+- [x] Parameterize the menu item height: `SidebarDefaults.MenuButtonHeight` (and
+      `MenuButtonHeightSm/Lg`) are fixed `internal` constants, so callers cannot set a
+      base height for items (e.g. to fit two-line labels without truncation). Expose a
+      height/size parameter on `SidebarMenuScope.Button` (and sub-button) and thread it
+      through `SidebarMenuButton` instead of the hardcoded `when (size)` lookup. Labels
+      are truncated (`overflow = Ellipsis`). Done: `height: Dp?` and `maxLines: Int`
+      (default 1) added to `Button`/sub-`Button`; `height = null` falls back to the
+      size-based default.
+
 ## Button — deferred niceties (parity with the reference)
 
 - [ ] `has-[>svg]` paddings: with an icon present, default→px-3, xs→px-1.5, sm→px-2.5,

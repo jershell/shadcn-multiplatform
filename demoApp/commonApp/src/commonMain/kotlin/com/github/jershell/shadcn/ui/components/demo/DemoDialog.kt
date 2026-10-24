@@ -49,9 +49,11 @@ import com.github.jershell.shadcn.demoapp.generated.resources.dialog_first
 import com.github.jershell.shadcn.demoapp.generated.resources.dialog_global_imperative_dialogs_render_into_the_dialog
 import com.github.jershell.shadcn.demoapp.generated.resources.dialog_just_kidding
 import com.github.jershell.shadcn.demoapp.generated.resources.dialog_make_changes_to_your_profile_here_click_save_whe
+import com.github.jershell.shadcn.demoapp.generated.resources.dialog_max_width
 import com.github.jershell.shadcn.demoapp.generated.resources.dialog_name
 import com.github.jershell.shadcn.demoapp.generated.resources.dialog_open_dialog
 import com.github.jershell.shadcn.demoapp.generated.resources.dialog_open_form_dialog
+import com.github.jershell.shadcn.demoapp.generated.resources.dialog_open_narrow_dialog
 import com.github.jershell.shadcn.demoapp.generated.resources.dialog_opens_right_after_the_first_one
 import com.github.jershell.shadcn.demoapp.generated.resources.dialog_queue
 import com.github.jershell.shadcn.demoapp.generated.resources.dialog_queue_three_dialogs
@@ -60,6 +62,7 @@ import com.github.jershell.shadcn.demoapp.generated.resources.dialog_saved
 import com.github.jershell.shadcn.demoapp.generated.resources.dialog_second
 import com.github.jershell.shadcn.demoapp.generated.resources.dialog_show_alert
 import com.github.jershell.shadcn.demoapp.generated.resources.dialog_the_host_renders_dialogs_one_at_a_time_fifo_the
+import com.github.jershell.shadcn.demoapp.generated.resources.dialog_the_panel_is_capped_at_the_max_width_prop_the_default
 import com.github.jershell.shadcn.demoapp.generated.resources.dialog_third
 import com.github.jershell.shadcn.demoapp.generated.resources.dialog_this_will_permanently_remove_your_account_and_al
 import com.github.jershell.shadcn.demoapp.generated.resources.dialog_usage
@@ -87,6 +90,7 @@ fun DemoDialog() {
     val s_dialog_saved = stringResource(Res.string.dialog_saved)
     var basicOpen by remember { mutableStateOf(false) }
     var formOpen by remember { mutableStateOf(false) }
+    var narrowOpen by remember { mutableStateOf(false) }
     val nameState = rememberTextFieldState()
     val usernameState = rememberTextFieldState()
 
@@ -150,6 +154,33 @@ fun DemoDialog() {
                     }
                     Button(onClick = { formOpen = false }) {
                         ButtonText(stringResource(Res.string.dialog_create))
+                    }
+                }
+            }
+        }
+
+        DemoSection(
+            title = stringResource(Res.string.dialog_max_width),
+            description = stringResource(Res.string.dialog_the_panel_is_capped_at_the_max_width_prop_the_default),
+        ) {
+            Button(onClick = { narrowOpen = true }) {
+                ButtonText(stringResource(Res.string.dialog_open_narrow_dialog))
+            }
+            Dialog(
+                open = narrowOpen,
+                onOpenChange = { narrowOpen = it },
+                maxWidth = 320.dp,
+            ) {
+                DialogHeader {
+                    DialogTitle(stringResource(Res.string.dialog_edit_profile))
+                    DialogDescription(stringResource(Res.string.dialog_make_changes_to_your_profile_here_click_save_whe))
+                }
+                DialogFooter {
+                    Button(onClick = { narrowOpen = false }, variant = ButtonVariant.Outline) {
+                        ButtonText(stringResource(Res.string.dialog_cancel))
+                    }
+                    Button(onClick = { narrowOpen = false }) {
+                        ButtonText(stringResource(Res.string.dialog_save_changes))
                     }
                 }
             }
@@ -229,6 +260,9 @@ fun DemoDialog() {
                     isDestructive = true,
                     onConfirm = { deleteAccount() },
                 )
+
+                // Custom panel width (default: sm:max-w-lg = 512dp)
+                Dialog(open = open, onOpenChange = { open = it }, maxWidth = 320.dp) { }
             """.trimIndent(),
             selected = false,
             selectEnabled = true,

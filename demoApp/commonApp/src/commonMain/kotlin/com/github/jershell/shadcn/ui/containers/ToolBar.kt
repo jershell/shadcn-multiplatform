@@ -1,4 +1,4 @@
-package com.github.jershell.features.root
+package com.github.jershell.shadcn.ui.containers
 
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -12,6 +12,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.github.jershell.shadcn.components.sidebar.SidebarTrigger
 import com.github.jershell.shadcn.theme.Mode
+import com.github.jershell.shadcn.ui.components.GithubButton
 import com.github.jershell.shadcn.ui.components.demo.ModeToggle
 import com.github.jershell.shadcn.ui.containers.root.RootLayoutViewModel
 import org.koin.compose.viewmodel.koinViewModel
@@ -32,5 +33,6 @@ fun ToolBar() {
             mode = mode,
             onModeChange = { viewModel.setIsDark(it == Mode.Dark) },
         )
+        GithubButton(modifier = Modifier.padding(start = 8.dp))
     }
 }

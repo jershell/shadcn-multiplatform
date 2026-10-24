@@ -42,6 +42,9 @@ import com.github.jershell.shadcn.demoapp.generated.resources.table_bank_transfe
 import com.github.jershell.shadcn.demoapp.generated.resources.table_basic
 import com.github.jershell.shadcn.demoapp.generated.resources.table_card
 import com.github.jershell.shadcn.demoapp.generated.resources.table_cash
+import com.github.jershell.shadcn.demoapp.generated.resources.table_click
+import com.github.jershell.shadcn.demoapp.generated.resources.table_click_description
+import com.github.jershell.shadcn.demoapp.generated.resources.table_clicked
 import com.github.jershell.shadcn.demoapp.generated.resources.table_country
 import com.github.jershell.shadcn.demoapp.generated.resources.table_custom_cells
 import com.github.jershell.shadcn.demoapp.generated.resources.table_custom_cells_description
@@ -256,6 +259,62 @@ fun DemoTable() {
                     ),
                     onRowHover = { index, row, hovered -> ... },
                     onCellHover = { index, column, row, hovered -> ... },
+                )
+            """,
+        )
+
+        // ── Row & cell click ─────────────────────────────────────────────────────
+        DemoSection(
+            title = stringResource(Res.string.table_click),
+            description = stringResource(Res.string.table_click_description),
+        ) {
+            var clicked by remember { mutableStateOf<Pair<String, String>?>(null) }
+            var hoveredRow by remember { mutableStateOf<PaymentRow?>(null) }
+            var hoveredColumn by remember { mutableStateOf<String?>(null) }
+            val muted = Theme[ColorProps][ColorTokens.muted]
+            Table(
+                rows = rows,
+                columns = paymentColumns(),
+                rowKey = { _, row -> row.id },
+                config = TableConfig(
+                    rowHoverBackground = muted.copy(alpha = muted.alpha * 0.5f),
+                    cellHoverBackground = Theme[ColorProps][ColorTokens.accent],
+                ),
+                onRowHover = { _, row, hovered ->
+                    if (hovered) hoveredRow = row else if (hoveredRow == row) hoveredRow = null
+                },
+                onCellHover = { _, column, _, hovered ->
+                    if (hovered) hoveredColumn = column.header else if (hoveredColumn == column.header) hoveredColumn = null
+                },
+                onRowClick = { _, row ->
+                    clicked = row.invoice to "—"
+                },
+                onCellClick = { _, column, row -> clicked = row.invoice to column.header },
+            )
+            val click = clicked
+            Muted(
+                if (click == null) stringResource(Res.string.table_hover_none)
+                else stringResource(Res.string.table_clicked, click.first, click.second),
+            )
+            val row = hoveredRow
+            Muted(
+                if (row == null) stringResource(Res.string.table_hover_none)
+                else stringResource(Res.string.table_hover_state, rows.indexOf(row), row.invoice, hoveredColumn ?: "—"),
+            )
+        }
+        UsageBlock(
+            code = """
+                Table(
+                    rows = payments,
+                    columns = paymentColumns(),
+                    config = TableConfig(
+                        rowHoverBackground = Theme[ColorProps][ColorTokens.muted].copy(alpha = 0.5f),
+                        cellHoverBackground = Theme[ColorProps][ColorTokens.accent],
+                    ),
+                    onRowHover = { index, row, hovered -> ... },
+                    onCellHover = { index, column, row, hovered -> ... },
+                    onRowClick = { index, row -> ... },
+                    onCellClick = { index, column, row -> ... },
                 )
             """,
         )

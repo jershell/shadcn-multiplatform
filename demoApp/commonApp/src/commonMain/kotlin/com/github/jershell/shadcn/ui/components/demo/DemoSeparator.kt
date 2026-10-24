@@ -10,6 +10,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.github.jershell.shadcn.components.separator.Separator
 import com.github.jershell.shadcn.components.separator.SeparatorOrientation
+import com.github.jershell.shadcn.components.separator.SeparatorStyle
 import com.github.jershell.shadcn.components.typography.H4
 import com.github.jershell.shadcn.components.typography.InlineCode
 import com.github.jershell.shadcn.components.typography.Muted
@@ -17,12 +18,19 @@ import com.github.jershell.shadcn.components.typography.P
 import com.github.jershell.shadcn.demoapp.generated.resources.Res
 import com.github.jershell.shadcn.demoapp.generated.resources.separator_billing
 import com.github.jershell.shadcn.demoapp.generated.resources.separator_blog
+import com.github.jershell.shadcn.demoapp.generated.resources.separator_dash
 import com.github.jershell.shadcn.demoapp.generated.resources.separator_docs
+import com.github.jershell.shadcn.demoapp.generated.resources.separator_dot
 import com.github.jershell.shadcn.demoapp.generated.resources.separator_horizontal
 import com.github.jershell.shadcn.demoapp.generated.resources.separator_profile
 import com.github.jershell.shadcn.demoapp.generated.resources.separator_separates_content_in_horizontal_layouts
 import com.github.jershell.shadcn.demoapp.generated.resources.separator_separates_content_in_vertical_layouts
+import com.github.jershell.shadcn.demoapp.generated.resources.separator_solid
 import com.github.jershell.shadcn.demoapp.generated.resources.separator_source
+import com.github.jershell.shadcn.demoapp.generated.resources.separator_styles
+import com.github.jershell.shadcn.demoapp.generated.resources.separator_styles_drawn_as_solid_dashed_or_dotted
+import com.github.jershell.shadcn.demoapp.generated.resources.separator_thickness
+import com.github.jershell.shadcn.demoapp.generated.resources.separator_thickness_set_the_line_thickness_with_the_thick
 import com.github.jershell.shadcn.demoapp.generated.resources.separator_usage
 import com.github.jershell.shadcn.demoapp.generated.resources.separator_vertical
 import org.jetbrains.compose.resources.stringResource
@@ -60,13 +68,44 @@ fun DemoSeparator() {
             }
         }
 
+        DemoSection(
+            title = stringResource(Res.string.separator_styles),
+            description = stringResource(Res.string.separator_styles_drawn_as_solid_dashed_or_dotted),
+        ) {
+            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                P(stringResource(Res.string.separator_dot))
+                Separator(style = SeparatorStyle.Dot)
+                P(stringResource(Res.string.separator_solid))
+                Separator(style = SeparatorStyle.Solid)
+                P(stringResource(Res.string.separator_dash))
+                Separator(style = SeparatorStyle.Dash)
+            }
+        }
+
+        DemoSection(
+            title = stringResource(Res.string.separator_thickness),
+            description = stringResource(Res.string.separator_thickness_set_the_line_thickness_with_the_thick),
+        ) {
+            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                Separator(thickness = 1.dp)
+                Separator(thickness = 2.dp)
+                Separator(thickness = 4.dp)
+            }
+        }
+
         Muted(stringResource(Res.string.separator_usage))
         InlineCode(
             text = """
                 Separator()
                 
                 Separator(
-                    orientation = SeparatorOrientation.Vertical
+                    orientation = SeparatorOrientation.Vertical,
+                    style = SeparatorStyle.Dash,
+                )
+                
+                Separator(
+                    style = SeparatorStyle.Dot,
+                    thickness = 2.dp,
                 )
             """.trimIndent(),
             selected = false,

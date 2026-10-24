@@ -1,5 +1,5 @@
 [versions]
-libversion = "1.0.3-dev"
+libversion = "1.0.4-dev"
 
 
 charts = "2.4.0"

@@ -3,6 +3,7 @@ package com.github.jershell.shadcn.components.sidebar
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.Dp
 
 @DslMarker
 annotation class SidebarDsl
@@ -125,6 +126,8 @@ interface SidebarMenuScope {
         isSelected: Boolean = false,
         variant: SidebarMenuButtonVariant = SidebarMenuButtonVariant.Default,
         size: SidebarMenuButtonSize = SidebarMenuButtonSize.Default,
+        height: Dp? = null,
+        maxLines: Int = 1,
         icon: @Composable (() -> Unit)? = null,
     )
 }
@@ -139,6 +142,8 @@ interface SidebarMenuItemScope : SidebarComposeScope {
         isSelected: Boolean = false,
         variant: SidebarMenuButtonVariant = SidebarMenuButtonVariant.Default,
         size: SidebarMenuButtonSize = SidebarMenuButtonSize.Default,
+        height: Dp? = null,
+        maxLines: Int = 1,
         icon: @Composable (() -> Unit)? = null,
     )
 
@@ -174,6 +179,8 @@ interface SidebarMenuSubScope {
         enabled: Boolean = true,
         isSelected: Boolean = false,
         size: SidebarMenuSubButtonSize = SidebarMenuSubButtonSize.Md,
+        height: Dp? = null,
+        maxLines: Int = 1,
     )
 }
 
@@ -186,6 +193,8 @@ interface SidebarMenuSubItemScope : SidebarComposeScope {
         enabled: Boolean = true,
         isSelected: Boolean = false,
         size: SidebarMenuSubButtonSize = SidebarMenuSubButtonSize.Md,
+        height: Dp? = null,
+        maxLines: Int = 1,
     )
 }
 
@@ -307,6 +316,8 @@ internal class SidebarMenuScopeBuilder : SidebarNodeBuilder(), SidebarMenuScope 
         isSelected: Boolean,
         variant: SidebarMenuButtonVariant,
         size: SidebarMenuButtonSize,
+        height: Dp?,
+        maxLines: Int,
         icon: @Composable (() -> Unit)?,
     ) {
         addMenuButtonNode(
@@ -317,6 +328,8 @@ internal class SidebarMenuScopeBuilder : SidebarNodeBuilder(), SidebarMenuScope 
             isSelected = isSelected,
             variant = variant,
             size = size,
+            height = height,
+            maxLines = maxLines,
             icon = icon,
         )
     }
@@ -338,6 +351,8 @@ internal class SidebarMenuItemScopeBuilder : SidebarNodeBuilder(), SidebarMenuIt
         isSelected: Boolean,
         variant: SidebarMenuButtonVariant,
         size: SidebarMenuButtonSize,
+        height: Dp?,
+        maxLines: Int,
         icon: @Composable (() -> Unit)?,
     ) {
         addMenuButtonNode(
@@ -348,6 +363,8 @@ internal class SidebarMenuItemScopeBuilder : SidebarNodeBuilder(), SidebarMenuIt
             isSelected = isSelected,
             variant = variant,
             size = size,
+            height = height,
+            maxLines = maxLines,
             icon = icon,
         )
     }
@@ -402,6 +419,8 @@ internal class SidebarMenuSubScopeBuilder : SidebarNodeBuilder(), SidebarMenuSub
         enabled: Boolean,
         isSelected: Boolean,
         size: SidebarMenuSubButtonSize,
+        height: Dp?,
+        maxLines: Int,
     ) {
         addMenuSubButtonNode(
             label = label,
@@ -410,6 +429,8 @@ internal class SidebarMenuSubScopeBuilder : SidebarNodeBuilder(), SidebarMenuSub
             enabled = enabled,
             isSelected = isSelected,
             size = size,
+            height = height,
+            maxLines = maxLines,
         )
     }
 }
@@ -429,6 +450,8 @@ internal class SidebarMenuSubItemScopeBuilder : SidebarNodeBuilder(), SidebarMen
         enabled: Boolean,
         isSelected: Boolean,
         size: SidebarMenuSubButtonSize,
+        height: Dp?,
+        maxLines: Int,
     ) {
         addMenuSubButtonNode(
             label = label,
@@ -437,6 +460,8 @@ internal class SidebarMenuSubItemScopeBuilder : SidebarNodeBuilder(), SidebarMen
             enabled = enabled,
             isSelected = isSelected,
             size = size,
+            height = height,
+            maxLines = maxLines,
         )
     }
 }

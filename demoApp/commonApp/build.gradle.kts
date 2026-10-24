@@ -123,6 +123,7 @@ dependencies {
 }
 
 buildConfig {
-    // BuildConfig configuration here.
-    // https://github.com/gmazzo/gradle-buildconfig-plugin#usage-in-kts
+    packageName("com.github.jershell.shadcn.demoapp.generated")
+    className("BuildConfig")
+    buildConfigField("String", "SDK_VERSION", "\"${libs.versions.libversion.get()}\"")
 }

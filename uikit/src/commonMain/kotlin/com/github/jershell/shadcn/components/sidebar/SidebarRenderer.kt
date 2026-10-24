@@ -11,6 +11,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.key
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.Dp
 
 internal sealed interface SidebarNode {
     data class Header(
@@ -77,6 +78,8 @@ internal sealed interface SidebarNode {
         val isSelected: Boolean,
         val variant: SidebarMenuButtonVariant,
         val size: SidebarMenuButtonSize,
+        val height: Dp?,
+        val maxLines: Int,
         val icon: (@Composable () -> Unit)?,
     ) : SidebarNode
 
@@ -109,6 +112,8 @@ internal sealed interface SidebarNode {
         val enabled: Boolean,
         val isSelected: Boolean,
         val size: SidebarMenuSubButtonSize,
+        val height: Dp?,
+        val maxLines: Int,
     ) : SidebarNode
 }
 
@@ -191,6 +196,8 @@ private fun RenderSidebarNode(
             isSelected = node.isSelected,
             variant = node.variant,
             size = node.size,
+            height = node.height,
+            maxLines = node.maxLines,
             icon = node.icon,
         )
 
@@ -218,6 +225,8 @@ private fun RenderSidebarNode(
             enabled = node.enabled,
             isSelected = node.isSelected,
             size = node.size,
+            height = node.height,
+            maxLines = node.maxLines,
         )
     }
 }

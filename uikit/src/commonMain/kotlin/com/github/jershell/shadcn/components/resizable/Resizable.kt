@@ -16,8 +16,10 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.snapshots.SnapshotStateList
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -209,6 +211,8 @@ private fun InternalResizableHandle(
     val radius = Theme[DimProps][DimTokens.radiusFull]
     val shape = RoundedCornerShape(radius)
 
+    val currentOnDrag by rememberUpdatedState(onDrag)
+
     val handleModifier = when (orientation) {
         ResizableOrientation.Horizontal -> Modifier
             .width(10.dp)
@@ -228,7 +232,7 @@ private fun InternalResizableHandle(
                     } else {
                         dragAmount.y
                     }
-                    onDrag(delta)
+                    currentOnDrag(delta)
                 }
             },
         contentAlignment = Alignment.Center,

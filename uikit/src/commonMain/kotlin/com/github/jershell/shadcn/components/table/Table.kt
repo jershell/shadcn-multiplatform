@@ -6,6 +6,7 @@ import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -53,6 +54,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.PointerIcon
 import androidx.compose.ui.input.pointer.pointerHoverIcon
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
@@ -80,6 +82,7 @@ import com.ryinex.kotlin.datatable.data.DataTableConfig
 import com.ryinex.kotlin.datatable.data.composable
 import com.ryinex.kotlin.datatable.data.setList
 import com.ryinex.kotlin.datatable.views.EmbeddedDataTableView
+import kotlin.math.floor
 import kotlin.math.roundToInt
 
 /**
@@ -207,12 +210,20 @@ data class DataTableColumn<T>(
  * @param rowKey Optional stable key of a row for lazy item reuse; falls back to the
  *   index. Recommended with reordering.
  * @param config Visual/behavioral settings, see [TableConfig].
+ * @param dataTableConfig Escape hatch: applied to the underlying
+ *   [DataTableConfig] (after the wrapper's own base config) for advanced tuning. Most
+ *   base fields are pinned by the wrapper (transparent surface, no built-in
+ *   header/index, non-resizable columns) — changing `isIndexed`/`isHeadered` here will
+ *   conflict with the wrapper's own chrome. Applied reactively via
+ *   [DataTable.setConfig].
  * @param onRowMoved Called when a row is dropped at a new position: `(fromIndex,
  *   toIndex)` — indexes into [rows], the caller applies `add(to, removeAt(from))`.
  *   Only called when `config.reorderRows` is enabled.
  * @param onRowHover Called when the mouse enters/leaves a row; moving between cells of
  *   the same row does not re-fire.
  * @param onCellHover Called when the mouse enters/leaves a single cell.
+ * @param onRowClick Called when a row is clicked (any column, including the grip).
+ * @param onCellClick Called when a single cell is clicked; not fired for the grip column.
  * @param headerContent Custom header cell content, falls back to [DataTableColumn.header].
  * @param cellContent Custom cell content, falls back to [DataTableColumn.cell].
  * @param footerContent Custom footer cell content, falls back to [DataTableColumn.footer].
@@ -227,9 +238,12 @@ fun <T : Any> Table(
     modifier: Modifier = Modifier,
     rowKey: ((index: Int, row: T) -> Any)? = null,
     config: TableConfig = TableConfig(),
+    dataTableConfig: (DataTableConfig) -> DataTableConfig = IdentityDataTableConfig,
     onRowMoved: ((fromIndex: Int, toIndex: Int) -> Unit)? = null,
     onRowHover: ((rowIndex: Int, row: T, hovered: Boolean) -> Unit)? = null,
     onCellHover: ((rowIndex: Int, column: DataTableColumn<T>, row: T, hovered: Boolean) -> Unit)? = null,
+    onRowClick: ((rowIndex: Int, row: T) -> Unit)? = null,
+    onCellClick: ((rowIndex: Int, column: DataTableColumn<T>, row: T) -> Unit)? = null,
     headerContent: (@Composable (columnIndex: Int, column: DataTableColumn<T>) -> Unit)? = null,
     cellContent: (@Composable (rowIndex: Int, column: DataTableColumn<T>, row: T) -> Unit)? = null,
     footerContent: (@Composable (columnIndex: Int, column: DataTableColumn<T>) -> Unit)? = null,
@@ -259,13 +273,17 @@ fun <T : Any> Table(
     ctx.showGrip = showGrip
     ctx.cellContent = cellContent
     ctx.rowBackground = rowBackground
+    ctx.onRowClick = onRowClick
+    ctx.onCellClick = onCellClick
 
     val currentOnRowMoved by rememberUpdatedState(onRowMoved)
     val currentOnRowHover by rememberUpdatedState(onRowHover)
     val currentOnCellHover by rememberUpdatedState(onCellHover)
 
-    // Provider surface driven transparent: chrome and widths are all ours.
-    val providerConfig = remember {
+    // Provider surface driven transparent: chrome and widths are all ours. The user's
+    // `dataTableConfig` is applied over the base; changes are pushed into the table
+    // reactively via `setConfig`.
+    val baseConfig = remember {
         DataTableConfig.default(
             color = Color.Transparent,
             backgroundColor = Color.Transparent,
@@ -276,6 +294,9 @@ fun <T : Any> Table(
             isHeaderSticky = false,
             column = { column -> column.copy(isResizable = false) },
         )
+    }
+    val providerConfig = remember(baseConfig, dataTableConfig) {
+        dataTableConfig(baseConfig)
     }
     val slotKeys = (if (showGrip) listOf(GripSlotKey) else emptyList()) + columns.map { it.key }
     val table = remember(slotKeys, lazyState) {
@@ -304,6 +325,7 @@ fun <T : Any> Table(
         }
     }
     SideEffect {
+        table.setConfig(providerConfig)
         table.setList(rows, rowKey)
     }
 
@@ -553,6 +575,8 @@ internal class TableContext<T : Any> {
     var slotWidthsPx by mutableStateOf<List<Float>>(emptyList())
     var cellContent by mutableStateOf<(@Composable (Int, DataTableColumn<T>, T) -> Unit)?>(null)
     var rowBackground by mutableStateOf<(@Composable (T, Int) -> Color)?>(null)
+    var onRowClick by mutableStateOf<((Int, T) -> Unit)?>(null)
+    var onCellClick by mutableStateOf<((Int, DataTableColumn<T>, T) -> Unit)?>(null)
     var hoveredState: () -> TableHoveredCell? = { null }
     val drag = TableRowDragState()
 }
@@ -612,6 +636,21 @@ private fun <T : Any> BodyCell(
     val rowHovered = hovered?.row == rowIndex
     val cellHovered = rowHovered && !isGrip && hovered.column == columnIndex
 
+    // Click is detected on the cell itself (the deepest hit node), so the down is still
+    // unconsumed there; the library's disabled combinedClickable wrapper consumes it on
+    // the same Main pass but only after the child. Read the handlers lazily so the cell
+    // does not recompose when the caller swaps its lambdas.
+    val onClick: (() -> Unit)? = if (ctx.onRowClick != null || ctx.onCellClick != null) {
+        {
+            ctx.onRowClick?.invoke(rowIndex, shown)
+            if (!isGrip) {
+                column?.let { ctx.onCellClick?.invoke(rowIndex, it, shown) }
+            }
+        }
+    } else {
+        null
+    }
+
     TableBox(
         width = width,
         minHeight = config.rowHeight,
@@ -626,6 +665,7 @@ private fun <T : Any> BodyCell(
         drawTopBorder = false,
         drawBottomBorder = !ghost && rowIndex < ctx.rows.lastIndex,
         fillHeight = ghost,
+        onClick = onClick,
         contentModifier = Modifier.graphicsLayer {
             // Read in the draw layer: no recomposition per animation frame, and the
             // drop snaps back in the very frame it lands.
@@ -762,13 +802,22 @@ private fun TableBox(
     fillHeight: Boolean,
     modifier: Modifier = Modifier,
     contentModifier: Modifier = Modifier,
+    onClick: (() -> Unit)? = null,
     content: @Composable () -> Unit,
 ) {
+    val tapModifier = if (onClick != null) {
+        Modifier.pointerInput(Unit) {
+            detectTapGestures { onClick() }
+        }
+    } else {
+        Modifier
+    }
     Box(
         modifier = modifier
             .width(width)
             .then(if (fillHeight) Modifier.fillMaxHeight() else Modifier)
             .heightIn(min = minHeight)
+            .then(tapModifier)
             .drawBehind {
                 drawRect(color = background)
                 if (rowOverlay != null) drawRect(color = rowOverlay)
@@ -846,7 +895,10 @@ private fun <T : Any> rememberMeasuredTextWidths(
 /**
  * Column widths: weighted columns share the leftover of the container after the
  * fixed ones (never below their minimal width), then everything is optionally scaled
- * up to fill the container, then measured text grows a column so nothing is cut off.
+ * up to fill the container, then measured text grows a column so nothing is cut off,
+ * then everything is snapped to whole pixels. Per-slot layout rounding must not add a
+ * stray pixel of horizontal scroll, so the rounding remainder is spread across columns
+ * (largest first) to keep the sum within the container budget.
  */
 @Composable
 private fun <T : Any> resolveColumnWidths(
@@ -888,15 +940,28 @@ private fun <T : Any> resolveColumnWidths(
     val horizontalPaddingPx = with(density) {
         (config.cellPadding.calculateLeftPadding(direction) + config.cellPadding.calculateRightPadding(direction)).toPx()
     }
-    return columns.indices.map { index ->
+    val final = columns.indices.map { index ->
         val textWidth = with(density) { (measuredTextPx[index] + horizontalPaddingPx).toDp() }
         maxOf(stretched[index], textWidth)
     }
+    if (containerWidth == Dp.Infinity || final.isEmpty()) return final
+    val widthsPx = final.map { with(density) { it.toPx() } }
+    val snappedPx = widthsPx.map { floor(it) }.toMutableList()
+    val remainderPx = widthsPx.sum().roundToInt() - snappedPx.sum().roundToInt()
+    if (remainderPx > 0) {
+        widthsPx.indices.sortedByDescending { widthsPx[it] }
+            .take(remainderPx.coerceAtMost(widthsPx.size))
+            .forEach { snappedPx[it] += 1f }
+    }
+    return snappedPx.map { with(density) { it.toDp() } }
 }
 
 private const val GripSlotKey = "__table_row_grip__"
 private const val TableShiftMillis = 150
 private const val TableGhostAlpha = 0.92f
+
+/** Identity transform for the [DataTableConfig] escape hatch (stable default lambda). */
+private val IdentityDataTableConfig: (DataTableConfig) -> DataTableConfig = { it }
 
 /** Reserve for the always-visible vertical scrollbar: track + side padding. */
 private val TableScrollbarSpace: Dp = BaseTokens.token10 * 2
