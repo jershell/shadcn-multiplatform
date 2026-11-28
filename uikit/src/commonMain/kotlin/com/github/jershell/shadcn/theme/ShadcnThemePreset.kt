@@ -1,5 +1,6 @@
 package com.github.jershell.shadcn.theme
 
+import androidx.compose.animation.core.AnimationSpec
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.text.selection.TextSelectionColors
 import androidx.compose.runtime.Composable
@@ -15,7 +16,8 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.composeunstyled.theme.ThemeToken
-import com.composeunstyled.theme.buildTheme
+import com.composeunstyled.theme.buildThemeV2
+import com.composeunstyled.theme.ColorScheme
 import com.github.jershell.shadcn.theme.indication.AppNoIndication
 
 /**
@@ -255,6 +257,7 @@ public fun ShadcnTheme(
     preset: ShadcnPreset?,
     mode: Mode = if (isSystemInDarkTheme()) Mode.Dark else Mode.Light,
     onModeChanged: @Composable (mode: Mode) -> Unit = {},
+    colorSchemeTransitionSpec: AnimationSpec<Color>? = null,
     content: @Composable () -> Unit,
 ) {
     val isDark = mode == Mode.Dark
@@ -266,25 +269,40 @@ public fun ShadcnTheme(
         val currentIsDark by isDarkState
         onModeChanged(if (currentIsDark) Mode.Dark else Mode.Light)
 
-        val presetPalette = if (isDark) preset?.darkPalette() else preset?.lightPalette()
-        val ShadcnPresetTheme = remember(preset, isDark) {
-            buildTheme {
-                val dark by LocalThemeIsDark.current
-                val basePalette = if (dark) themeDarkSemanticColors else themeLightSemanticColors
-                val palette = presetPalette ?: basePalette
+        val transitionSpec = colorSchemeTransitionSpec ?: DefaultColorSchemeTransitionSpec
+        val theme = remember(preset, transitionSpec) {
+            val lightPalette = preset?.lightPalette() ?: themeLightSemanticColors
+            val darkPalette = preset?.darkPalette() ?: themeDarkSemanticColors
+            val lightDimensions = mergedDimensions(preset, isDark = false)
+            val darkDimensions = mergedDimensions(preset, isDark = true)
+            buildThemeV2 {
+                this.colorSchemeTransitionSpec = transitionSpec
                 defaultIndication = AppNoIndication
-                defaultContentColor = palette.getValue(ColorTokens.foreground)
                 // theme font: implicit Text (no explicit style) inherits LocalTextStyle
                 defaultTextStyle = TextStyle(fontFamily = LocalShadcnFonts.current ?: FontFamily.Default)
-                defaultTextSelectionColors = TextSelectionColors(
-                    backgroundColor = palette.getValue(ColorTokens.primary).copy(alpha = 0.3f),
-                    handleColor = palette.getValue(ColorTokens.primaryForeground).copy(alpha = 0.3f),
-                )
-                properties[ColorProps] = palette
-                properties[DimProps] = mergedDimensions(preset, dark)
+
+                colorScheme(ColorScheme.Light) {
+                    defaultContentColor = lightPalette.getValue(ColorTokens.foreground)
+                    defaultTextSelectionColors = TextSelectionColors(
+                        backgroundColor = lightPalette.getValue(ColorTokens.primary).copy(alpha = 0.3f),
+                        handleColor = lightPalette.getValue(ColorTokens.primaryForeground).copy(alpha = 0.3f),
+                    )
+                    properties[ColorProps] = lightPalette
+                    properties[DimProps] = lightDimensions
+                }
+
+                colorScheme(ColorScheme.Dark) {
+                    defaultContentColor = darkPalette.getValue(ColorTokens.foreground)
+                    defaultTextSelectionColors = TextSelectionColors(
+                        backgroundColor = darkPalette.getValue(ColorTokens.primary).copy(alpha = 0.3f),
+                        handleColor = darkPalette.getValue(ColorTokens.primaryForeground).copy(alpha = 0.3f),
+                    )
+                    properties[ColorProps] = darkPalette
+                    properties[DimProps] = darkDimensions
+                }
             }
         }
-        ShadcnPresetTheme(content)
+        theme(if (currentIsDark) ColorScheme.Dark else ColorScheme.Light) { content() }
     }
 }
 

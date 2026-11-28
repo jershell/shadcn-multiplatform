@@ -29,8 +29,8 @@ so it must not be consumed with older ones:
 | Tool                       | Version |
 |----------------------------|---------|
 | Kotlin                     | 2.4.0   |
-| Compose Multiplatform      | 1.11.1  |
-| Android Gradle Plugin      | 9.1.0   |
+| Compose Multiplatform      | 1.12.0  |
+| Android Gradle Plugin      | 9.1.1   |
 | JVM target                 | 17      |
 
 Versions are managed exclusively through `gradle/libs.versions.toml`. Do not expect the library to
@@ -42,7 +42,7 @@ Add the dependency:
 
 ```kotlin
 dependencies {
-    implementation("com.github.jershell:shadcn-multiplatform:1.0.4-dev")
+    implementation("com.github.jershell:shadcn-multiplatform:1.1.0-dev")
 }
 ```
 

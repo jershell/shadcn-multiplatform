@@ -6,6 +6,7 @@ import com.github.jershell.shadcn.ui.components.demo.DemoAlert
 import com.github.jershell.shadcn.ui.components.demo.DemoAttachment
 import com.github.jershell.shadcn.ui.components.demo.DemoAvatar
 import com.github.jershell.shadcn.ui.components.demo.DemoBadge
+import com.github.jershell.shadcn.ui.components.demo.DemoBottomNavBar
 import com.github.jershell.shadcn.ui.components.demo.DemoBreadcrumb
 import com.github.jershell.shadcn.ui.components.demo.DemoButton
 import com.github.jershell.shadcn.ui.components.demo.DemoButtonGroup
@@ -55,6 +56,7 @@ import com.github.jershell.shadcn.ui.components.demo.DemoToggleGroup
 import com.github.jershell.shadcn.ui.components.demo.DemoTooltip
 import com.github.jershell.shadcn.ui.components.demo.DemoTypography
 import com.github.jershell.shadcn.demoapp.generated.resources.Res
+import com.github.jershell.shadcn.demoapp.generated.resources.components_registry_a_bottom_navigation_bar_with_icon_and_label_items
 import com.github.jershell.shadcn.demoapp.generated.resources.components_registry_a_callout_for_displaying_important_messages
 import com.github.jershell.shadcn.demoapp.generated.resources.components_registry_a_carousel_with_snapping_and_previous_next_contr
 import com.github.jershell.shadcn.demoapp.generated.resources.components_registry_a_circular_image_representation_with_a_fallback
@@ -98,6 +100,7 @@ import com.github.jershell.shadcn.demoapp.generated.resources.components_registr
 import com.github.jershell.shadcn.demoapp.generated.resources.components_registry_attachment
 import com.github.jershell.shadcn.demoapp.generated.resources.components_registry_avatar
 import com.github.jershell.shadcn.demoapp.generated.resources.components_registry_badge
+import com.github.jershell.shadcn.demoapp.generated.resources.components_registry_bottom_nav_bar
 import com.github.jershell.shadcn.demoapp.generated.resources.components_registry_breadcrumb
 import com.github.jershell.shadcn.demoapp.generated.resources.components_registry_button
 import com.github.jershell.shadcn.demoapp.generated.resources.components_registry_button_group
@@ -236,6 +239,13 @@ data object ComponentsRegistry {
             description = stringResource(Res.string.components_registry_a_navigation_helper_that_shows_the_current_locat),
             demo = {
                 DemoBreadcrumb()
+            }
+        ),
+        ComponentId("Bottom Nav Bar") to ComponentEntry(
+            name = stringResource(Res.string.components_registry_bottom_nav_bar),
+            description = stringResource(Res.string.components_registry_a_bottom_navigation_bar_with_icon_and_label_items),
+            demo = {
+                DemoBottomNavBar()
             }
         ),
         ComponentId("Calendar") to ComponentEntry(

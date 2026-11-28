@@ -4,7 +4,7 @@ Styles are imported via a plugin and converter.
 Main target is jvm — testing is done only on it. The ios target is not tested, but must stay supported.
 If there are several implementation options or the goal is imprecise, always ask questions.
 DI — Koin, networking — Ktor, JSON — kotlinx.serialization, navigation — androidx.navigation3 (nav3).
-Versions are managed only through gradle/libs.versions.toml. Versions: Kotlin 2.4, AGP 9, CMP 1.11, JVM target 17.
+Versions are managed only through gradle/libs.versions.toml. Versions: Kotlin 2.4, AGP 9, CMP 1.12, JVM target 17.
 
 ## Modules
 - `:uikit` — the library (targets: android, jvm, wasmJs, iosArm64/iosSimulatorArm64; NO js target — lazytable does not support it)
@@ -17,7 +17,7 @@ Versions are managed only through gradle/libs.versions.toml. Versions: Kotlin 2.
 - Android demo: `./gradlew :demoApp:androidApp:assembleDebug`
 - Wasm demo: `./gradlew :demoApp:webApp:wasmJsBrowserDevelopmentRun`
 - Regenerate theme: `./gradlew importThemeFromFigmaTokens`
-- shadcn reference snapshot: `./gradlew syncShadcnReference` (version pinned by the REF constant in SyncShadcnReference.kt; on update — new SHA → task → git diff shows reference changes)
+- Shadcn reference snapshot: `./gradlew syncShadcnReference` (version pinned by the REF constant in SyncShadcnReference.kt; on update — new SHA → task → git diff shows reference changes)
 - Icon catalog: `python3 scripts/generate_icon_catalog.py`
 - Quick common compilation check: `./gradlew :uikit:compileKotlinJvm` (or compileKotlinWasmJs)
 - Component plan and status — in `COMPONENTS.md` (source of truth; update on changes)

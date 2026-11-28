@@ -5,6 +5,30 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.1.0-dev] - 2026-11-28
+
+### Added
+
+- `BottomNavBar` + `BottomNavBarItem`: a bottom navigation bar of icon + label items (shared
+  width, evenly weighted), with a count badge (`badgeCount`, capped at `+99`) or a dot
+  (`showDot`) over the icon, press-scale feedback, and selection/hover tinting. Selection is
+  controlled by the caller. Registered in the demo as `DemoBottomNavBar`.
+- Theme color-scheme transition: `colorSchemeTransitionSpec` parameter on `ShadcnTheme` and
+  `ShadcnUI` (default `tween(300)` via `DefaultColorSchemeTransitionSpec`). Switching
+  light/dark now animates all color tokens and the default content color. Pass `null` for the
+  default, or `snap()` to disable the animation.
+
+### Changed
+
+- Toolchain: Compose Multiplatform `1.11.1` → `1.12.0`, compose-unstyled `2.9.0` → `2.10.2`,
+  AGP `9.1.0` → `9.1.1`, compose-uri-painter `1.1.0` → `1.2.0`. Kotlin stays `2.4.0`.
+- Theme: the theme definition now uses `buildThemeV2 {}` with `ColorScheme.Light` /
+  `ColorScheme.Dark` (light/dark declared as named schemes) instead of a hand-rolled
+  `LocalThemeIsDark` palette swap. Token access (`Theme[ColorProps][ColorTokens.*]`) and the
+  generated token files are unchanged.
+- `ShadcnUI`: added a `TooltipHost` (compose-unstyled 2.10+ renders tooltips through a
+  dedicated `TooltipHost`; without it tooltips would not appear).
+
 ## [1.0.4-dev] - 2026-10-24
 
 ### Added

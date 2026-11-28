@@ -1292,4 +1292,13 @@
     <string name="table_country">Country</string>
     <string name="table_date">Date</string>
     <string name="table_id">ID</string>
+    <string name="components_registry_bottom_nav_bar">Bottom Nav Bar</string>
+    <string name="components_registry_a_bottom_navigation_bar_with_icon_and_label_items">A bottom navigation bar with icon and label items, badges, and selection state.</string>
+    <string name="bottom_nav_bar_basic">Basic</string>
+    <string name="bottom_nav_bar_description">A row of icon and label items with badge counts, dots, and selection state.</string>
+    <string name="bottom_nav_bar_home">Home</string>
+    <string name="bottom_nav_bar_search">Search</string>
+    <string name="bottom_nav_bar_notifications">Alerts</string>
+    <string name="bottom_nav_bar_profile">Profile</string>
+    <string name="bottom_nav_bar_settings">Settings</string>
 </resources>
