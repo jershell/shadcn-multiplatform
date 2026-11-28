@@ -42,7 +42,7 @@ Add the dependency:
 
 ```kotlin
 dependencies {
-    implementation("com.github.jershell:shadcn-multiplatform:1.1.0-dev")
+    implementation("com.github.jershell:shadcn-multiplatform:1.1.1-dev")
 }
 ```
 

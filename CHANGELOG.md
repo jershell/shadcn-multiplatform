@@ -5,6 +5,16 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.1.1-dev] - 2026-11-29
+
+### Fixed
+
+- `Popover` (and everything built on it — `Combobox`, `Command`, `DatePicker`, and the
+  `DropdownMenu`/`ContextMenu`/`Menubar`/`NavigationMenu` sub-panels) stopped opening after the
+  compose-unstyled 2.10 upgrade: `ModalHost` no longer registers a default-keyed `PortalHost`,
+  so the panel portal resolved to nowhere. `ShadcnUI` now wraps the app content in a dedicated
+  `PortalHost`, restoring the panels.
+
 ## [1.1.0-dev] - 2026-11-28
 
 ### Added
