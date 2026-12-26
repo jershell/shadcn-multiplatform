@@ -17,8 +17,6 @@ import com.github.jershell.shadcn.components.button.ButtonVariant
 import com.github.jershell.shadcn.components.button.group.ButtonGroup
 import com.github.jershell.shadcn.components.button.group.ButtonGroupOrientation
 import com.github.jershell.shadcn.components.typography.H4
-import com.github.jershell.shadcn.components.typography.InlineCode
-import com.github.jershell.shadcn.components.typography.Muted
 import com.github.jershell.shadcn.components.typography.P
 import com.github.jershell.shadcn.demoapp.generated.resources.Res
 import com.github.jershell.shadcn.demoapp.generated.resources.button_group_12_99
@@ -37,7 +35,6 @@ import com.github.jershell.shadcn.demoapp.generated.resources.button_group_middl
 import com.github.jershell.shadcn.demoapp.generated.resources.button_group_paste
 import com.github.jershell.shadcn.demoapp.generated.resources.button_group_purchase
 import com.github.jershell.shadcn.demoapp.generated.resources.button_group_top
-import com.github.jershell.shadcn.demoapp.generated.resources.button_group_usage
 import com.github.jershell.shadcn.demoapp.generated.resources.button_group_variants
 import com.github.jershell.shadcn.demoapp.generated.resources.button_group_vertical
 import com.github.jershell.shadcn.demoapp.generated.resources.button_group_vertical_orientation_outer_top_bottom_corners_ke
@@ -110,24 +107,38 @@ fun DemoButtonGroup() {
             }
         }
 
-        Muted(stringResource(Res.string.button_group_usage))
-        InlineCode(
-            text = """
-                ButtonGroup {
-                    Item(onClick = {}) { ButtonText("Copy") }
-                    Item(onClick = {}) { ButtonText("Paste") }
+        CodeUsage(
+            markdown = """
+                ```kotlin
+                import androidx.compose.foundation.layout.Arrangement
+                import androidx.compose.foundation.layout.Column
+                import androidx.compose.runtime.Composable
+                import com.github.jershell.shadcn.components.button.ButtonText
+                import com.github.jershell.shadcn.components.button.ButtonVariant
+                import com.github.jershell.shadcn.components.button.group.ButtonGroup
+                import com.github.jershell.shadcn.components.button.group.ButtonGroupOrientation
+                import com.github.jershell.shadcn.components.toast.Toast
+                import com.github.jershell.shadcn.theme.BaseTokens
+
+                @Composable
+                fun ButtonGroupExample() {
+                    Column(verticalArrangement = Arrangement.spacedBy(BaseTokens.token8)) {
+                        ButtonGroup {
+                            Item(onClick = { Toast("Previous") }) { ButtonText("Previous") }
+                            Item(onClick = { Toast("Next") }) { ButtonText("Next") }
+                        }
+                        ButtonGroup(orientation = ButtonGroupOrientation.Vertical) {
+                            Item(onClick = { Toast("Up") }, variant = ButtonVariant.Outline) { ButtonText("Up") }
+                            Item(onClick = { Toast("Down") }, variant = ButtonVariant.Outline) { ButtonText("Down") }
+                        }
+                        ButtonGroup {
+                            Text(text = "€ 12.99")
+                            Item(onClick = { Toast("Added to cart") }) { ButtonText("Purchase") }
+                        }
+                    }
                 }
-                ButtonGroup(orientation = ButtonGroupOrientation.Vertical) {
-                    Item(onClick = {}, variant = ButtonVariant.Outline) { ButtonText("Top") }
-                }
-                ButtonGroup {
-                    Text(text = "€ 12.99")
-                    Item(onClick = {}) { ButtonText("Purchase") }
-                }
-            """.trimIndent(),
-            selected = false,
-            selectEnabled = true,
-            copyEnabled = true,
+                ```
+            """,
         )
     }
 }

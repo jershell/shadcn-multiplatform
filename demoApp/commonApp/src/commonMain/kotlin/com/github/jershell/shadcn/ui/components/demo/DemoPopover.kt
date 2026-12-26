@@ -24,8 +24,6 @@ import com.github.jershell.shadcn.components.popover.PopoverDescription
 import com.github.jershell.shadcn.components.popover.PopoverHeader
 import com.github.jershell.shadcn.components.popover.PopoverTitle
 import com.github.jershell.shadcn.components.typography.H4
-import com.github.jershell.shadcn.components.typography.InlineCode
-import com.github.jershell.shadcn.components.typography.Muted
 import com.github.jershell.shadcn.components.typography.P
 import com.github.jershell.shadcn.theme.TwDimensions
 import com.github.jershell.shadcn.demoapp.generated.resources.Res
@@ -50,7 +48,6 @@ import com.github.jershell.shadcn.demoapp.generated.resources.popover_the_panel_
 import com.github.jershell.shadcn.demoapp.generated.resources.popover_the_panel_is_placed_on_the_top_side
 import com.github.jershell.shadcn.demoapp.generated.resources.popover_top
 import com.github.jershell.shadcn.demoapp.generated.resources.popover_top_side
-import com.github.jershell.shadcn.demoapp.generated.resources.popover_usage
 import com.github.jershell.shadcn.demoapp.generated.resources.popover_width
 import com.github.jershell.shadcn.demoapp.generated.resources.popover_with_form
 import org.jetbrains.compose.resources.stringResource
@@ -167,30 +164,36 @@ fun DemoPopover() {
             }
         }
 
-        Muted(stringResource(Res.string.popover_usage))
-        InlineCode(
-            text = """
-                var open by remember { mutableStateOf(false) }
-                Popover(
-                    expanded = open,
-                    onExpandedChange = { open = it },
-                    anchor = {
-                        Button(onClick = { open = !open }) {
-                            ButtonText("Open popover")
-                        }
-                    },
-                ) {
-                    PopoverContent {
-                        PopoverHeader {
-                            PopoverTitle("Dimensions")
-                            PopoverDescription("Set the dimensions for the layer.")
+        CodeUsage(
+            markdown = """
+                ```kotlin
+                import androidx.compose.runtime.*
+                import com.github.jershell.shadcn.components.button.Button
+                import com.github.jershell.shadcn.components.button.ButtonText
+                import com.github.jershell.shadcn.components.popover.*
+
+                @Composable
+                fun PopoverExample() {
+                    var open by remember { mutableStateOf(false) }
+                    Popover(
+                        expanded = open,
+                        onExpandedChange = { open = it },
+                        anchor = {
+                            Button(onClick = { open = !open }) {
+                                ButtonText("Open popover")
+                            }
+                        },
+                    ) {
+                        PopoverContent {
+                            PopoverHeader {
+                                PopoverTitle("Dimensions")
+                                PopoverDescription("Set the dimensions for the layer.")
+                            }
                         }
                     }
                 }
-            """.trimIndent(),
-            selected = false,
-            selectEnabled = true,
-            copyEnabled = true,
+                ```
+            """,
         )
     }
 }

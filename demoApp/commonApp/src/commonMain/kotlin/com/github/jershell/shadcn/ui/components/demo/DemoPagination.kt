@@ -19,14 +19,11 @@ import com.github.jershell.shadcn.components.pagination.PaginationPrevious
 import com.github.jershell.shadcn.components.pagination.PaginationToken
 import com.github.jershell.shadcn.components.pagination.buildPaginationTokens
 import com.github.jershell.shadcn.components.typography.H4
-import com.github.jershell.shadcn.components.typography.InlineCode
-import com.github.jershell.shadcn.components.typography.Muted
 import com.github.jershell.shadcn.components.typography.P
 import com.github.jershell.shadcn.demoapp.generated.resources.Res
 import com.github.jershell.shadcn.demoapp.generated.resources.pagination_default
 import com.github.jershell.shadcn.demoapp.generated.resources.pagination_icons_only
 import com.github.jershell.shadcn.demoapp.generated.resources.pagination_pagination_with_previous_next_controls_and_ellip
-import com.github.jershell.shadcn.demoapp.generated.resources.pagination_usage
 import com.github.jershell.shadcn.demoapp.generated.resources.pagination_use_just_previous_and_next_buttons_without_page
 import org.jetbrains.compose.resources.stringResource
 
@@ -93,55 +90,64 @@ fun DemoPagination() {
             }
         }
 
-        Muted(stringResource(Res.string.pagination_usage))
-        InlineCode(
-            text = """
-                var page by remember { mutableIntStateOf(1) }
-                val totalPages = 20
-                
-                Pagination {
-                    PaginationContent {
-                        PaginationPrevious(
-                            enabled = page > 1,
-                            onClick = { page-- },
-                        )
-                        
-                        buildPaginationTokens(totalPages, page).forEach { token ->
-                            when (token) {
-                                PaginationToken.Ellipsis -> PaginationEllipsis()
-                                is PaginationToken.Page -> PaginationPage(
-                                    page = token.number,
-                                    active = token.number == page,
-                                    onClick = { page = token.number },
+        CodeUsage(
+            markdown = """
+                ```kotlin
+                import androidx.compose.foundation.layout.Arrangement
+                import androidx.compose.foundation.layout.Column
+                import androidx.compose.runtime.*
+                import com.github.jershell.shadcn.components.pagination.*
+                import com.github.jershell.shadcn.theme.BaseTokens
+
+                @Composable
+                fun PaginationExample() {
+                    Column(verticalArrangement = Arrangement.spacedBy(BaseTokens.token8)) {
+                        var page by remember { mutableIntStateOf(1) }
+                        val totalPages = 20
+
+                        Pagination {
+                            PaginationContent {
+                                PaginationPrevious(
+                                    enabled = page > 1,
+                                    onClick = { page-- },
+                                )
+
+                                buildPaginationTokens(totalPages, page).forEach { token ->
+                                    when (token) {
+                                        PaginationToken.Ellipsis -> PaginationEllipsis()
+                                        is PaginationToken.Page -> PaginationPage(
+                                            page = token.number,
+                                            active = token.number == page,
+                                            onClick = { page = token.number },
+                                        )
+                                    }
+                                }
+
+                                PaginationNext(
+                                    enabled = page < totalPages,
+                                    onClick = { page++ },
                                 )
                             }
                         }
-                        
-                        PaginationNext(
-                            enabled = page < totalPages,
-                            onClick = { page++ },
-                        )
-                    }
-                }
 
-                Pagination {
-                    PaginationContent {
-                        PaginationPrevious(
-                            enabled = page > 1,
-                            showLabel = false,
-                            onClick = { page-- },
-                        )
-                        PaginationNext(
-                            enabled = page < totalPages,
-                            showLabel = false,
-                            onClick = { page++ },
-                        )
+                        Pagination {
+                            PaginationContent {
+                                PaginationPrevious(
+                                    enabled = page > 1,
+                                    showLabel = false,
+                                    onClick = { page-- },
+                                )
+                                PaginationNext(
+                                    enabled = page < totalPages,
+                                    showLabel = false,
+                                    onClick = { page++ },
+                                )
+                            }
+                        }
                     }
                 }
-            """.trimIndent(),
-            selected = false,
-            selectEnabled = true,
-            copyEnabled = true,
+                ```
+            """,
         )
     }
 }

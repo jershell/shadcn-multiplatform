@@ -6,7 +6,6 @@ import androidx.compose.ui.graphics.Color
 import com.composeunstyled.theme.Theme
 import com.github.jershell.shadcn.theme.ColorProps
 import com.github.jershell.shadcn.theme.ColorTokens
-import com.github.jershell.shadcn.theme.LocalThemeIsDark
 
 internal data class TabsColors(
     val listBackground: Color,
@@ -18,13 +17,12 @@ internal data class TabsColors(
 
 @Composable
 internal fun resolveTabsColors(): TabsColors {
-    val localTheme = LocalThemeIsDark.current
     val muted = Theme[ColorProps][ColorTokens.muted]
     val background = Theme[ColorProps][ColorTokens.background]
     val foreground = Theme[ColorProps][ColorTokens.foreground]
     val mutedForeground = Theme[ColorProps][ColorTokens.mutedForeground]
 
-    return remember(localTheme.value) {
+    return remember(muted, background, foreground, mutedForeground) {
         TabsColors(
             listBackground = muted,
             activeBackground = background,

@@ -14,8 +14,6 @@ import com.github.jershell.shadcn.components.button.ButtonVariant
 import com.github.jershell.shadcn.components.tooltip.Tooltip
 import com.github.jershell.shadcn.components.tooltip.TooltipText
 import com.github.jershell.shadcn.components.typography.H4
-import com.github.jershell.shadcn.components.typography.InlineCode
-import com.github.jershell.shadcn.components.typography.Muted
 import com.github.jershell.shadcn.components.typography.P
 import com.github.jershell.shadcn.demoapp.generated.resources.Res
 import com.github.jershell.shadcn.demoapp.generated.resources.tooltip_a_popup_that_displays_information_related_to_an
@@ -33,7 +31,6 @@ import com.github.jershell.shadcn.demoapp.generated.resources.tooltip_tooltip_on
 import com.github.jershell.shadcn.demoapp.generated.resources.tooltip_tooltip_on_start
 import com.github.jershell.shadcn.demoapp.generated.resources.tooltip_tooltip_on_top
 import com.github.jershell.shadcn.demoapp.generated.resources.tooltip_top
-import com.github.jershell.shadcn.demoapp.generated.resources.tooltip_usage
 import org.jetbrains.compose.resources.stringResource
 
 @Composable
@@ -106,18 +103,32 @@ fun DemoTooltip() {
             )
         }
 
-        Muted(stringResource(Res.string.tooltip_usage))
-        InlineCode(
-            text = """
-                Tooltip(
-                    tooltip = { TooltipText("Simple Tooltip") },
-                    side = AnchorSide.Top,
-                    anchor = { Button(onClick = {}, variant = ButtonVariant.Outline) { ButtonText("Hover me") } },
-                )
-            """.trimIndent(),
-            selected = false,
-            selectEnabled = true,
-            copyEnabled = true,
+        CodeUsage(
+            markdown = """
+                ```kotlin
+                import androidx.compose.runtime.Composable
+                import com.composeunstyled.AnchorSide
+                import com.github.jershell.shadcn.components.button.Button
+                import com.github.jershell.shadcn.components.button.ButtonText
+                import com.github.jershell.shadcn.components.button.ButtonVariant
+                import com.github.jershell.shadcn.components.toast.Toast
+                import com.github.jershell.shadcn.components.tooltip.Tooltip
+                import com.github.jershell.shadcn.components.tooltip.TooltipText
+
+                @Composable
+                fun TooltipExample() {
+                    Tooltip(
+                        tooltip = { TooltipText("Simple Tooltip") },
+                        side = AnchorSide.Top,
+                        anchor = {
+                            Button(onClick = { Toast("Clicked") }, variant = ButtonVariant.Outline) {
+                                ButtonText("Hover me")
+                            }
+                        },
+                    )
+                }
+                ```
+            """,
         )
     }
 }

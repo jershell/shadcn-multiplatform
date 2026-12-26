@@ -27,6 +27,7 @@ import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -61,8 +62,6 @@ import com.github.jershell.shadcn.theme.Effects
 import com.github.jershell.shadcn.theme.TwDimensions
 import com.github.jershell.shadcn.theme.TypographyStyles
 import kotlinx.coroutines.delay
-import kotlinx.coroutines.flow.collectLatest
-import androidx.compose.runtime.snapshotFlow
 import org.jetbrains.compose.resources.stringResource
 import com.github.jershell.shadcn.generated.resources.Res
 import com.github.jershell.shadcn.generated.resources.toast_dismiss_notification
@@ -101,7 +100,6 @@ fun ToastHost(
     config: ToasterConfig = ToasterConfig(),
     modifier: Modifier = Modifier,
 ) {
-    val entries = manager.entries
     val isTop = config.position == ToastPosition.TopStart ||
             config.position == ToastPosition.TopCenter ||
             config.position == ToastPosition.TopEnd
@@ -114,15 +112,20 @@ fun ToastHost(
         ToastPosition.BottomEnd -> Alignment.BottomEnd
     }
 
-    var hovered by remember { mutableStateOf(false) }
-    val heights = remember { mutableStateMapOf<Long, Int>() }
-
     Box(
         modifier = modifier
             .fillMaxSize()
             .padding(BaseTokens.token32), // 2rem viewport margin
         contentAlignment = alignment,
     ) {
+        val entries = manager.entries
+        if (entries.isEmpty()) return@Box
+
+        var hovered by remember(config.stacked) { mutableStateOf(false) }
+        val heights = remember(manager, config.stacked) { mutableStateMapOf<Long, Int>() }
+        for (entry in entries) {
+            key(entry) { ToastLifetime(manager, entry, paused = hovered) }
+        }
         if (config.stacked) {
             StackedToastViewport(
                 manager = manager,
@@ -140,6 +143,28 @@ fun ToastHost(
                 onHover = { hovered = it },
                 heights = heights,
             )
+        }
+    }
+}
+
+@Composable
+private fun ToastLifetime(manager: ToastManager, entry: ToastEntry, paused: Boolean) {
+    if (entry.exiting) {
+        LaunchedEffect(Unit) {
+            delay(EXIT_ANIM_MILLIS + 50L)
+            manager.finalizeRemove(entry.id)
+        }
+    } else if (entry.durationMillis > 0) {
+        val remaining = remember { mutableLongStateOf(entry.durationMillis) }
+        if (!paused) {
+            LaunchedEffect(Unit) {
+                while (remaining.longValue > 0) {
+                    val tick = minOf(TIMER_TICK_MILLIS, remaining.longValue)
+                    delay(tick)
+                    remaining.longValue -= tick
+                }
+                manager.close(entry.id)
+            }
         }
     }
 }
@@ -180,7 +205,7 @@ private fun StackedToastViewport(
         contentAlignment = if (isTop) Alignment.TopCenter else Alignment.BottomCenter,
     ) {
         // Compose oldest-to-newest so the frontmost (newest) toast draws on top.
-        // key(entry.id) keeps each toast's animation state with the toast itself
+        // key(entry) keeps each toast's animation state with the toast itself
         // when siblings are removed or the list shifts.
         for (listIndex in entries.indices) {
             val entry = entries[listIndex]
@@ -197,12 +222,11 @@ private fun StackedToastViewport(
             val scale = if (expanded) 1f else (1f - STACK_SCALE_STEP * index).coerceAtLeast(0f)
             val clampedHeight = if (!expanded && index > 0) frontHeight else null
 
-            key(entry.id) {
+            key(entry) {
                 ToastItem(
                     entry = entry,
                     manager = manager,
                     stacked = true,
-                    expanded = expanded,
                     isTop = isTop,
                     offsetY = offsetY,
                     scale = scale,
@@ -234,12 +258,11 @@ private fun ColumnToastViewport(
     ) {
         val ordered = if (isTop) entries.asReversed() else entries
         ordered.forEach { entry ->
-            key(entry.id) {
+            key(entry) {
                 ToastItem(
                     entry = entry,
                     manager = manager,
                     stacked = false,
-                    expanded = true,
                     isTop = isTop,
                     offsetY = 0.dp,
                     scale = 1f,
@@ -270,7 +293,6 @@ private fun ToastItem(
     entry: ToastEntry,
     manager: ToastManager,
     stacked: Boolean,
-    expanded: Boolean,
     isTop: Boolean,
     offsetY: Dp,
     scale: Float,
@@ -283,23 +305,6 @@ private fun ToastItem(
     val radius = Theme[DimProps][DimTokens.radiusMd]
     val borderWidth = Theme[DimProps][DimTokens.borderWidth]
     val shape = RoundedCornerShape(radius)
-
-    var hovered by remember { mutableStateOf(false) }
-    val paused = hovered || entry.exiting
-
-    // Auto-dismiss timer with pause on hover, Base UI style.
-    val remainingMillis = remember(entry.id) { mutableStateOf(entry.durationMillis) }
-    LaunchedEffect(entry.id) {
-        if (entry.durationMillis <= 0L) return@LaunchedEffect
-        snapshotFlow { paused }.collectLatest { isPaused ->
-            if (isPaused) return@collectLatest
-            while (remainingMillis.value > 0) {
-                delay(TIMER_TICK_MILLIS)
-                remainingMillis.value -= TIMER_TICK_MILLIS
-            }
-            manager.close(entry.id)
-        }
-    }
 
     // Enter / exit animations.
     var entered by remember { mutableStateOf(false) }
@@ -314,13 +319,6 @@ private fun ToastItem(
         animationSpec = tween(EXIT_ANIM_MILLIS, easing = ToastEasing),
         label = "toastExit",
     )
-    LaunchedEffect(entry.exiting) {
-        if (entry.exiting) {
-            delay(EXIT_ANIM_MILLIS + 50L)
-            manager.finalizeRemove(entry.id)
-        }
-    }
-
     val ownHeight: Dp? = heights[entry.id]?.let { with(density) { it.toDp() } }
     val heightTarget = clampedHeight ?: ownHeight
     val animatedHeight by animateDpAsState(
@@ -373,8 +371,7 @@ private fun ToastItem(
                 } else {
                     Modifier
                 },
-            )
-            .toastHoverTracker { hovered = it },
+            ),
         contentAlignment = Alignment.TopStart,
     ) {
         // Natural-height measuring container: measures content even while the

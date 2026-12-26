@@ -35,15 +35,17 @@ import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.RectangleShape
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.semantics
 import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.composeunstyled.AnchorAlignment
 import com.composeunstyled.AnchorSide
 import com.composeunstyled.DropdownMenuPanel
-import com.composeunstyled.MenuItem
 import com.composeunstyled.UnstyledButton
 import com.composeunstyled.UnstyledDropdownMenu
+import com.composeunstyled.UnstyledDropdownMenuItem
 import com.composeunstyled.theme.Theme
 import com.composables.icons.lucide.ChevronDown
 import com.composables.icons.lucide.ChevronLeft
@@ -90,8 +92,20 @@ private val RangeBarVerticalPadding = 4.dp
 fun Calendar(
     state: CalendarState,
     modifier: Modifier = Modifier,
-    locale: CalendarLocale = CalendarLocale.Default,
+    locale: CalendarLocale = LocalCalendarDefaults.current.locale,
     showOutsideDays: Boolean = true,
+) {
+    state.ClearUnavailableSelection()
+    CalendarContent(state, modifier, locale, showOutsideDays, state::selectDay)
+}
+
+@Composable
+internal fun CalendarContent(
+    state: CalendarState,
+    modifier: Modifier,
+    locale: CalendarLocale,
+    showOutsideDays: Boolean,
+    onDayClick: (LocalDate) -> Unit,
 ) {
     Column(
         modifier = modifier.fillMaxWidth(),
@@ -102,7 +116,7 @@ fun Calendar(
             val cellWidth = maxWidth / 7
             Column(modifier = Modifier.fillMaxWidth()) {
                 CalendarWeekdayHeader(locale)
-                CalendarMonthGrid(state, locale, showOutsideDays, cellWidth)
+                CalendarMonthGrid(state, locale, showOutsideDays, cellWidth, onDayClick)
             }
         }
     }
@@ -228,7 +242,7 @@ private fun CalendarHeaderDropdown(
                 ) {
                     itemsIndexed(options) { index, option ->
                         val selected = option == value
-                        MenuItem(
+                        UnstyledDropdownMenuItem(
                             onClick = {
                                 onOptionSelected(index)
                                 open = false
@@ -285,10 +299,13 @@ private fun CalendarMonthGrid(
     locale: CalendarLocale,
     showOutsideDays: Boolean,
     cellWidth: Dp,
+    onDayClick: (LocalDate) -> Unit,
 ) {
     val days = remember(state.currentMonth, locale.firstDayOfWeek) {
         generateMonthGrid(state.currentMonth, locale.firstDayOfWeek)
     }
+    val today = Clock.System.todayIn(TimeZone.currentSystemDefault())
+    val allowedEnds = state.allowedEndDates(days.first(), days.last())
     Column(
         modifier = Modifier.fillMaxWidth(),
         verticalArrangement = Arrangement.spacedBy(TwDimensions.gapGapToken1),
@@ -298,10 +315,12 @@ private fun CalendarMonthGrid(
                 week.forEach { day ->
                     CalendarDay(
                         day = day,
+                        today = today,
+                        disabled = if (allowedEnds == null) state.disabledDates(day) else day !in allowedEnds,
                         state = state,
-                        locale = locale,
                         showOutsideDays = showOutsideDays,
                         cellWidth = cellWidth,
+                        onDayClick = onDayClick,
                         modifier = Modifier.weight(1f),
                     )
                 }
@@ -313,16 +332,16 @@ private fun CalendarMonthGrid(
 @Composable
 private fun CalendarDay(
     day: LocalDate,
+    today: LocalDate,
+    disabled: Boolean,
     state: CalendarState,
-    locale: CalendarLocale,
     showOutsideDays: Boolean,
     cellWidth: Dp,
+    onDayClick: (LocalDate) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val colors = resolveCalendarColors()
-    val dayState = remember(day, state.selection, state.currentMonth, state.disabledDates) {
-        computeDayState(day, state)
-    }
+    val dayState = computeDayState(day, state, today, disabled)
     if (dayState.isOutside && !showOutsideDays) {
         Box(modifier = modifier.aspectRatio(1f))
         return
@@ -360,9 +379,10 @@ private fun CalendarDay(
                     Modifier
                 },
             )
+            .semantics { selected = isInAnySelection }
             .clickable(
                 enabled = !dayState.isDisabled,
-                onClick = { state.selectDay(day) },
+                onClick = { onDayClick(day) },
                 indication = null,
                 interactionSource = interactionSource,
             ),
@@ -421,7 +441,6 @@ private fun CalendarDay(
 private data class DayState(
     val isSelected: Boolean,
     val isToday: Boolean,
-    val isRangeSingle: Boolean,
     val isRangeStart: Boolean,
     val isRangeEnd: Boolean,
     val isRangeMiddle: Boolean,
@@ -429,32 +448,27 @@ private data class DayState(
     val isDisabled: Boolean,
 )
 
-private fun computeDayState(day: LocalDate, state: CalendarState): DayState {
+private fun computeDayState(day: LocalDate, state: CalendarState, today: LocalDate, disabled: Boolean): DayState {
     val currentMonth = state.currentMonth
     val isOutside = day.month != currentMonth.month || day.year != currentMonth.year
-    val isDisabled = state.disabledDates(day)
-    val isToday = day == Clock.System.todayIn(TimeZone.currentSystemDefault())
     val isSingleSelected = when (val sel = state.selection) {
         is CalendarSelection.Single -> sel.date == day
         is CalendarSelection.Multiple -> sel.dates.contains(day)
-        is CalendarSelection.Range -> false
+        is CalendarSelection.Range -> sel.start == day && (sel.end == null || sel.end == day)
     }
     val range = state.selection as? CalendarSelection.Range
-    val isRangeSingle = range?.start != null && range.start == range.end
-    val isRangePending = range?.start == day && range.end == null
     val isRangeStart = range?.start == day && range.end != null && range.end != day
     val isRangeEnd = range?.end == day && range.start != null && range.start != day
     val isRangeMiddle = range?.start != null && range.end != null && range.start != range.end &&
         day > range.start && day < range.end
     return DayState(
-        isSelected = isSingleSelected || isRangeSingle || isRangePending,
-        isToday = isToday,
-        isRangeSingle = isRangeSingle,
+        isSelected = isSingleSelected,
+        isToday = day == today,
         isRangeStart = isRangeStart,
         isRangeEnd = isRangeEnd,
         isRangeMiddle = isRangeMiddle,
         isOutside = isOutside,
-        isDisabled = isDisabled,
+        isDisabled = disabled,
     )
 }
 

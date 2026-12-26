@@ -10,6 +10,7 @@ import androidx.compose.animation.scaleIn
 import androidx.compose.animation.scaleOut
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -31,6 +32,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsHoveredAsState
 import androidx.compose.runtime.getValue
@@ -38,6 +40,7 @@ import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.composeunstyled.DialogProperties
+import com.composeunstyled.PortalHost
 import com.composeunstyled.Scrim
 import com.composeunstyled.UnstyledButton
 import com.composeunstyled.UnstyledDialog
@@ -123,19 +126,21 @@ fun Dialog(
             )
         },
     ) {
-        AnimatedVisibility(
-            visible = open,
-            enter = DialogEnter,
-            exit = DialogExit,
-        ) {
-            DialogPanelBox(
-                modifier = modifier,
-                showCloseButton = showCloseButton,
-                contentPadding = contentPadding,
-                maxWidth = maxWidth,
-                onClose = { currentOnOpenChange(false) },
-                content = { scope.content() },
-            )
+        PortalHost {
+            AnimatedVisibility(
+                visible = open,
+                enter = DialogEnter,
+                exit = DialogExit,
+            ) {
+                DialogPanelBox(
+                    modifier = modifier,
+                    showCloseButton = showCloseButton,
+                    contentPadding = contentPadding,
+                    maxWidth = maxWidth,
+                    onClose = { currentOnOpenChange(false) },
+                    content = { scope.content() },
+                )
+            }
         }
     }
 }
@@ -170,10 +175,11 @@ internal fun DialogPanelBox(
     val closeInteractionSource = remember { MutableInteractionSource() }
     val closeHovered by closeInteractionSource.collectIsHoveredAsState()
     val closeTint = if (closeHovered) colors.content else colors.close
+    val currentOnClose by rememberUpdatedState(onClose)
     val scope = remember {
         object : DialogScope {
             override fun close() {
-                onClose()
+                currentOnClose()
             }
         }
     }
@@ -198,7 +204,8 @@ internal fun DialogPanelBox(
                     spotColor = Effects.boxShadowShadowLgToken1.color,
                 )
                 .background(colors.background)
-                .border(borderWidth, colors.border, shape),
+                .border(borderWidth, colors.border, shape)
+                .pointerInput(Unit) { detectTapGestures { } },
         ) {
             Column(
                 modifier = Modifier

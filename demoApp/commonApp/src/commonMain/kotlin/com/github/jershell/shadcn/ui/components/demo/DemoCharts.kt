@@ -9,14 +9,10 @@ import androidx.compose.ui.unit.dp
 import com.github.jershell.shadcn.components.typography.H4
 import com.github.jershell.shadcn.components.typography.P
 import com.github.jershell.shadcn.demoapp.generated.resources.Res
-import com.github.jershell.shadcn.demoapp.generated.resources.charts_1_color_list_semantics_differ_per_chart_type_for_2
-import com.github.jershell.shadcn.demoapp.generated.resources.charts_2_the_chart_title_and_legend_are_rendered_by_the_2
-import com.github.jershell.shadcn.demoapp.generated.resources.charts_3_the_canvas_is_a_fixed_256dp_tall_360dp_wide_bl_2
 import com.github.jershell.shadcn.demoapp.generated.resources.charts_barchart
 import com.github.jershell.shadcn.demoapp.generated.resources.charts_daily_net_cash_flow
 import com.github.jershell.shadcn.demoapp.generated.resources.charts_daily_support_tickets
 import com.github.jershell.shadcn.demoapp.generated.resources.charts_free_plan
-import com.github.jershell.shadcn.demoapp.generated.resources.charts_hdcharts_styled_with_shadcn_design_tokens_card_v_2
 import com.github.jershell.shadcn.demoapp.generated.resources.charts_heating
 import com.github.jershell.shadcn.demoapp.generated.resources.charts_histogram
 import com.github.jershell.shadcn.demoapp.generated.resources.charts_household_energy
@@ -27,7 +23,7 @@ import com.github.jershell.shadcn.demoapp.generated.resources.charts_mon
 import com.github.jershell.shadcn.demoapp.generated.resources.charts_monthly_active_subscribers_by_plan
 import com.github.jershell.shadcn.demoapp.generated.resources.charts_multiline
 import com.github.jershell.shadcn.demoapp.generated.resources.charts_north_america
-import com.github.jershell.shadcn.demoapp.generated.resources.charts_notes_on_working_with_the_library_verified_again_2
+import com.github.jershell.shadcn.demoapp.generated.resources.charts_intro
 import com.github.jershell.shadcn.demoapp.generated.resources.charts_overview
 import com.github.jershell.shadcn.demoapp.generated.resources.charts_performance
 import com.github.jershell.shadcn.demoapp.generated.resources.charts_piechart
@@ -42,15 +38,15 @@ import com.github.jershell.shadcn.demoapp.generated.resources.charts_text
 import com.github.jershell.shadcn.demoapp.generated.resources.charts_web_store
 import com.github.jershell.shadcn.demoapp.generated.resources.charts_week_1
 import com.github.jershell.shadcn.demoapp.generated.resources.charts_weekly_revenue_by_channel
-import io.github.dautovicharis.charts.BarChart
-import io.github.dautovicharis.charts.HistogramChart
-import io.github.dautovicharis.charts.LineChart
-import io.github.dautovicharis.charts.PieChart
-import io.github.dautovicharis.charts.RadarChart
-import io.github.dautovicharis.charts.StackedAreaChart
-import io.github.dautovicharis.charts.StackedBarChart
-import io.github.dautovicharis.charts.model.toChartDataSet
-import io.github.dautovicharis.charts.model.toMultiChartDataSet
+import io.github.hdcharts.bar.BarChart
+import io.github.hdcharts.core.model.ChartValueFormatters
+import io.github.hdcharts.core.model.toChartData
+import io.github.hdcharts.histogram.HistogramChart
+import io.github.hdcharts.line.LineChart
+import io.github.hdcharts.pie.PieChart
+import io.github.hdcharts.radar.RadarChart
+import io.github.hdcharts.stackedarea.StackedAreaChart
+import io.github.hdcharts.stackedbar.StackedBarChart
 import org.jetbrains.compose.resources.stringResource
 
 @Composable
@@ -60,105 +56,366 @@ fun DemoCharts() {
         verticalArrangement = Arrangement.spacedBy(24.dp),
     ) {
         DemoSection(title = stringResource(Res.string.charts_overview)) {
-            P(stringResource(Res.string.charts_hdcharts_styled_with_shadcn_design_tokens_card_v_2) +
-                "muted-foreground labels and chart-token series colors.")
+            P(stringResource(Res.string.charts_intro))
             P(stringResource(Res.string.charts_https_charts_hdcode_dev))
-            P(stringResource(Res.string.charts_notes_on_working_with_the_library_verified_again_2) +
-                "sources, version 2.4.0):")
-            P(stringResource(Res.string.charts_1_color_list_semantics_differ_per_chart_type_for_2) +
-                "StackedBar, Radar and Pie the color list is PER DATA POINT / CATEGORY " +
-                "(list size must equal the number of points, or validation fails with " +
-                "\"Colors size N does not match expected M\"). For Line (including " +
-                "multi-series) and StackedArea the color list is PER SERIES (list size " +
-                "must equal the number of series/items). Omitting the color list falls " +
-                "back to a single color and skips the validation.")
-            P(stringResource(Res.string.charts_2_the_chart_title_and_legend_are_rendered_by_the_2) +
-                "MaterialTheme.colorScheme and their TextStyle is not exposed through " +
-                "ChartViewDefaults - they cannot be fully themed without an upstream " +
-                "change.")
-            P(stringResource(Res.string.charts_3_the_canvas_is_a_fixed_256dp_tall_360dp_wide_bl_2) +
-                "card token, dashed-free), set through modifierChart in the view style.")
         }
 
         DemoSection(title = stringResource(Res.string.charts_linechart)) {
-            val dataSet = listOf(42f, 38f, 45f, 51f, 47f, 54f, 49f).toChartDataSet(
-                title = stringResource(Res.string.charts_daily_support_tickets),
-                labels = listOf(stringResource(Res.string.charts_mon), "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"),
+            val data = listOf(42.0, 38.0, 45.0, 51.0, 47.0, 54.0, 49.0).toChartData(
+                categories = listOf(stringResource(Res.string.charts_mon), "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"),
             )
-            LineChart(dataSet, shadcnLineChartStyle())
+            LineChart(
+                data = data,
+                modifier = Modifier.chartPanel(),
+                style = shadcnLineChartStyle(),
+                title = stringResource(Res.string.charts_daily_support_tickets),
+            )
+            CodeUsage(
+                markdown = """
+                    ```kotlin
+                    import androidx.compose.foundation.layout.fillMaxWidth
+                    import androidx.compose.foundation.layout.height
+                    import androidx.compose.runtime.Composable
+                    import androidx.compose.ui.Modifier
+                    import com.composeunstyled.theme.Theme
+                    import com.github.jershell.shadcn.theme.*
+                    import io.github.hdcharts.core.model.toChartData
+                    import io.github.hdcharts.line.LineChart
+                    import io.github.hdcharts.line.LineChartDefaults
+
+                    @Composable
+                    fun SupportTickets() {
+                        val data = listOf(42.0, 38.0, 45.0, 51.0, 47.0, 54.0, 49.0).toChartData(
+                            categories = listOf("Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"),
+                        )
+                        val colors = Theme[ColorProps]
+                        LineChart(
+                            data = data,
+                            title = "Daily Support Tickets",
+                            modifier = Modifier.fillMaxWidth().height(BaseTokens.token256),
+                            style = LineChartDefaults.style(
+                                line = LineChartDefaults.line(colors = listOf(colors[ColorTokens.chartToken1]), bezier = true),
+                            ),
+                        )
+                    }
+                    ```
+                """,
+            )
         }
 
         DemoSection(title = stringResource(Res.string.charts_multiline)) {
             val items = listOf(
-                stringResource(Res.string.charts_web_store) to listOf(420f, 510f, 480f, 530f, 560f, 590f),
-                "Mobile App" to listOf(360f, 420f, 410f, 460f, 500f, 540f),
-                "Partner Sales" to listOf(280f, 320f, 340f, 360f, 390f, 420f),
+                stringResource(Res.string.charts_web_store) to listOf(420.0, 510.0, 480.0, 530.0, 560.0, 590.0),
+                "Mobile App" to listOf(360.0, 420.0, 410.0, 460.0, 500.0, 540.0),
+                "Partner Sales" to listOf(280.0, 320.0, 340.0, 360.0, 390.0, 420.0),
             )
-            val dataSet = items.toMultiChartDataSet(
-                title = stringResource(Res.string.charts_weekly_revenue_by_channel),
-                prefix = stringResource(Res.string.charts_text),
+            val data = items.toChartData(
                 categories = listOf(stringResource(Res.string.charts_week_1), "Week 2", "Week 3", "Week 4", "Week 5", "Week 6"),
             )
-            LineChart(dataSet, shadcnLineChartStyle(shadcnChartColors(3)))
+            LineChart(
+                data = data,
+                modifier = Modifier.chartPanel(),
+                style = shadcnLineChartStyle(seriesCount = data.series.size),
+                title = stringResource(Res.string.charts_weekly_revenue_by_channel),
+                selectedValueFormatter = ChartValueFormatters.prefix(stringResource(Res.string.charts_text)),
+            )
+            CodeUsage(
+                markdown = """
+                    ```kotlin
+                    import androidx.compose.foundation.layout.fillMaxWidth
+                    import androidx.compose.foundation.layout.height
+                    import androidx.compose.runtime.Composable
+                    import androidx.compose.ui.Modifier
+                    import com.composeunstyled.theme.Theme
+                    import com.github.jershell.shadcn.theme.*
+                    import io.github.hdcharts.core.model.toChartData
+                    import io.github.hdcharts.line.LineChart
+                    import io.github.hdcharts.line.LineChartDefaults
+
+                    @Composable
+                    fun RevenueByChannel() {
+                        val data = listOf(
+                            "Web Store" to listOf(420.0, 510.0, 480.0, 530.0, 560.0, 590.0),
+                            "Mobile App" to listOf(360.0, 420.0, 410.0, 460.0, 500.0, 540.0),
+                            "Partner Sales" to listOf(280.0, 320.0, 340.0, 360.0, 390.0, 420.0),
+                        ).toChartData(
+                            categories = listOf("Week 1", "Week 2", "Week 3", "Week 4", "Week 5", "Week 6"),
+                        )
+                        val colors = Theme[ColorProps]
+                        val palette = listOf(
+                            colors[ColorTokens.chartToken1],
+                            colors[ColorTokens.chartToken2],
+                            colors[ColorTokens.chartToken3],
+                        )
+                        LineChart(
+                            data = data,
+                            title = "Weekly Revenue by Channel",
+                            modifier = Modifier.fillMaxWidth().height(BaseTokens.token256),
+                            style = LineChartDefaults.style(
+                                line = LineChartDefaults.line(colors = palette, bezier = true),
+                            ),
+                        )
+                    }
+                    ```
+                """,
+            )
         }
 
         DemoSection(title = stringResource(Res.string.charts_barchart)) {
-            val dataSet = listOf(45f, -12f, 38f, 27f, -19f, 42f, 31f).toChartDataSet(
-                title = stringResource(Res.string.charts_daily_net_cash_flow),
-                prefix = stringResource(Res.string.charts_text),
-                labels = listOf(stringResource(Res.string.charts_mon), "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"),
+            val data = listOf(45.0, -12.0, 38.0, 27.0, -19.0, 42.0, 31.0).toChartData(
+                categories = listOf(stringResource(Res.string.charts_mon), "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"),
             )
-            BarChart(dataSet, shadcnBarChartStyle())
+            BarChart(
+                data = data,
+                modifier = Modifier.chartPanel(),
+                style = shadcnBarChartStyle(),
+                title = stringResource(Res.string.charts_daily_net_cash_flow),
+                selectedValueFormatter = ChartValueFormatters.prefix(stringResource(Res.string.charts_text)),
+            )
+            CodeUsage(
+                markdown = """
+                    ```kotlin
+                    import androidx.compose.foundation.layout.fillMaxWidth
+                    import androidx.compose.foundation.layout.height
+                    import androidx.compose.runtime.Composable
+                    import androidx.compose.ui.Modifier
+                    import com.composeunstyled.theme.Theme
+                    import com.github.jershell.shadcn.theme.*
+                    import io.github.hdcharts.core.model.toChartData
+                    import io.github.hdcharts.bar.BarChart
+                    import io.github.hdcharts.core.style.BarChartDefaults
+
+                    @Composable
+                    fun CashFlow() {
+                        val data = listOf(45.0, -12.0, 38.0, 27.0, -19.0, 42.0, 31.0).toChartData(
+                            categories = listOf("Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"),
+                        )
+                        val colors = Theme[ColorProps]
+                        BarChart(
+                            data = data,
+                            title = "Daily Net Cash Flow",
+                            modifier = Modifier.fillMaxWidth().height(BaseTokens.token256),
+                            style = BarChartDefaults.style(
+                                bars = BarChartDefaults.bars(color = colors[ColorTokens.chartToken1]),
+                            ),
+                        )
+                    }
+                    ```
+                """,
+            )
         }
 
         DemoSection(title = stringResource(Res.string.charts_stackedbar)) {
             val items = listOf(
-                stringResource(Res.string.charts_north_america) to listOf(320f, 340f, 360f, 390f),
-                "Europe" to listOf(210f, 230f, 245f, 260f),
-                "Asia Pacific" to listOf(180f, 205f, 225f, 250f),
+                stringResource(Res.string.charts_north_america) to listOf(320.0, 340.0, 360.0, 390.0),
+                "Europe" to listOf(210.0, 230.0, 245.0, 260.0),
+                "Asia Pacific" to listOf(180.0, 205.0, 225.0, 250.0),
             )
-            val dataSet = items.toMultiChartDataSet(
-                title = stringResource(Res.string.charts_quarterly_revenue_by_region),
-                prefix = stringResource(Res.string.charts_text),
+            val data = items.toChartData(
                 categories = listOf(stringResource(Res.string.charts_q1), "Q2", "Q3", "Q4"),
             )
-            StackedBarChart(dataSet, shadcnStackedBarChartStyle(pointCount = 4))
+            StackedBarChart(
+                data = data,
+                modifier = Modifier.chartPanel(),
+                style = shadcnStackedBarChartStyle(seriesCount = data.series.size),
+                title = stringResource(Res.string.charts_quarterly_revenue_by_region),
+                selectedValueFormatter = ChartValueFormatters.prefix(stringResource(Res.string.charts_text)),
+            )
+            CodeUsage(
+                markdown = """
+                    ```kotlin
+                    import androidx.compose.foundation.layout.fillMaxWidth
+                    import androidx.compose.foundation.layout.height
+                    import androidx.compose.runtime.Composable
+                    import androidx.compose.ui.Modifier
+                    import com.composeunstyled.theme.Theme
+                    import com.github.jershell.shadcn.theme.*
+                    import io.github.hdcharts.core.model.toChartData
+                    import io.github.hdcharts.stackedbar.StackedBarChart
+                    import io.github.hdcharts.stackedbar.StackedBarChartDefaults
+
+                    @Composable
+                    fun RevenueByRegion() {
+                        val data = listOf(
+                            "North America" to listOf(320.0, 340.0, 360.0, 390.0),
+                            "Europe" to listOf(210.0, 230.0, 245.0, 260.0),
+                            "Asia Pacific" to listOf(180.0, 205.0, 225.0, 250.0),
+                        ).toChartData(
+                            categories = listOf("Q1", "Q2", "Q3", "Q4"),
+                        )
+                        val colors = Theme[ColorProps]
+                        val palette = listOf(
+                            colors[ColorTokens.chartToken1],
+                            colors[ColorTokens.chartToken2],
+                            colors[ColorTokens.chartToken3],
+                        )
+                        StackedBarChart(
+                            data = data,
+                            title = "Quarterly Revenue by Region",
+                            modifier = Modifier.fillMaxWidth().height(BaseTokens.token256),
+                            style = StackedBarChartDefaults.style(
+                                segments = StackedBarChartDefaults.segments(colors = palette),
+                            ),
+                        )
+                    }
+                    ```
+                """,
+            )
         }
 
         DemoSection(title = stringResource(Res.string.charts_histogram)) {
-            val dataSet = listOf(3f, 6f, 11f, 16f, 14f, 9f, 5f).toChartDataSet(
-                title = stringResource(Res.string.charts_request_duration_distribution),
-                labels = listOf("0-50ms", "50-100ms", "100-150ms", "150-200ms", "200-250ms", "250-300ms", "300ms+"),
+            val data = listOf(3.0, 6.0, 11.0, 16.0, 14.0, 9.0, 5.0).toChartData(
+                categories = listOf("0-50ms", "50-100ms", "100-150ms", "150-200ms", "200-250ms", "250-300ms", "300ms+"),
             )
-            HistogramChart(dataSet, shadcnHistogramChartStyle())
+            HistogramChart(
+                data = data,
+                modifier = Modifier.chartPanel(),
+                style = shadcnHistogramChartStyle(),
+                title = stringResource(Res.string.charts_request_duration_distribution),
+            )
+            CodeUsage(
+                markdown = """
+                    ```kotlin
+                    import androidx.compose.foundation.layout.fillMaxWidth
+                    import androidx.compose.foundation.layout.height
+                    import androidx.compose.runtime.Composable
+                    import androidx.compose.ui.Modifier
+                    import com.composeunstyled.theme.Theme
+                    import com.github.jershell.shadcn.theme.*
+                    import io.github.hdcharts.core.model.toChartData
+                    import io.github.hdcharts.histogram.HistogramChart
+                    import io.github.hdcharts.core.style.HistogramChartDefaults
+
+                    @Composable
+                    fun RequestDurations() {
+                        val data = listOf(3.0, 6.0, 11.0, 16.0, 14.0, 9.0, 5.0).toChartData(
+                            categories = listOf("0-50ms", "50-100ms", "100-150ms", "150-200ms", "200-250ms", "250-300ms", "300ms+"),
+                        )
+                        val colors = Theme[ColorProps]
+                        HistogramChart(
+                            data = data,
+                            title = "Request Duration Distribution",
+                            modifier = Modifier.fillMaxWidth().height(BaseTokens.token256),
+                            style = HistogramChartDefaults.style(
+                                bars = HistogramChartDefaults.bars(color = colors[ColorTokens.chartToken1]),
+                            ),
+                        )
+                    }
+                    ```
+                """,
+            )
         }
 
         DemoSection(title = stringResource(Res.string.charts_stackedarea)) {
             val items = listOf(
-                stringResource(Res.string.charts_free_plan) to listOf(620f, 650f, 690f, 720f, 760f, 800f),
-                "Standard Plan" to listOf(240f, 260f, 285f, 310f, 340f, 365f),
-                "Premium Plan" to listOf(90f, 95f, 105f, 118f, 130f, 142f),
+                stringResource(Res.string.charts_free_plan) to listOf(620.0, 650.0, 690.0, 720.0, 760.0, 800.0),
+                "Standard Plan" to listOf(240.0, 260.0, 285.0, 310.0, 340.0, 365.0),
+                "Premium Plan" to listOf(90.0, 95.0, 105.0, 118.0, 130.0, 142.0),
             )
-            val dataSet = items.toMultiChartDataSet(
-                title = stringResource(Res.string.charts_monthly_active_subscribers_by_plan),
+            val data = items.toChartData(
                 categories = listOf(stringResource(Res.string.charts_jan), "Feb", "Mar", "Apr", "May", "Jun"),
             )
-            StackedAreaChart(dataSet, shadcnStackedAreaChartStyle(seriesCount = 3))
+            StackedAreaChart(
+                data = data,
+                modifier = Modifier.chartPanel(),
+                style = shadcnStackedAreaChartStyle(seriesCount = data.series.size),
+                title = stringResource(Res.string.charts_monthly_active_subscribers_by_plan),
+            )
+            CodeUsage(
+                markdown = """
+                    ```kotlin
+                    import androidx.compose.foundation.layout.fillMaxWidth
+                    import androidx.compose.foundation.layout.height
+                    import androidx.compose.runtime.Composable
+                    import androidx.compose.ui.Modifier
+                    import com.composeunstyled.theme.Theme
+                    import com.github.jershell.shadcn.theme.*
+                    import io.github.hdcharts.core.model.toChartData
+                    import io.github.hdcharts.stackedarea.StackedAreaChart
+                    import io.github.hdcharts.stackedarea.StackedAreaChartDefaults
+
+                    @Composable
+                    fun SubscribersByPlan() {
+                        val data = listOf(
+                            "Free Plan" to listOf(620.0, 650.0, 690.0, 720.0, 760.0, 800.0),
+                            "Standard Plan" to listOf(240.0, 260.0, 285.0, 310.0, 340.0, 365.0),
+                            "Premium Plan" to listOf(90.0, 95.0, 105.0, 118.0, 130.0, 142.0),
+                        ).toChartData(
+                            categories = listOf("Jan", "Feb", "Mar", "Apr", "May", "Jun"),
+                        )
+                        val colors = Theme[ColorProps]
+                        val palette = listOf(
+                            colors[ColorTokens.chartToken1],
+                            colors[ColorTokens.chartToken2],
+                            colors[ColorTokens.chartToken3],
+                        )
+                        StackedAreaChart(
+                            data = data,
+                            title = "Monthly Active Subscribers by Plan",
+                            modifier = Modifier.fillMaxWidth().height(BaseTokens.token256),
+                            style = StackedAreaChartDefaults.style(
+                                fill = StackedAreaChartDefaults.fill(colors = palette, alpha = 0.8f),
+                            ),
+                        )
+                    }
+                    ```
+                """,
+            )
         }
 
         DemoSection(title = stringResource(Res.string.charts_piechart)) {
-            val dataSet = listOf(32f, 21f, 24f, 14f, 9f).toChartDataSet(
-                title = stringResource(Res.string.charts_household_energy),
-                postfix = "%",
-                labels = listOf(stringResource(Res.string.charts_heating), "Cooling", "Appliances", "Water Heating", "Lighting"),
+            val data = listOf(32.0, 21.0, 24.0, 14.0, 9.0).toChartData(
+                categories = listOf(stringResource(Res.string.charts_heating), "Cooling", "Appliances", "Water Heating", "Lighting"),
             )
-            PieChart(dataSet, shadcnPieChartStyle(pointCount = 5))
+            PieChart(
+                data = data,
+                modifier = Modifier.chartPanel(),
+                style = shadcnPieChartStyle(sliceCount = data.categories.size),
+                title = stringResource(Res.string.charts_household_energy),
+            )
+            CodeUsage(
+                markdown = """
+                    ```kotlin
+                    import androidx.compose.foundation.layout.fillMaxWidth
+                    import androidx.compose.foundation.layout.height
+                    import androidx.compose.runtime.Composable
+                    import androidx.compose.ui.Modifier
+                    import com.composeunstyled.theme.Theme
+                    import com.github.jershell.shadcn.theme.*
+                    import io.github.hdcharts.core.model.toChartData
+                    import io.github.hdcharts.pie.PieChart
+                    import io.github.hdcharts.pie.PieChartDefaults
+
+                    @Composable
+                    fun HouseholdEnergy() {
+                        val data = listOf(32.0, 21.0, 24.0, 14.0, 9.0).toChartData(
+                            categories = listOf("Heating", "Cooling", "Appliances", "Water Heating", "Lighting"),
+                        )
+                        val colors = Theme[ColorProps]
+                        val palette = listOf(
+                            colors[ColorTokens.chartToken1],
+                            colors[ColorTokens.chartToken2],
+                            colors[ColorTokens.chartToken3],
+                            colors[ColorTokens.chartToken4],
+                            colors[ColorTokens.chartToken5],
+                        )
+                        PieChart(
+                            data = data,
+                            title = "Household Energy",
+                            modifier = Modifier.fillMaxWidth().height(BaseTokens.token256),
+                            style = PieChartDefaults.style(
+                                slices = PieChartDefaults.slices(colors = palette),
+                            ),
+                        )
+                    }
+                    ```
+                """,
+            )
         }
 
         DemoSection(title = stringResource(Res.string.charts_radar)) {
-            val dataSet = listOf(84f, 79f, 76f, 88f, 82f, 74f).toChartDataSet(
-                title = stringResource(Res.string.charts_platform_readiness_score),
-                labels = listOf(
+            val data = listOf(84.0, 79.0, 76.0, 88.0, 82.0, 74.0).toChartData(
+                categories = listOf(
                     stringResource(Res.string.charts_performance),
                     "Reliability",
                     "Usability",
@@ -167,7 +424,50 @@ fun DemoCharts() {
                     "Observability",
                 ),
             )
-            RadarChart(dataSet, shadcnRadarChartStyle(pointCount = 6))
+            RadarChart(
+                data = data,
+                modifier = Modifier.chartPanel(),
+                style = shadcnRadarChartStyle(),
+                title = stringResource(Res.string.charts_platform_readiness_score),
+            )
+            CodeUsage(
+                markdown = """
+                    ```kotlin
+                    import androidx.compose.foundation.layout.fillMaxWidth
+                    import androidx.compose.foundation.layout.height
+                    import androidx.compose.runtime.Composable
+                    import androidx.compose.ui.Modifier
+                    import com.composeunstyled.theme.Theme
+                    import com.github.jershell.shadcn.theme.*
+                    import io.github.hdcharts.core.model.toChartData
+                    import io.github.hdcharts.radar.RadarChart
+                    import io.github.hdcharts.radar.RadarChartDefaults
+
+                    @Composable
+                    fun ReadinessScore() {
+                        val data = listOf(84.0, 79.0, 76.0, 88.0, 82.0, 74.0).toChartData(
+                            categories = listOf(
+                                "Performance",
+                                "Reliability",
+                                "Usability",
+                                "Security",
+                                "Scalability",
+                                "Observability",
+                            ),
+                        )
+                        val colors = Theme[ColorProps]
+                        RadarChart(
+                            data = data,
+                            title = "Platform Readiness Score",
+                            modifier = Modifier.fillMaxWidth().height(BaseTokens.token256),
+                            style = RadarChartDefaults.style(
+                                polygon = RadarChartDefaults.polygon(lineColor = colors[ColorTokens.chartToken1]),
+                            ),
+                        )
+                    }
+                    ```
+                """,
+            )
         }
     }
 }

@@ -39,6 +39,7 @@ import androidx.compose.ui.unit.sp
 import com.composeunstyled.Text
 import com.composeunstyled.UnstyledButton
 import com.composeunstyled.theme.Theme
+import com.github.jershell.shadcn.components.toast.Toast
 import com.github.jershell.shadcn.components.typography.H4
 import com.github.jershell.shadcn.components.typography.Muted
 import com.github.jershell.shadcn.components.typography.Small
@@ -51,6 +52,7 @@ import com.github.jershell.shadcn.ui.icons.IconCatalog
 import com.github.jershell.shadcn.ui.icons.IconEntry
 import com.github.jershell.shadcn.ui.icons.IconSetInfo
 import com.github.jershell.shadcn.demoapp.generated.resources.Res
+import com.github.jershell.shadcn.demoapp.generated.resources.icons_copied_to_clipboard
 import com.github.jershell.shadcn.demoapp.generated.resources.icons_icons
 import com.github.jershell.shadcn.demoapp.generated.resources.icons_loading_icons
 import com.github.jershell.shadcn.demoapp.generated.resources.icons_loading_x
@@ -251,6 +253,7 @@ fun IconView(
     copyPrefix: String,
 ) {
     val clipboardManager = LocalClipboardManager.current
+    val copiedMessage = stringResource(Res.string.icons_copied_to_clipboard)
     val radius = Theme[DimProps][DimTokens.radiusMd]
     val borderWidth = Theme[DimProps][DimTokens.borderWidth]
     val borderColor = Theme[ColorProps][ColorTokens.border]
@@ -264,7 +267,10 @@ fun IconView(
     val vector = remember(icon.copyName) { icon.vector() }
 
     UnstyledButton(
-        onClick = { clipboardManager.setText(AnnotatedString(fullName)) },
+        onClick = {
+            clipboardManager.setText(AnnotatedString(fullName))
+            Toast(copiedMessage, description = fullName, durationMillis = 2000)
+        },
         modifier = Modifier
             .fillMaxWidth()
             .height(112.dp)

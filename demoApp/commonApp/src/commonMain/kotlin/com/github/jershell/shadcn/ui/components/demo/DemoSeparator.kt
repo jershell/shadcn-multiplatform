@@ -12,8 +12,6 @@ import com.github.jershell.shadcn.components.separator.Separator
 import com.github.jershell.shadcn.components.separator.SeparatorOrientation
 import com.github.jershell.shadcn.components.separator.SeparatorStyle
 import com.github.jershell.shadcn.components.typography.H4
-import com.github.jershell.shadcn.components.typography.InlineCode
-import com.github.jershell.shadcn.components.typography.Muted
 import com.github.jershell.shadcn.components.typography.P
 import com.github.jershell.shadcn.demoapp.generated.resources.Res
 import com.github.jershell.shadcn.demoapp.generated.resources.separator_billing
@@ -31,7 +29,6 @@ import com.github.jershell.shadcn.demoapp.generated.resources.separator_styles
 import com.github.jershell.shadcn.demoapp.generated.resources.separator_styles_drawn_as_solid_dashed_or_dotted
 import com.github.jershell.shadcn.demoapp.generated.resources.separator_thickness
 import com.github.jershell.shadcn.demoapp.generated.resources.separator_thickness_set_the_line_thickness_with_the_thick
-import com.github.jershell.shadcn.demoapp.generated.resources.separator_usage
 import com.github.jershell.shadcn.demoapp.generated.resources.separator_vertical
 import org.jetbrains.compose.resources.stringResource
 
@@ -93,24 +90,37 @@ fun DemoSeparator() {
             }
         }
 
-        Muted(stringResource(Res.string.separator_usage))
-        InlineCode(
-            text = """
-                Separator()
-                
-                Separator(
-                    orientation = SeparatorOrientation.Vertical,
-                    style = SeparatorStyle.Dash,
-                )
-                
-                Separator(
-                    style = SeparatorStyle.Dot,
-                    thickness = 2.dp,
-                )
-            """.trimIndent(),
-            selected = false,
-            selectEnabled = true,
-            copyEnabled = true,
+        CodeUsage(
+            markdown = """
+                ```kotlin
+                import androidx.compose.foundation.layout.*
+                import androidx.compose.runtime.Composable
+                import androidx.compose.ui.Alignment
+                import androidx.compose.ui.Modifier
+                import com.github.jershell.shadcn.components.separator.Separator
+                import com.github.jershell.shadcn.components.separator.SeparatorOrientation
+                import com.github.jershell.shadcn.components.separator.SeparatorStyle
+                import com.github.jershell.shadcn.components.typography.P
+                import com.github.jershell.shadcn.theme.BaseTokens
+
+                @Composable
+                fun SeparatorExample() {
+                    Column(verticalArrangement = Arrangement.spacedBy(BaseTokens.token8)) {
+                        Separator()
+                        Row(
+                            modifier = Modifier.height(BaseTokens.token40),
+                            horizontalArrangement = Arrangement.spacedBy(BaseTokens.token8),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            P("Home")
+                            Separator(orientation = SeparatorOrientation.Vertical, style = SeparatorStyle.Dash)
+                            P("Settings")
+                        }
+                        Separator(style = SeparatorStyle.Dot, thickness = BaseTokens.token2)
+                    }
+                }
+                ```
+            """,
         )
     }
 }

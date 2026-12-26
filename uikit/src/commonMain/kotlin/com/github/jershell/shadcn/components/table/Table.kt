@@ -225,6 +225,7 @@ data class DataTableColumn<T>(
  * @param onRowClick Called when a row is clicked (any column, including the grip).
  * @param onCellClick Called when a single cell is clicked; not fired for the grip column.
  * @param headerContent Custom header cell content, falls back to [DataTableColumn.header].
+ *   Use [TableSelectAllCheckbox] for a selection column.
  * @param cellContent Custom cell content, falls back to [DataTableColumn.cell].
  * @param footerContent Custom footer cell content, falls back to [DataTableColumn.footer].
  * @param emptyContent Body content when [rows] is empty (shadcn "No results.").
@@ -244,6 +245,47 @@ fun <T : Any> Table(
     onCellHover: ((rowIndex: Int, column: DataTableColumn<T>, row: T, hovered: Boolean) -> Unit)? = null,
     onRowClick: ((rowIndex: Int, row: T) -> Unit)? = null,
     onCellClick: ((rowIndex: Int, column: DataTableColumn<T>, row: T) -> Unit)? = null,
+    headerContent: (@Composable (columnIndex: Int, column: DataTableColumn<T>) -> Unit)? = null,
+    cellContent: (@Composable (rowIndex: Int, column: DataTableColumn<T>, row: T) -> Unit)? = null,
+    footerContent: (@Composable (columnIndex: Int, column: DataTableColumn<T>) -> Unit)? = null,
+    emptyContent: (@Composable () -> Unit)? = null,
+    rowBackground: (@Composable (row: T, rowIndex: Int) -> Color)? = null,
+) {
+    TableImpl(
+        rows = rows,
+        columns = columns,
+        modifier = modifier,
+        rowKey = rowKey,
+        config = config,
+        dataTableConfig = dataTableConfig,
+        onRowMoved = onRowMoved,
+        onRowHover = onRowHover,
+        onCellHover = onCellHover,
+        onClick = if (onRowClick == null && onCellClick == null) null else { index, column, row ->
+            onRowClick?.invoke(index, row)
+            if (column != null) onCellClick?.invoke(index, column, row)
+        },
+        headerContent = headerContent,
+        cellContent = cellContent,
+        footerContent = footerContent,
+        emptyContent = emptyContent,
+        rowBackground = rowBackground,
+    )
+}
+
+@Composable
+internal fun <T : Any> TableImpl(
+    rows: List<T>,
+    columns: List<DataTableColumn<T>>,
+    modifier: Modifier = Modifier,
+    rowKey: ((index: Int, row: T) -> Any)? = null,
+    config: TableConfig = TableConfig(),
+    dataTableConfig: (DataTableConfig) -> DataTableConfig = IdentityDataTableConfig,
+    onRowMoved: ((fromIndex: Int, toIndex: Int) -> Unit)? = null,
+    onRowHover: ((rowIndex: Int, row: T, hovered: Boolean) -> Unit)? = null,
+    onCellHover: ((rowIndex: Int, column: DataTableColumn<T>, row: T, hovered: Boolean) -> Unit)? = null,
+    onClick: ((Int, DataTableColumn<T>?, T) -> Unit)?,
+    dropTargets: TableDropTargets? = null,
     headerContent: (@Composable (columnIndex: Int, column: DataTableColumn<T>) -> Unit)? = null,
     cellContent: (@Composable (rowIndex: Int, column: DataTableColumn<T>, row: T) -> Unit)? = null,
     footerContent: (@Composable (columnIndex: Int, column: DataTableColumn<T>) -> Unit)? = null,
@@ -273,8 +315,9 @@ fun <T : Any> Table(
     ctx.showGrip = showGrip
     ctx.cellContent = cellContent
     ctx.rowBackground = rowBackground
-    ctx.onRowClick = onRowClick
-    ctx.onCellClick = onCellClick
+    ctx.onClick = onClick
+
+    val currentDropTargets by rememberUpdatedState(dropTargets)
 
     val currentOnRowMoved by rememberUpdatedState(onRowMoved)
     val currentOnRowHover by rememberUpdatedState(onRowHover)
@@ -472,12 +515,18 @@ fun <T : Any> Table(
                                     lazyState = lazyState,
                                     rowCount = { ctx.rows.size },
                                     drag = ctx.drag,
-                                    onDrop = { from, to ->
+                                    dropKeys = dropTargets?.keys,
+                                    onDrop = { from, to, pointerY ->
                                         // Moving the first visible keyed row would drag the
                                         // scroll position along; keep the viewport in place.
                                         val index = lazyState.firstVisibleItemIndex
                                         val offset = lazyState.firstVisibleItemScrollOffset
-                                        currentOnRowMoved?.invoke(from, to)
+                                        val targets = currentDropTargets
+                                        if (targets == null) {
+                                            currentOnRowMoved?.invoke(from, to)
+                                        } else {
+                                            targets.resolve(lazyState, from, pointerY)?.commit?.invoke()
+                                        }
                                         lazyState.requestScrollToItem(index, offset)
                                     },
                                 ),
@@ -491,7 +540,11 @@ fun <T : Any> Table(
                                     ctx = ctx,
                                     horizontalScrollState = horizontalScrollState,
                                     viewportHeight = { lazyState.layoutInfo.viewportSize.height },
+                                    alpha = if (dropTargets == null) TableGhostAlpha else 0.4f,
                                 )
+                                if (dropTargets != null) {
+                                    TableDropIndicator(dropTargets, lazyState, ctx.drag, Modifier.matchParentSize())
+                                }
                             }
                         }
                     }
@@ -575,8 +628,7 @@ internal class TableContext<T : Any> {
     var slotWidthsPx by mutableStateOf<List<Float>>(emptyList())
     var cellContent by mutableStateOf<(@Composable (Int, DataTableColumn<T>, T) -> Unit)?>(null)
     var rowBackground by mutableStateOf<(@Composable (T, Int) -> Color)?>(null)
-    var onRowClick by mutableStateOf<((Int, T) -> Unit)?>(null)
-    var onCellClick by mutableStateOf<((Int, DataTableColumn<T>, T) -> Unit)?>(null)
+    var onClick by mutableStateOf<((Int, DataTableColumn<T>?, T) -> Unit)?>(null)
     var hoveredState: () -> TableHoveredCell? = { null }
     val drag = TableRowDragState()
 }
@@ -640,15 +692,8 @@ private fun <T : Any> BodyCell(
     // unconsumed there; the library's disabled combinedClickable wrapper consumes it on
     // the same Main pass but only after the child. Read the handlers lazily so the cell
     // does not recompose when the caller swaps its lambdas.
-    val onClick: (() -> Unit)? = if (ctx.onRowClick != null || ctx.onCellClick != null) {
-        {
-            ctx.onRowClick?.invoke(rowIndex, shown)
-            if (!isGrip) {
-                column?.let { ctx.onCellClick?.invoke(rowIndex, it, shown) }
-            }
-        }
-    } else {
-        null
+    val onClick: (() -> Unit)? = if (ctx.onClick == null || ghost) null else {
+        { ctx.onClick?.invoke(rowIndex, column, shown) }
     }
 
     TableBox(
@@ -713,6 +758,7 @@ private fun <T : Any> DragGhost(
     ctx: TableContext<T>,
     horizontalScrollState: ScrollState,
     viewportHeight: () -> Int,
+    alpha: Float,
 ) {
     val drag = ctx.drag
     val row = ctx.rows.getOrNull(drag.fromIndex) ?: return
@@ -726,7 +772,7 @@ private fun <T : Any> DragGhost(
             }
             .height(with(density) { drag.draggedHeightPx.toDp() })
             .shadow(TableGhostElevation)
-            .graphicsLayer { alpha = TableGhostAlpha }
+            .graphicsLayer { this.alpha = alpha }
             .border(Theme[DimProps][DimTokens.borderWidth], colors.border),
     ) {
         ctx.slotWidths.indices.forEach { slot ->
@@ -806,8 +852,9 @@ private fun TableBox(
     content: @Composable () -> Unit,
 ) {
     val tapModifier = if (onClick != null) {
+        val currentClick by rememberUpdatedState(onClick)
         Modifier.pointerInput(Unit) {
-            detectTapGestures { onClick() }
+            detectTapGestures { currentClick() }
         }
     } else {
         Modifier

@@ -22,7 +22,6 @@ import com.github.jershell.shadcn.components.questionnaire.QuestionnaireLabels
 import com.github.jershell.shadcn.components.questionnaire.SingleChoiceQuestion
 import com.github.jershell.shadcn.components.toast.Toast
 import com.github.jershell.shadcn.components.typography.H4
-import com.github.jershell.shadcn.components.typography.InlineCode
 import com.github.jershell.shadcn.components.typography.P
 import com.github.jershell.shadcn.util.Log
 import com.github.jershell.shadcn.demoapp.generated.resources.Res
@@ -70,7 +69,6 @@ import com.github.jershell.shadcn.demoapp.generated.resources.questionnaire_text
 import com.github.jershell.shadcn.demoapp.generated.resources.questionnaire_text_8
 import com.github.jershell.shadcn.demoapp.generated.resources.questionnaire_text_9
 import com.github.jershell.shadcn.demoapp.generated.resources.questionnaire_theming_tokens
-import com.github.jershell.shadcn.demoapp.generated.resources.questionnaire_usage
 import com.github.jershell.shadcn.demoapp.generated.resources.questionnaire_what_is_your_favorite_component
 import com.github.jershell.shadcn.demoapp.generated.resources.questionnaire_which_parts_should_we_improve_any_number_of_opti
 import com.github.jershell.shadcn.demoapp.generated.resources.questionnaire_write_your_feedback
@@ -232,24 +230,38 @@ stringResource(Res.string.questionnaire_search),
             }
         }
 
-        P(stringResource(Res.string.questionnaire_usage))
-        InlineCode(
-            text = """
-                Questionnaire(
-                    title = "Product feedback",
-                    description = "Four short questions.",
-                    questions = listOf(
-                        SingleChoiceQuestion(id = "rating", question = "...", options = listOf("A", "B"), skippable = true),
-                        MultipleChoiceQuestion(id = "improvements", question = "...", options = listOf("X", "Y")),
-                        FreeformQuestion(id = "comment", question = "...", multiline = true),
-                    ),
-                    labels = QuestionnaireLabels(next = "Далее", finish = "Завершить"),
-                    onFinish = { answers -> /* Map<String, QuestionAnswer> */ },
-                )
-            """.trimIndent(),
-            selected = false,
-            selectEnabled = true,
-            copyEnabled = true,
+        CodeUsage(
+            markdown = """
+                ```kotlin
+                import androidx.compose.runtime.Composable
+                import com.github.jershell.shadcn.components.questionnaire.*
+                import com.github.jershell.shadcn.components.toast.Toast
+
+                @Composable
+                fun QuestionnaireExample() {
+                    Questionnaire(
+                        title = "Product feedback",
+                        description = "Three short questions.",
+                        questions = listOf(
+                            SingleChoiceQuestion(
+                                id = "rating",
+                                question = "Was the product easy to use?",
+                                options = listOf("Yes", "No"),
+                                skippable = true,
+                            ),
+                            MultipleChoiceQuestion(
+                                id = "improvements",
+                                question = "What should we improve?",
+                                options = listOf("Search", "Checkout", "Delivery"),
+                            ),
+                            FreeformQuestion(id = "comment", question = "Any other feedback?", multiline = true),
+                        ),
+                        labels = QuestionnaireLabels(next = "Next", finish = "Finish"),
+                        onFinish = { answers -> Toast("Received ${'$'}{answers.size} answers") },
+                    )
+                }
+                ```
+            """,
         )
     }
 }

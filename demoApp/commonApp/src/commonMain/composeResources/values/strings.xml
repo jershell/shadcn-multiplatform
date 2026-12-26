@@ -22,7 +22,6 @@
                     <string name="alert_heads_up">Heads up!</string>
                     <string name="alert_note">Note</string>
                     <string name="alert_this_alert_has_no_leading_icon">This alert has no leading icon.</string>
-                    <string name="alert_usage">Usage:</string>
                     <string name="alert_use_the_destructive_variant_for_errors">Use the destructive variant for errors.</string>
                     <string name="alert_without_icon">Without icon</string>
                     <string name="alert_you_can_add_components_to_your_app_using_the_cli">You can add components to your app using the cli.</string>
@@ -42,7 +41,6 @@
                     <string name="attachment_upload_failed_network_error">Upload failed — network error</string>
                     <string name="attachment_upload_progress_with_the_progress_component_and">Upload progress with the Progress component and bytes transferred.</string>
                     <string name="attachment_uploading">Uploading</string>
-                    <string name="attachment_usage">Usage:</string>
                     <string name="avatar_avatar_image">Avatar image</string>
                     <string name="avatar_cn">CN</string>
                     <string name="avatar_compose_avatarimage_and_avatarfallback_manually">Compose AvatarImage and AvatarFallback manually.</string>
@@ -67,7 +65,6 @@
                     <string name="breadcrumb_components">Components</string>
                     <string name="breadcrumb_default">Default</string>
                     <string name="breadcrumb_home">Home</string>
-                    <string name="breadcrumb_usage">Usage:</string>
                     <string name="breadcrumb_with_ellipsis">With ellipsis</string>
                     <string name="button_button">Button</string>
                     <string name="button_default">Default</string>
@@ -92,7 +89,6 @@
                     <string name="button_group_paste">Paste</string>
                     <string name="button_group_purchase">Purchase</string>
                     <string name="button_group_top">Top</string>
-                    <string name="button_group_usage">Usage:</string>
                     <string name="button_group_variants">Variants</string>
                     <string name="button_group_vertical">Vertical</string>
                     <string name="button_group_vertical_orientation_outer_top_bottom_corners_ke">Vertical orientation: outer top/bottom corners keep their rounding, inner borders collapse horizontally.</string>
@@ -117,14 +113,14 @@
                     <string name="calendar_multiple_dates">Multiple Dates</string>
                     <string name="calendar_pick_any_number_of_dates">Pick any number of dates.</string>
                     <string name="calendar_russian_locale">Russian Locale</string>
-                    <string name="calendar_select_a_start_and_end_date">Select a start and end date.</string>
+                    <string name="calendar_select_a_start_and_end_date">Sundays cannot be selected as endpoints. Try choosing a Saturday and the following Monday.</string>
+                    <string name="calendar_strict_range">Prevent ranges from crossing Sundays</string>
                     <string name="calendar_selected_x">Selected: %1$s</string>
                     <string name="calendar_selected_x_2">Selected: %1$s</string>
                     <string name="calendar_selected_x_3">Selected: %1$s</string>
                     <string name="calendar_selected_x_4">Selected: %1$s</string>
                     <string name="calendar_selected_x_5">Selected: %1$s</string>
                     <string name="calendar_single_date_selection">Single date selection.</string>
-                    <string name="calendar_usage">Usage:</string>
                     <string name="calendar_weekends_are_not_selectable">Weekends are not selectable.</string>
                     <string name="card_a_card_with_header_content_and_footer">A card with header, content, and footer.</string>
                     <string name="card_a_card_with_only_content">A card with only content.</string>
@@ -135,17 +131,12 @@
                     <string name="card_deploy_your_new_project_in_one_click">Deploy your new project in one-click.</string>
                     <string name="card_simple_card">Simple card</string>
                     <string name="card_this_card_has_no_header_or_footer_just_a_simple">This card has no header or footer. Just a simple bordered container.</string>
-                    <string name="card_usage">Usage:</string>
                     <string name="card_your_project_will_be_created_with_a_default_conf">Your project will be created with a default configuration.</string>
                     <string name="carousel_slide_x_of_x">Slide %1$s of %2$s</string>
-                    <string name="charts_1_color_list_semantics_differ_per_chart_type_for">1. Color list semantics differ per chart type. For Bar, Histogram, StackedBar, Radar and Pie the color list is PER DATA POINT / CATEGORY (list size must equal the number of points, or validation fails with &quot;Colors size N does not match expected M&quot;). For Line (including multi-series) and StackedArea the color list is PER SERIES (list size must equal the number of series/items). Omitting the color list falls back to a single color and skips the validation.</string>
-                    <string name="charts_2_the_chart_title_and_legend_are_rendered_by_the">2. The chart title and legend are rendered by the library from MaterialTheme.colorScheme and their TextStyle is not exposed through ChartViewDefaults - they cannot be fully themed without an upstream change.</string>
-                    <string name="charts_3_the_canvas_is_a_fixed_256dp_tall_360dp_wide_bl">3. The canvas is a fixed 256dp tall, 360dp wide block (chart view = card token, dashed-free), set through modifierChart in the view style.</string>
                     <string name="charts_barchart">BarChart</string>
                     <string name="charts_daily_net_cash_flow">Daily Net Cash Flow</string>
                     <string name="charts_daily_support_tickets">Daily Support Tickets</string>
                     <string name="charts_free_plan">Free Plan</string>
-                    <string name="charts_hdcharts_styled_with_shadcn_design_tokens_card_v">HDCharts styled with shadcn design tokens: card view, border grid, muted-foreground labels and chart-token series colors.</string>
                     <string name="charts_heating">Heating</string>
                     <string name="charts_histogram">Histogram</string>
                     <string name="charts_household_energy">Household Energy</string>
@@ -156,7 +147,6 @@
                     <string name="charts_monthly_active_subscribers_by_plan">Monthly Active Subscribers by Plan</string>
                     <string name="charts_multiline">MultiLine</string>
                     <string name="charts_north_america">North America</string>
-                    <string name="charts_notes_on_working_with_the_library_verified_again">Notes on working with the library (verified against its validation sources, version 2.4.0):</string>
                     <string name="charts_overview">Overview</string>
                     <string name="charts_performance">Performance</string>
                     <string name="charts_piechart">PieChart</string>
@@ -177,7 +167,6 @@
                     <string name="checkbox_disabled">Disabled</string>
                     <string name="checkbox_disabled_checked">Disabled checked</string>
                     <string name="checkbox_disabled_unchecked">Disabled unchecked</string>
-                    <string name="checkbox_usage">Usage:</string>
                     <string name="checkbox_without_label">Without label</string>
                     <string name="collapsible_a_bordered_trigger_row_with_a_rotating_chevron_a">A bordered trigger row with a rotating chevron and an animated body. State stays with the caller.</string>
                     <string name="collapsible_basic">Basic</string>
@@ -185,7 +174,6 @@
                     <string name="collapsible_radix_ui_colors">@radix-ui/colors</string>
                     <string name="collapsible_radix_ui_primitives">@radix-ui/primitives</string>
                     <string name="collapsible_stitches_react">@stitches/react</string>
-                    <string name="collapsible_usage">Usage:</string>
                     <string name="combobox_a_searchable_select_that_lets_the_user_pick_from">A searchable select that lets the user pick from a list of options.</string>
                     <string name="combobox_admin">Admin</string>
                     <string name="combobox_c">C++</string>
@@ -211,7 +199,6 @@
                     <string name="combobox_starts_with">Starts with...</string>
                     <string name="combobox_swift">Swift</string>
                     <string name="combobox_typescript">TypeScript</string>
-                    <string name="combobox_usage">Usage:</string>
                     <string name="combobox_viewer">Viewer</string>
                     <string name="command_a_modal_palette_centered_on_screen_like_the_shad">A modal palette centered on screen (like the shadcn CommandDialog): the input grabs focus immediately, type to filter, ArrowUp/ArrowDown to navigate, Enter to run; Escape or scrim closes.</string>
                     <string name="command_actions">Actions</string>
@@ -229,7 +216,6 @@
                     <string name="command_show_calendar">Show Calendar</string>
                     <string name="command_text">⌘,</string>
                     <string name="command_tools">Tools</string>
-                    <string name="command_usage">Usage:</string>
                     <string name="component_component_with_id_x_need_add_to_componentsregist">Component with id %1$s need add to ComponentsRegistry</string>
                     <string name="components_registry_a_callout_for_displaying_important_messages">A callout for displaying important messages</string>
                     <string name="components_registry_a_carousel_with_snapping_and_previous_next_contr">A carousel with snapping and previous/next controls</string>
@@ -259,7 +245,7 @@
                     <string name="components_registry_a_set_of_two_state_buttons_with_single_or_multip">A set of two-state buttons with single or multiple selection</string>
                     <string name="components_registry_a_small_status_indicator_for_labels_counts_and_t">A small status indicator for labels, counts, and tags</string>
                     <string name="components_registry_a_text_label_for_form_controls">A text label for form controls</string>
-                    <string name="components_registry_a_trigger_button_with_a_date_opening_a_calendar">A trigger button with a date, opening a calendar in a popover</string>
+                    <string name="components_registry_a_trigger_button_with_a_date_opening_a_calendar">Choose a date in a popup or a bottom sheet.</string>
                     <string name="components_registry_a_two_state_button_that_can_be_either_on_or_off">A two-state button that can be either on or off</string>
                     <string name="components_registry_a_versatile_row_component_with_media_content_and">A versatile row component with media, content, and actions</string>
                     <string name="components_registry_a_vertically_stacked_set_of_collapsible_sections">A vertically stacked set of collapsible sections</string>
@@ -351,7 +337,6 @@
                     <string name="context_menu_small">Small</string>
                     <string name="context_menu_text">⌘⌫</string>
                     <string name="context_menu_the_same_toolkit_as_the_dropdown_menu_checkable">The same toolkit as the Dropdown Menu: checkable and exclusive rows.</string>
-                    <string name="context_menu_usage">Usage:</string>
                     <string name="context_menu_v">⌘V</string>
                     <string name="context_menu_x">⌘X</string>
                     <string name="dashboard_12_5">+12.5%</string>
@@ -419,7 +404,7 @@
                     <string name="dashboard_you_made_265_sales_this_month">You made 265 sales this month.</string>
                     <string name="date_picker_an_externally_provided_date_picking_another_one">An externally provided date; picking another one replaces it.</string>
                     <string name="date_picker_birthday">Birthday</string>
-                    <string name="date_picker_closeonselect_false_browse_the_calendar_without">closeOnSelect = false: browse the calendar without losing the popover.</string>
+                    <string name="date_picker_closeonselect_false_browse_the_calendar_without">With closeOnSelect disabled the calendar stays open after you choose a day.</string>
                     <string name="date_picker_datepickerformatter_localdate_formats_iso_the_tr">datePickerFormatter(LocalDate.Formats.ISO): the trigger shows 2025-06-12.</string>
                     <string name="date_picker_default">Default</string>
                     <string name="date_picker_initial_value_comes_from_outside_the_trigger_ref">Initial value comes from outside; the trigger reflects every change.</string>
@@ -427,15 +412,31 @@
                     <string name="date_picker_keep_open">Keep open</string>
                     <string name="date_picker_kotlinx_datetime_formatter">kotlinx-datetime formatter</string>
                     <string name="date_picker_multiple_picks">Multiple picks</string>
-                    <string name="date_picker_pick_a_date_the_popover_closes_on_selection_the">Pick a date: the popover closes on selection, the trigger shows the date.</string>
+                    <string name="date_picker_pick_a_date_the_popover_closes_on_selection_the">Pick a date to close the calendar and update the field.</string>
                     <string name="date_picker_preselected">Preselected</string>
+                    <string name="date_picker_period">Report period</string>
+                    <string name="date_picker_period_description">Both fields use the same Russian calendar and date format. Move the start past the end to clear the end date. Turn off the restriction to see a validation message instead.</string>
+                    <string name="date_picker_period_limit">Disable end dates before the start</string>
+                    <string name="date_picker_period_start">Start date</string>
+                    <string name="date_picker_period_end">End date</string>
+                    <string name="date_picker_period_error">End date must be on or after the start date.</string>
                     <string name="date_picker_selected_x">Selected: %1$s</string>
                     <string name="date_picker_selected_x_2">Selected: %1$s</string>
                     <string name="date_picker_selected_x_3">Selected: %1$s</string>
-                    <string name="date_picker_usage">Usage:</string>
                     <string name="dialog_a_confirmation_with_cancel_and_destructive_confi">A confirmation with cancel and destructive confirm buttons. onCancel also fires for Escape, scrim clicks and the close button.</string>
                     <string name="dialog_a_local_state_driven_dialog_the_panel_is_centere">A local, state-driven dialog. The panel is centered, modal and dismisses on Escape, outside clicks, or the close button.</string>
                     <string name="dialog_account_deleted">Account deleted</string>
+                    <string name="dialog_adaptive">Adaptive dialog</string>
+                    <string name="dialog_adaptive_description">Edit the order, then choose Cancel order. Keep editing returns to your draft. Save changes closes the form before showing the queued message.</string>
+                    <string name="dialog_edit_order">Edit order</string>
+                    <string name="dialog_cancel_order">Cancel order</string>
+                    <string name="dialog_cancel_order_question">Cancel this order?</string>
+                    <string name="dialog_keep_editing">Keep editing</string>
+                    <string name="dialog_discard_question">Discard unsaved changes?</string>
+                    <string name="dialog_discard">Discard</string>
+                    <string name="dialog_fulfillment">Order type</string>
+                    <string name="dialog_delivery">Delivery</string>
+                    <string name="dialog_pickup">Pickup</string>
                     <string name="dialog_alert">Alert</string>
                     <string name="dialog_and_the_last_one">And the last one.</string>
                     <string name="dialog_basic">Basic</string>
@@ -470,7 +471,6 @@
                     <string name="dialog_the_host_renders_dialogs_one_at_a_time_fifo_the">The host renders dialogs one at a time (FIFO): the next dialog opens after the current one finishes its exit animation.</string>
                     <string name="dialog_the_panel_is_capped_at_the_max_width_prop_the_default">The panel is capped at the maxWidth prop. The default is sm:max-w-lg (512dp); here it is narrowed to 320dp.</string>
                     <string name="dialog_this_will_permanently_remove_your_account_and_al">This will permanently remove your account and all of its data. This action cannot be undone.</string>
-                    <string name="dialog_usage">Usage:</string>
                     <string name="dialog_username">Username</string>
                     <string name="dialog_with_form">With Form</string>
                     <string name="dialog_you_can_also_dismiss_this_dialog_with_the_close">You can also dismiss this dialog with the close() function of the dialog scope.</string>
@@ -483,8 +483,7 @@
                     <string name="drawer_saved">Saved</string>
                     <string name="drawer_the_base_scenario_drag_the_panel_or_the_handle_d">The base scenario: drag the panel or the handle down to dismiss; Escape and scrim click close too.</string>
                     <string name="drawer_the_panel_follows_the_pointer_while_dragging_and">The panel follows the pointer while dragging and snaps back, and dragging far enough dismisses it.</string>
-                    <string name="drawer_usage">Usage:</string>
-                    <string name="dropdown_menu_a_trigger_opens_a_panel_to_the_end_side_escape_o">A trigger opens a panel to the end side; Escape or ArrowLeft closes it.</string>
+                    <string name="dropdown_menu_a_trigger_opens_a_panel_to_the_end_side_escape_o">A submenu opens beside the popup or on a new sheet page. Use Back or Escape to return.</string>
                     <string name="dropdown_menu_actions">Actions</string>
                     <string name="dropdown_menu_appearance_saved">Appearance saved</string>
                     <string name="dropdown_menu_archive">Archive</string>
@@ -502,7 +501,8 @@
                     <string name="dropdown_menu_edit">Edit</string>
                     <string name="dropdown_menu_edited">Edited</string>
                     <string name="dropdown_menu_items">Items</string>
-                    <string name="dropdown_menu_labels_separators_shortcuts_icons_destructive_an">Labels, separators, shortcuts, icons, destructive and disabled rows.</string>
+                    <string name="dropdown_menu_labels_separators_shortcuts_icons_destructive_an">Switch modes to compare popup shortcuts with a sheet header and wrapping action labels.</string>
+                    <string name="dropdown_menu_sheet_user">Alex Morgan</string>
                     <string name="dropdown_menu_line_numbers_x">Line numbers: %1$s</string>
                     <string name="dropdown_menu_monthly">Monthly</string>
                     <string name="dropdown_menu_more">More</string>
@@ -515,12 +515,11 @@
                     <string name="dropdown_menu_rows_inside_a_group_are_mutually_exclusive_a_sel">Rows inside a group are mutually exclusive; a selection closes the menu.</string>
                     <string name="dropdown_menu_s">⌘S</string>
                     <string name="dropdown_menu_save">Save</string>
-                    <string name="dropdown_menu_share">Share</string>
+                    <string name="dropdown_menu_share">Share this document with everyone on the team</string>
                     <string name="dropdown_menu_show_line_numbers">Show line numbers</string>
                     <string name="dropdown_menu_sub_menu">Sub-menu</string>
                     <string name="dropdown_menu_t">⌘T</string>
                     <string name="dropdown_menu_text">⌘⌫</string>
-                    <string name="dropdown_menu_usage">Usage:</string>
                     <string name="dropdown_menu_view_options">View options</string>
                     <string name="dropdown_menu_weekly">Weekly</string>
                     <string name="dropdown_menu_word_wrap_x">Word wrap: %1$s</string>
@@ -530,7 +529,6 @@
                     <string name="empty_a_dashed_container_with_media_title_description">A dashed container with media, title, description and actions.</string>
                     <string name="empty_basic">Basic</string>
                     <string name="empty_go_back">Go Back</string>
-                    <string name="empty_usage">Usage:</string>
                     <string name="field_221b_baker_street">221B Baker Street</string>
                     <string name="field_city">City</string>
                     <string name="field_email">Email</string>
@@ -547,11 +545,11 @@
                     <string name="field_switch_rows_fieldcontent_keeps_title_and_descrip">Switch rows: FieldContent keeps title and description together.</string>
                     <string name="field_text_slots">Text slots</string>
                     <string name="field_toggle_validity">Toggle validity</string>
-                    <string name="field_usage">Usage:</string>
                     <string name="field_we_will_send_confirmations_to_this_address">We will send confirmations to this address.</string>
                     <string name="field_you_example_com">you@example.com</string>
                     <string name="field_zip">Zip</string>
                     <string name="github_link">GitHub</string>
+                    <string name="icons_copied_to_clipboard">Copied to clipboard</string>
                     <string name="icons_icons">Icons</string>
                     <string name="icons_loading_icons">Loading icons…</string>
                     <string name="icons_search_icons">Search icons…</string>
@@ -584,7 +582,6 @@
                     <string name="input_group_secondary_button_addon_pulls_to_the_edge_of_the">Secondary button addon pulls to the edge of the field.</string>
                     <string name="input_group_textarea_with_footer">Textarea with footer</string>
                     <string name="input_group_type_to_search">Type to search...</string>
-                    <string name="input_group_usage">Usage:</string>
                     <string name="input_group_user_example_com">user@example.com</string>
                     <string name="input_group_with_button">With button</string>
                     <string name="input_group_with_icon_and_kbd">With icon and kbd</string>
@@ -596,7 +593,6 @@
                     <string name="input_invalid">Invalid</string>
                     <string name="input_invalid_email">invalid@email</string>
                     <string name="input_please_enter_a_valid_email_address">Please enter a valid email address.</string>
-                    <string name="input_usage">Usage:</string>
                     <string name="install_linux_desktop_entry_desktop_entry">[Desktop Entry]</string>
                     <string name="item_a_simple_item_with_title_description_and_actions">A simple item with title, description, and actions.</string>
                     <string name="item_action">Action</string>
@@ -628,7 +624,6 @@
                     <string name="item_shadcn_vercel_com">shadcn@vercel.com</string>
                     <string name="item_transparent_background_regular_spacing">Transparent background, regular spacing.</string>
                     <string name="item_updated_2_hours_ago">Updated 2 hours ago</string>
-                    <string name="item_usage">Usage:</string>
                     <string name="item_use_itemgroup_with_separators_to_build_structure">Use ItemGroup with separators to build structured lists.</string>
                     <string name="item_use_variant_and_size_to_adapt_item_appearance">Use variant and size to adapt item appearance.</string>
                     <string name="item_v0_1_5_lg">v0-1.5-lg</string>
@@ -642,14 +637,12 @@
                     <string name="kbd_keys">Keys</string>
                     <string name="kbd_shift">Shift</string>
                     <string name="kbd_to_open_command_menu">to open command menu</string>
-                    <string name="kbd_usage">Usage:</string>
                     <string name="label_a_label_styled_for_form_controls">A label styled for form controls.</string>
                     <string name="label_default">Default</string>
                     <string name="label_dimmed_when_the_associated_control_is_disabled">Dimmed when the associated control is disabled.</string>
                     <string name="label_disabled">Disabled</string>
                     <string name="label_disabled_label">Disabled label</string>
                     <string name="label_email_address">Email address</string>
-                    <string name="label_usage">Usage:</string>
                     <string name="menubar_c">⌘C</string>
                     <string name="menubar_click_a_menu_to_open_it_hover_switches_between_o">Click a menu to open it; hover switches between open menus; Escape closes.</string>
                     <string name="menubar_close">Close</string>
@@ -672,7 +665,6 @@
                     <string name="menubar_status_bar">Status bar</string>
                     <string name="menubar_t">⌘T</string>
                     <string name="menubar_undo">Undo</string>
-                    <string name="menubar_usage">Usage:</string>
                     <string name="menubar_view">View</string>
                     <string name="menubar_w">⌘W</string>
                     <string name="menubar_x">⌘X</string>
@@ -701,7 +693,6 @@
                     <string name="navigation_menu_overview">Overview</string>
                     <string name="navigation_menu_theming">Theming</string>
                     <string name="navigation_menu_triggers_an_action_or_event">Triggers an action or event.</string>
-                    <string name="navigation_menu_usage">Usage:</string>
                     <string name="overview_apply">Apply</string>
                     <string name="overview_base_color">Base Color</string>
                     <string name="overview_cancel">Cancel</string>
@@ -731,7 +722,6 @@
                     <string name="pagination_default">Default</string>
                     <string name="pagination_icons_only">Icons Only</string>
                     <string name="pagination_pagination_with_previous_next_controls_and_ellip">Pagination with previous/next controls and ellipsis.</string>
-                    <string name="pagination_usage">Usage:</string>
                     <string name="pagination_use_just_previous_and_next_buttons_without_page">Use just previous and next buttons without page numbers. Useful for data tables with rows-per-page selectors.</string>
                     <string name="popover_bottom">Bottom</string>
                     <string name="popover_bottom_side">Bottom side</string>
@@ -752,7 +742,6 @@
                     <string name="popover_the_panel_is_placed_on_the_top_side">The panel is placed on the top side.</string>
                     <string name="popover_top">Top</string>
                     <string name="popover_top_side">Top side</string>
-                    <string name="popover_usage">Usage:</string>
                     <string name="popover_width">Width</string>
                     <string name="popover_with_form">With Form</string>
                     <string name="progress_10">-10%</string>
@@ -761,7 +750,6 @@
                     <string name="progress_animated_value">Animated value</string>
                     <string name="progress_current_value_x">Current value: %1$s%%</string>
                     <string name="progress_default">Default</string>
-                    <string name="progress_usage">Usage:</string>
                     <string name="progress_use_controls_to_change_progress_and_see_animated">Use controls to change progress and see animated updates.</string>
                     <string name="questionnaire_a_one_step_questionnaire_no_back_the_only_button">A one-step questionnaire: no Back, the only button is Finish.</string>
                     <string name="questionnaire_all_built_in_navigation_texts_are_overridable_vi">All built-in navigation texts are overridable via QuestionnaireLabels.</string>
@@ -798,7 +786,6 @@
                     <string name="questionnaire_text_7">Далее</string>
                     <string name="questionnaire_text_8">Завершить</string>
                     <string name="questionnaire_text_9">Спасибо!</string>
-                    <string name="questionnaire_usage">Usage:</string>
                     <string name="questionnaire_what_is_your_favorite_component">What is your favorite component?</string>
                     <string name="questionnaire_which_parts_should_we_improve_any_number_of_opti">Which parts should we improve? (any number of options)</string>
                     <string name="questionnaire_write_your_feedback">Write your feedback...</string>
@@ -809,16 +796,19 @@
                     <string name="radio_enterprise">Enterprise</string>
                     <string name="radio_free">Free</string>
                     <string name="radio_pro">Pro</string>
-                    <string name="radio_usage">Usage:</string>
                     <string name="resizable_drag_the_separator_between_panels">Drag the separator between panels.</string>
                     <string name="resizable_horizontal">Horizontal</string>
                     <string name="resizable_one">One</string>
                     <string name="resizable_three">Three</string>
                     <string name="resizable_two">Two</string>
-                    <string name="resizable_usage">Usage:</string>
                     <string name="resizable_visible_drag_handles_styled_like_shadcn">Visible drag handles styled like shadcn.</string>
                     <string name="resizable_with_handle">With Handle</string>
                     <string name="root_layout_components">Components</string>
+                    <string name="root_layout_search_components">Search components…</string>
+                    <string name="root_layout_clear_search">Clear search</string>
+                    <string name="root_layout_no_components">No components found</string>
+                    <string name="code_usage_copy">Copy code</string>
+                    <string name="code_usage_copied">Code copied</string>
                     <string name="root_layout_icons">Icons</string>
                     <string name="root_layout_overview">Overview</string>
                     <string name="root_layout_shadcn_for_compose">Shadcn for Compose</string>
@@ -829,7 +819,6 @@
                     <string name="select_dark">Dark</string>
                     <string name="select_disabled">Disabled</string>
                     <string name="select_disabled_select">Disabled select</string>
-                    <string name="select_displays_a_list_of_options_for_the_user_to_pick">Displays a list of options for the user to pick from.</string>
                     <string name="select_grapes">Grapes</string>
                     <string name="select_light">Light</string>
                     <string name="select_multi_select">Multi select</string>
@@ -840,7 +829,6 @@
                     <string name="select_single_select">Single select</string>
                     <string name="select_strawberry">Strawberry</string>
                     <string name="select_system">System</string>
-                    <string name="select_usage">Usage:</string>
                     <string name="separator_billing">Billing</string>
                     <string name="separator_blog">Blog</string>
                     <string name="separator_dash">Dash</string>
@@ -856,7 +844,6 @@
                     <string name="separator_styles_drawn_as_solid_dashed_or_dotted">Drawn as a solid, dashed or dotted line.</string>
                     <string name="separator_thickness">Thickness</string>
                     <string name="separator_thickness_set_the_line_thickness_with_the_thick">Set the line thickness with the thickness parameter.</string>
-                    <string name="separator_usage">Usage:</string>
                     <string name="separator_vertical">Vertical</string>
                     <string name="sheet_done">Done</string>
                     <string name="sheet_navigation">Navigation</string>
@@ -869,7 +856,6 @@
                     <string name="sheet_sheet_from_the_right">Sheet from the right</string>
                     <string name="sheet_sheet_is_a_drawer_configured_to_slide_from_a_sid">Sheet is a Drawer configured to slide from a side: no drag handle, a close (X) button instead.</string>
                     <string name="sheet_the_same_configuration_sliding_from_the_left_edg">The same configuration, sliding from the left edge.</string>
-                    <string name="sheet_usage">Usage:</string>
                     <string name="sidebar_24">24</string>
                     <string name="sidebar_a_longer_label_that_wraps_onto_two_lines_when_the">A longer label that wraps onto two lines when the item is tall enough.</string>
                     <string name="sidebar_acme">Acme</string>
@@ -905,7 +891,6 @@
                     <string name="sidebar_settings">Settings</string>
                     <string name="sidebar_sidebarcollapsible_icon_trigger_panelleft_icon_o">SidebarCollapsible.Icon: Trigger (PanelLeft icon) or the clickable edge rail folds the sidebar down to icon buttons.</string>
                     <string name="sidebar_support">Support</string>
-                    <string name="sidebar_usage">Usage:</string>
                     <string name="sidebar_variant_floating_card_with_shadow_or_inset_card">variant = Floating (card with shadow) or Inset (card without border). Offcanvas + SidebarProvider: SidebarTrigger in the content pane header toggles the sidebar from outside, even when it is fully hidden.</string>
                     <string name="sidebar_variants">Variants</string>
                     <string name="scroll_area_always_visible">Always visible</string>
@@ -915,14 +900,12 @@
                     <string name="scroll_area_configuration">Configuration</string>
                     <string name="scroll_area_item_x">Item %1$s</string>
                     <string name="scroll_area_thumb_visibility_and_widt_t">The thumb fades out when the scroll area is idle. Always visible keeps the thumb on screen; the slider sets the thumb width.</string>
-                    <string name="scroll_area_usage">Usage:</string>
                     <string name="scroll_area_vertical_and_horizontal_scrolling">Vertical scrolling with a scrollbar. Pass horizontalState to enable horizontal scrolling too.</string>
                     <string name="components_registry_scrollable_content_area_with_sh">Scrollable content area with configurable scrollbars: thumb visibility and width.</string>
                     <string name="skeleton_a_typical_loading_card_avatar_text_lines_and_an">A typical loading card: avatar, text lines and an image block.</string>
                     <string name="skeleton_basic">Basic</string>
                     <string name="skeleton_card">Card</string>
                     <string name="skeleton_loading_lines_the_size_is_set_by_the_caller_s_mo">Loading lines. The size is set by the caller&apos;s modifier.</string>
-                    <string name="skeleton_usage">Usage:</string>
                     <string name="slider_basic">Basic</string>
                     <string name="slider_disabled">Disabled</string>
                     <string name="slider_disabled_sliders_are_dimmed_and_ignore_all_inter">Disabled sliders are dimmed and ignore all interactions.</string>
@@ -931,7 +914,6 @@
                     <string name="slider_range_x_x">Range: %1$s .. %2$s</string>
                     <string name="slider_steps_10_snaps_the_value_to_11_discrete_position">steps = 10 snaps the value to 11 discrete positions.</string>
                     <string name="slider_two_thumbs_select_an_interval_taps_and_drags_go">Two thumbs select an interval. Taps and drags go to the nearest thumb; arrows move the active one.</string>
-                    <string name="slider_usage">Usage:</string>
                     <string name="slider_value_x_100">Value: %1$s / 100</string>
                     <string name="slider_vertical">Vertical</string>
                     <string name="slider_vertical_orientation_the_slider_needs_an_externa">Vertical orientation; the slider needs an externally bounded height.</string>
@@ -950,7 +932,6 @@
                     <string name="spinner_search_in">Search In...</string>
                     <string name="spinner_show_loading_state_inside_button_content">Show loading state inside button content.</string>
                     <string name="spinner_standalone_loading_block_with_explanatory_text">Standalone loading block with explanatory text.</string>
-                    <string name="spinner_usage">Usage:</string>
                     <string name="spinner_use_spinner_in_input_addon_scope">Use spinner in input addon scope.</string>
                     <string name="spinner_use_your_own_drawable_resources_as_spinner_icons">Use your own drawable resources as spinner icons.</string>
                     <string name="switch_a_control_that_allows_the_user_to_toggle_between">A control that allows the user to toggle between checked and not checked.</string>
@@ -960,7 +941,6 @@
                     <string name="switch_disabled">Disabled</string>
                     <string name="switch_disabled_switches_are_not_interactive_and_appear">Disabled switches are not interactive and appear dimmed.</string>
                     <string name="switch_the_switch_can_be_forced_into_the_checked_state">The switch can be forced into the checked state.</string>
-                    <string name="switch_usage">Usage:</string>
                     <string name="table_a_styled_table_built_on_top_of_lazytable_with_pi">Rows are lazy, backgrounds, separators and text growth are all driven by design tokens.</string>
                     <string name="table_basic">Basic</string>
                     <string name="table_pagination">Pagination</string>
@@ -976,7 +956,6 @@
                     <string name="table_method">Method</string>
                     <string name="table_showing_recent_payments">Showing recent payments.</string>
                     <string name="table_status">Status</string>
-                    <string name="table_usage">Usage:</string>
                     <string name="table_hover_and_reorder">Hover &amp; Reorder</string>
                     <string name="table_drag_a_row_to_reorder_rows_the_cal">Pick what starts a drag: the grip column (any pointer, right away), the whole row (mouse right away, touch after a long press) or both. The row floats under the pointer, the others make room, the body auto-scrolls near its edges; onRowMoved reports the move and you reorder the list.</string>
                     <string name="tabs_a_set_of_layered_sections_of_content_known_as_ta">A set of layered sections of content, known as tab panels, displayed one at a time.</string>
@@ -986,9 +965,17 @@
                     <string name="tabs_content_for_x_2">Content for %1$s</string>
                     <string name="tabs_default">Default</string>
                     <string name="tabs_enterprise">Enterprise</string>
+                    <string name="tabs_fill">Fill available width</string>
+                    <string name="tabs_fill_description">Each tab gets an equal share of the extra space. Try the narrow preview, then swipe, use the mouse wheel or choose Next tab.</string>
+                    <string name="tabs_integrations">Integrations</string>
+                    <string name="tabs_narrow">Narrow preview</string>
+                    <string name="tabs_next">Next tab</string>
+                    <string name="tabs_overview">Overview</string>
+                    <string name="tabs_photos">Photos</string>
+                    <string name="tabs_scrollbar">Show scrollbar</string>
+                    <string name="tabs_working_hours">Opening hours</string>
                     <string name="tabs_notifications">Notifications</string>
                     <string name="tabs_password">Password</string>
-                    <string name="tabs_usage">Usage:</string>
                     <string name="tabs_vertical">Vertical</string>
                     <string name="textarea_280_characters_left">280 characters left</string>
                     <string name="textarea_default">Default</string>
@@ -997,7 +984,6 @@
                     <string name="textarea_displays_a_form_textarea_field_or_a_component_th">Displays a form textarea field or a component that looks like one.</string>
                     <string name="textarea_send">Send</string>
                     <string name="textarea_type_your_message_here">Type your message here...</string>
-                    <string name="textarea_usage">Usage:</string>
                     <string name="textarea_with_button">With button</string>
                     <string name="textarea_write_a_message">Write a message...</string>
                     <string name="toast_a_toasthost_can_render_its_own_manager_anywhere">A ToastHost can render its own manager anywhere in the layout - here inside the framed stage. With stacked = false toasts form a plain column. Switch the anchor position and add toasts.</string>
@@ -1013,7 +999,12 @@
                     <string name="toast_event_has_been_created">Event has been created</string>
                     <string name="toast_file_archived">File archived</string>
                     <string name="toast_file_restored">File restored</string>
-                    <string name="toast_new_toasts_appear_in_front_queue_more_than_the_l">New toasts appear in front. Queue more than the limit (3) and the oldest ones animate out. Hover the stack to expand it into a list.</string>
+                    <string name="toast_root_settings">App notifications</string>
+                    <string name="toast_root_description">Choose a position and queue three notifications. Switch between a stack and a column while they are visible. These settings apply to ShadcnUI for this session.</string>
+                    <string name="toast_top_start">Top Start</string>
+                    <string name="toast_top_end">Top End</string>
+                    <string name="toast_bottom_start">Bottom Start</string>
+                    <string name="toast_bottom_end">Bottom End</string>
                     <string name="toast_persistent_notification">Persistent notification</string>
                     <string name="toast_queue_three">Queue Three</string>
                     <string name="toast_selectable_text">Selectable Text</string>
@@ -1030,7 +1021,6 @@
                     <string name="toast_top_center">Top Center</string>
                     <string name="toast_two_variants_backed_by_design_tokens_default_for">Two variants backed by design tokens: default for regular feedback and destructive for failures. Call them from anywhere via the global facade.</string>
                     <string name="toast_undo">Undo</string>
-                    <string name="toast_usage">Usage:</string>
                     <string name="toast_variants">Variants</string>
                     <string name="toast_with_action">With Action</string>
                     <string name="toggle_a_two_state_button_that_can_be_either_on_or_off">A two-state button that can be either on or off.</string>
@@ -1044,7 +1034,6 @@
                     <string name="toggle_group_several_items_can_be_selected_at_once">Several items can be selected at once.</string>
                     <string name="toggle_group_single">Single</string>
                     <string name="toggle_group_underline">Underline</string>
-                    <string name="toggle_group_usage">Usage:</string>
                     <string name="toggle_group_with_spacing">With Spacing</string>
                     <string name="toggle_outline">Outline</string>
                     <string name="toggle_sizes">Sizes</string>
@@ -1052,7 +1041,6 @@
                     <string name="toggle_toggle_italic">Toggle italic</string>
                     <string name="toggle_toggle_strikethrough">Toggle strikethrough</string>
                     <string name="toggle_toggle_underline">Toggle underline</string>
-                    <string name="toggle_usage">Usage:</string>
                     <string name="toggle_with_text">With Text</string>
                     <string name="tooltip_a_popup_that_displays_information_related_to_an">A popup that displays information related to an element when the element receives keyboard focus or the mouse hovers over it.</string>
                     <string name="tooltip_appears_after_300ms">Appears after 300ms</string>
@@ -1069,7 +1057,6 @@
                     <string name="tooltip_tooltip_on_start">Tooltip on start</string>
                     <string name="tooltip_tooltip_on_top">Tooltip on top</string>
                     <string name="tooltip_top">Top</string>
-                    <string name="tooltip_usage">Usage:</string>
                     <string name="typography_are_you_absolutely_sure">Are you absolutely sure?</string>
                     <string name="typography_blockquote">Blockquote</string>
                     <string name="typography_blockquote_description">A quotation with a border on the left, rendered italic.</string>
@@ -1101,7 +1088,6 @@
                     <string name="typography_small_description">Fine print: sm (14sp), medium weight — captions, labels, hints.</string>
                     <string name="typography_taxing_laughter">Taxing Laughter</string>
                     <string name="typography_updated_two_minutes_ago">Updated 2 minutes ago</string>
-                    <string name="typography_usage">Usage:</string>
                     <string name="attachment_removed_backup_tar_gz">Removed backup.tar.gz</string>
                     <string name="attachment_removed_cyclone_png">Removed cyclone.png</string>
                     <string name="attachment_removed_report_q3_pdf">Removed report-q3.pdf</string>
@@ -1111,7 +1097,6 @@
                     <string name="attachment_size_mb_png_image">1.8 MB · PNG image</string>
                     <string name="attachment_upload_cancelled">Upload cancelled</string>
                     <string name="command_project_deleted">Project deleted</string>
-                    <string name="toast_something_went_wrong">Something went wrong</string>
                     <string name="overview_nova_zinc_amber">Nova / Zinc + Amber</string>
                     <string name="overview_mira_neutral_blue">Mira / Neutral + Blue</string>
                     <string name="overview_vega_slate_emerald">Vega / Slate + Emerald</string>
@@ -1251,11 +1236,7 @@
             <string name="toast_something_went_wrong_2">Something went wrong</string>
             <string name="typography_bar">bar</string>
             <string name="typography_foo">foo</string>
-        <string name="charts_1_color_list_semantics_differ_per_chart_type_for_2">1. Color list semantics differ per chart type. For Bar, Histogram, </string>
-        <string name="charts_2_the_chart_title_and_legend_are_rendered_by_the_2">2. The chart title and legend are rendered by the library from </string>
-        <string name="charts_3_the_canvas_is_a_fixed_256dp_tall_360dp_wide_bl_2">3. The canvas is a fixed 256dp tall, 360dp wide block (chart view = </string>
-        <string name="charts_hdcharts_styled_with_shadcn_design_tokens_card_v_2">HDCharts styled with shadcn design tokens: card view, border grid, </string>
-        <string name="charts_notes_on_working_with_the_library_verified_again_2">Notes on working with the library (verified against its validation </string>
+        <string name="charts_intro">HDCharts uses the current theme for titles, axes and labels. Series and pie slices use the chart palette.</string>
         <string name="drawer_the_panel_follows_the_pointer_while_dragging_and_2">The panel follows the pointer while dragging, and dragging far enough dismisses it.</string>
     <string name="app_fonts_inter">Inter</string>
     <string name="dashboard_astro">Astro</string>
@@ -1301,4 +1282,36 @@
     <string name="bottom_nav_bar_notifications">Alerts</string>
     <string name="bottom_nav_bar_profile">Profile</string>
     <string name="bottom_nav_bar_settings">Settings</string>
+    <string name="components_registry_time_ticker">Time Ticker</string>
+    <string name="components_registry_date_time_picker">Date Time Picker</string>
+    <string name="components_registry_schedule_editor">Schedule Editor</string>
+    <string name="components_registry_tree_table">Tree Table</string>
+    <string name="components_registry_time_ticker_description">Pick hours and minutes with two scrolling wheels.</string>
+    <string name="components_registry_date_time_picker_description">Edit the date and time separately. Apply saves the draft, Cancel discards it.</string>
+    <string name="components_registry_schedule_editor_description">Create and edit weekly intervals, including overnight hours.</string>
+    <string name="components_registry_tree_table_description">Select a drink to see partial selection. Click a minus to select the entire group. Expand Desserts to load its rows. Click a price to edit it. Drag rows into groups or near their edges to reorder.</string>
+    <string name="pickers_use_sheet">Use bottom sheet</string>
+    <string name="demo_selected_value">Selected: %1$s</string>
+    <string name="ticker_limited">08:45–17:15 in 15-minute steps</string>
+    <string name="ticker_disabled">Disabled</string>
+    <string name="datetime_optional">Optional date and time</string>
+    <string name="datetime_empty">No date or time</string>
+    <string name="datetime_appointment">Weekday appointments from 09:00 to 18:00 in 30-minute steps</string>
+    <string name="schedule_controls">Select two empty cells to create an interval. Select a filled cell to edit, copy or delete it. Double-click to edit minutes. On a keyboard use Delete to remove and Escape to deselect.</string>
+    <string name="schedule_count">Intervals: %1$d</string>
+    <string name="schedule_reset">Restore example</string>
+    <string name="tree_drinks">Drinks</string>
+    <string name="tree_coffee">Coffee</string>
+    <string name="tree_espresso">Espresso</string>
+    <string name="tree_cappuccino">Cappuccino</string>
+    <string name="tree_tea">Tea</string>
+    <string name="tree_desserts">Desserts</string>
+    <string name="tree_tart">Lemon tart</string>
+    <string name="tree_cookie">Cookie</string>
+    <string name="tree_name">Name</string>
+    <string name="tree_price">Price ($)</string>
+    <string name="tree_expand_all">Expand all</string>
+    <string name="tree_collapse_all">Collapse all</string>
+    <string name="tree_simulate_failure">Simulate a load error</string>
+    <string name="tree_select_all">Select all menu rows</string>
 </resources>

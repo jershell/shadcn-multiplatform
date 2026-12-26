@@ -10,18 +10,26 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.unit.dp
 import com.composeunstyled.theme.Theme
 import com.github.jershell.shadcn.components.calendar.Calendar
+import com.github.jershell.shadcn.components.calendar.CalendarDefaults
 import com.github.jershell.shadcn.components.calendar.CalendarLocale
 import com.github.jershell.shadcn.components.calendar.CalendarSelection
 import com.github.jershell.shadcn.components.calendar.CalendarSelectionMode
+import com.github.jershell.shadcn.components.calendar.LocalCalendarDefaults
 import com.github.jershell.shadcn.components.calendar.rememberCalendarState
+import com.github.jershell.shadcn.components.checkbox.Checkbox
+import com.github.jershell.shadcn.components.datepicker.datePickerFormatter
 import com.github.jershell.shadcn.components.typography.H4
-import com.github.jershell.shadcn.components.typography.InlineCode
 import com.github.jershell.shadcn.components.typography.Muted
 import com.github.jershell.shadcn.components.typography.P
 import com.github.jershell.shadcn.theme.ColorProps
@@ -44,10 +52,11 @@ import com.github.jershell.shadcn.demoapp.generated.resources.calendar_selected_
 import com.github.jershell.shadcn.demoapp.generated.resources.calendar_selected_x_4
 import com.github.jershell.shadcn.demoapp.generated.resources.calendar_selected_x_5
 import com.github.jershell.shadcn.demoapp.generated.resources.calendar_single_date_selection
-import com.github.jershell.shadcn.demoapp.generated.resources.calendar_usage
+import com.github.jershell.shadcn.demoapp.generated.resources.calendar_strict_range
 import com.github.jershell.shadcn.demoapp.generated.resources.calendar_weekends_are_not_selectable
 import kotlinx.datetime.DayOfWeek
 import kotlinx.datetime.Month
+import kotlinx.datetime.format.char
 import org.jetbrains.compose.resources.stringResource
 
 @Composable
@@ -65,11 +74,17 @@ fun DemoCalendar() {
             Muted(stringResource(Res.string.calendar_selected_x, singleState.selection.toDisplayString()))
         }
 
-        val rangeState = rememberCalendarState(mode = CalendarSelectionMode.Range)
+        var strict by remember { mutableStateOf(false) }
+        val rangeState = rememberCalendarState(
+            mode = CalendarSelectionMode.Range,
+            allowDisabledDatesInRange = !strict,
+            disabledDates = { it.dayOfWeek == DayOfWeek.SUNDAY },
+        )
         DemoSection(
             title = stringResource(Res.string.calendar_date_range),
             description = stringResource(Res.string.calendar_select_a_start_and_end_date),
         ) {
+            Checkbox(strict, { strict = it }, label = stringResource(Res.string.calendar_strict_range))
             CalendarBox { Calendar(state = rangeState) }
             Muted(stringResource(Res.string.calendar_selected_x_2, rangeState.selection.toDisplayString()))
         }
@@ -101,22 +116,40 @@ fun DemoCalendar() {
             title = stringResource(Res.string.calendar_russian_locale),
             description = stringResource(Res.string.calendar_localized_month_and_weekday_names_monday_as_the),
         ) {
-            CalendarBox { Calendar(state = russianState, locale = russianLocale) }
+            CompositionLocalProvider(LocalCalendarDefaults provides demoCalendarDefaults) {
+                CalendarBox { Calendar(state = russianState) }
+            }
             Muted(stringResource(Res.string.calendar_selected_x_5, russianState.selection.toDisplayString()))
         }
 
-        Muted(stringResource(Res.string.calendar_usage))
-        InlineCode(
-            text = """
-                val single = rememberCalendarState()
-                Calendar(state = single)
+        CodeUsage(
+            markdown = """
+                ```kotlin
+                import androidx.compose.foundation.layout.Arrangement
+                import androidx.compose.foundation.layout.Column
+                import androidx.compose.runtime.Composable
+                import com.github.jershell.shadcn.components.calendar.Calendar
+                import com.github.jershell.shadcn.components.calendar.CalendarSelectionMode
+                import com.github.jershell.shadcn.components.calendar.rememberCalendarState
+                import com.github.jershell.shadcn.theme.BaseTokens
+                import kotlinx.datetime.DayOfWeek
 
-                val range = rememberCalendarState(mode = CalendarSelectionMode.Range)
-                Calendar(state = range)
-            """.trimIndent(),
-            selected = false,
-            selectEnabled = true,
-            copyEnabled = true,
+                @Composable
+                fun CalendarExample() {
+                    Column(verticalArrangement = Arrangement.spacedBy(BaseTokens.token8)) {
+                        val single = rememberCalendarState()
+                        Calendar(state = single)
+
+                        val range = rememberCalendarState(
+                            mode = CalendarSelectionMode.Range,
+                            allowDisabledDatesInRange = false,
+                            disabledDates = { it.dayOfWeek == DayOfWeek.SUNDAY },
+                        )
+                        Calendar(state = range)
+                    }
+                }
+                ```
+            """,
         )
     }
 }
@@ -148,6 +181,17 @@ private val russianLocale = CalendarLocale(
     weekdayNames = { it.russianName() },
     shortWeekdayNames = { it.russianShortName() },
     firstDayOfWeek = DayOfWeek.MONDAY,
+)
+
+internal val demoCalendarDefaults = CalendarDefaults(
+    locale = russianLocale,
+    dateFormatter = datePickerFormatter {
+        day()
+        char('.')
+        monthNumber()
+        char('.')
+        year()
+    },
 )
 
 private fun Month.russianName(): String = when (this) {

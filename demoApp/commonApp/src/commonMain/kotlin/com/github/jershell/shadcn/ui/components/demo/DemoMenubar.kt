@@ -20,7 +20,6 @@ import com.github.jershell.shadcn.components.dropdownmenu.DropdownMenuShortcut
 import com.github.jershell.shadcn.components.menubar.Menubar
 import com.github.jershell.shadcn.components.toast.Toast
 import com.github.jershell.shadcn.components.typography.H4
-import com.github.jershell.shadcn.components.typography.InlineCode
 import com.github.jershell.shadcn.components.typography.P
 import com.github.jershell.shadcn.demoapp.generated.resources.Res
 import com.github.jershell.shadcn.demoapp.generated.resources.menubar_c
@@ -45,7 +44,6 @@ import com.github.jershell.shadcn.demoapp.generated.resources.menubar_redo
 import com.github.jershell.shadcn.demoapp.generated.resources.menubar_status_bar
 import com.github.jershell.shadcn.demoapp.generated.resources.menubar_t
 import com.github.jershell.shadcn.demoapp.generated.resources.menubar_undo
-import com.github.jershell.shadcn.demoapp.generated.resources.menubar_usage
 import com.github.jershell.shadcn.demoapp.generated.resources.menubar_view
 import com.github.jershell.shadcn.demoapp.generated.resources.menubar_w
 import com.github.jershell.shadcn.demoapp.generated.resources.menubar_x
@@ -136,30 +134,36 @@ fun DemoMenubar() {
             }
         }
 
-        P(stringResource(Res.string.menubar_usage))
-        InlineCode(
-            text = """
-                Menubar {
-                    MenubarMenu("File") {
-                        DropdownMenuItem(onClick = { ... }) {
-                            DropdownMenuItemText("New Tab")
-                            DropdownMenuShortcut("⌘T")
+        CodeUsage(
+            markdown = """
+                ```kotlin
+                import androidx.compose.runtime.Composable
+                import com.github.jershell.shadcn.components.dropdownmenu.*
+                import com.github.jershell.shadcn.components.menubar.Menubar
+                import com.github.jershell.shadcn.components.toast.Toast
+
+                @Composable
+                fun MenubarExample() {
+                    Menubar {
+                        MenubarMenu("File") {
+                            DropdownMenuItem(onClick = { Toast("New tab") }) {
+                                DropdownMenuItemText("New Tab")
+                                DropdownMenuShortcut("⌘T")
+                            }
+                            DropdownMenuSeparator()
+                            DropdownMenuItem(onClick = { Toast("Close") }) {
+                                DropdownMenuItemText("Close")
+                            }
                         }
-                        DropdownMenuSeparator()
-                        DropdownMenuItem(onClick = { ... }) {
-                            DropdownMenuItemText("Close")
-                        }
-                    }
-                    MenubarMenu("Edit") {
-                        DropdownMenuItem(onClick = { ... }) {
-                            DropdownMenuItemText("Undo")
+                        MenubarMenu("Edit") {
+                            DropdownMenuItem(onClick = { Toast("Undo") }) {
+                                DropdownMenuItemText("Undo")
+                            }
                         }
                     }
                 }
-            """.trimIndent(),
-            selected = false,
-            selectEnabled = true,
-            copyEnabled = true,
+                ```
+            """,
         )
     }
 }

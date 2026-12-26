@@ -70,5 +70,25 @@ fun DemoAvatar() {
                 )
             }
         }
+
+        CodeUsage(
+            markdown = """
+                ```kotlin
+                import androidx.compose.runtime.Composable
+                import com.github.jershell.shadcn.components.avatar.Avatar
+                import com.github.jershell.shadcn.components.avatar.AvatarSize
+
+                @Composable
+                fun ProfileAvatar(photoUrl: String? = null) {
+                    Avatar(
+                        model = photoUrl,
+                        size = AvatarSize.Lg,
+                        fallbackText = "JD",
+                        contentDescription = "Jane Doe",
+                    )
+                }
+                ```
+            """,
+        )
     }
 }

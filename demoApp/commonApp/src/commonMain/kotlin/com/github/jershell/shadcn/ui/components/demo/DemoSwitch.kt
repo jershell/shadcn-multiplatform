@@ -16,8 +16,6 @@ import androidx.compose.ui.unit.dp
 import com.github.jershell.shadcn.components.label.Label
 import com.github.jershell.shadcn.components.switch.Switch
 import com.github.jershell.shadcn.components.typography.H4
-import com.github.jershell.shadcn.components.typography.InlineCode
-import com.github.jershell.shadcn.components.typography.Muted
 import com.github.jershell.shadcn.components.typography.P
 import com.github.jershell.shadcn.demoapp.generated.resources.Res
 import com.github.jershell.shadcn.demoapp.generated.resources.switch_a_control_that_allows_the_user_to_toggle_between
@@ -27,7 +25,6 @@ import com.github.jershell.shadcn.demoapp.generated.resources.switch_default
 import com.github.jershell.shadcn.demoapp.generated.resources.switch_disabled
 import com.github.jershell.shadcn.demoapp.generated.resources.switch_disabled_switches_are_not_interactive_and_appear
 import com.github.jershell.shadcn.demoapp.generated.resources.switch_the_switch_can_be_forced_into_the_checked_state
-import com.github.jershell.shadcn.demoapp.generated.resources.switch_usage
 import org.jetbrains.compose.resources.stringResource
 
 @Composable
@@ -85,24 +82,33 @@ fun DemoSwitch() {
             }
         }
 
-        Muted(stringResource(Res.string.switch_usage))
-        InlineCode(
-            text = """
-                var checked by remember { mutableStateOf(false) }
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Switch(
-                        checked = checked,
-                        onCheckedChange = { checked = it },
-                    )
-                    Label(
-                        text = "Airplane Mode",
-                        modifier = Modifier.clickable { checked = !checked }
-                    )
+        CodeUsage(
+            markdown = """
+                ```kotlin
+                import androidx.compose.foundation.clickable
+                import androidx.compose.foundation.layout.Row
+                import androidx.compose.runtime.*
+                import androidx.compose.ui.Alignment
+                import androidx.compose.ui.Modifier
+                import com.github.jershell.shadcn.components.label.Label
+                import com.github.jershell.shadcn.components.switch.Switch
+
+                @Composable
+                fun SwitchExample() {
+                    var checked by remember { mutableStateOf(false) }
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Switch(
+                            checked = checked,
+                            onCheckedChange = { checked = it },
+                        )
+                        Label(
+                            text = "Airplane Mode",
+                            modifier = Modifier.clickable { checked = !checked }
+                        )
+                    }
                 }
-            """.trimIndent(),
-            selected = false,
-            selectEnabled = true,
-            copyEnabled = true,
+                ```
+            """,
         )
     }
 }

@@ -33,8 +33,10 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
@@ -126,6 +128,10 @@ class DrawerScope internal constructor(
  * @param panelWidth Width of `Left`/`Right` panels (`max-w-sm` of the reference).
  * @param maxHeightFraction Fraction of the window height available to the `Bottom`
  *   panel (`max-h-[80vh]` of the reference); the content scrolls beyond it.
+ * @param dismissOnBackPress Dismiss on Escape or system Back.
+ * @param dismissOnClickOutside Dismiss on a scrim click.
+ * @param offsetForIme Lift the bottom drawer above the software keyboard.
+ * @param bottomSheetFooter Optional fixed content below the scrolling body of a bottom drawer.
  * @param content Panel pieces: [DrawerHeader] with [DrawerTitle]/[DrawerDescription],
  *   arbitrary content and [DrawerFooter].
  */
@@ -140,6 +146,10 @@ fun Drawer(
     showCloseButton: Boolean = false,
     panelWidth: Dp = BaseTokens.token384, // max-w-sm
     maxHeightFraction: Float = 0.8f, // max-h-[80vh]
+    dismissOnBackPress: Boolean = true,
+    dismissOnClickOutside: Boolean = true,
+    offsetForIme: Boolean = false,
+    bottomSheetFooter: (@Composable () -> Unit)? = null,
     content: @Composable ColumnScope.() -> Unit,
 ) {
     val currentOnOpenChange by rememberUpdatedState(onOpenChange)
@@ -158,6 +168,11 @@ fun Drawer(
                 modifier = modifier,
                 draggable = draggable,
                 showDragHandle = showDragHandle,
+                showCloseButton = showCloseButton,
+                dismissOnBackPress = dismissOnBackPress,
+                dismissOnClickOutside = dismissOnClickOutside,
+                offsetForIme = offsetForIme,
+                footer = bottomSheetFooter,
                 maxHeightFraction = maxHeightFraction,
                 content = content,
             )
@@ -169,6 +184,10 @@ fun Drawer(
                 side = side,
                 showCloseButton = showCloseButton,
                 panelWidth = panelWidth,
+                properties = DialogProperties(
+                    dismissOnBackPress = dismissOnBackPress,
+                    dismissOnClickOutside = dismissOnClickOutside,
+                ),
                 content = content,
             )
         }
@@ -182,13 +201,79 @@ private fun BottomDrawer(
     modifier: Modifier,
     draggable: Boolean,
     showDragHandle: Boolean,
+    showCloseButton: Boolean,
+    dismissOnBackPress: Boolean,
+    dismissOnClickOutside: Boolean,
+    offsetForIme: Boolean,
+    footer: (@Composable () -> Unit)?,
     maxHeightFraction: Float,
     content: @Composable ColumnScope.() -> Unit,
 ) {
+    ModalSheet(
+        open = open,
+        onDismiss = { onOpenChange(false) },
+        modifier = modifier,
+        draggable = draggable,
+        dismissOnBackPress = dismissOnBackPress,
+        dismissOnClickOutside = dismissOnClickOutside,
+        offsetForIme = offsetForIme,
+    ) {
+        BoxWithConstraints(modifier = Modifier.fillMaxWidth()) {
+            val maxPanelHeight = maxHeight * maxHeightFraction
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .heightIn(max = maxPanelHeight),
+            ) {
+                if (showCloseButton) {
+                    Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
+                        if (showDragHandle) DragHandle()
+                        CloseButton(Modifier.align(Alignment.CenterEnd).size(BaseTokens.token48))
+                    }
+                } else if (showDragHandle) {
+                    DragHandle()
+                }
+                Column(
+                    modifier = Modifier.fillMaxWidth().weight(1f, fill = false).verticalScroll(rememberScrollState()),
+                    content = content,
+                )
+                footer?.invoke()
+            }
+        }
+    }
+}
+
+@Composable
+internal fun ModalSheet(
+    open: Boolean,
+    onDismiss: () -> Unit,
+    modifier: Modifier,
+    draggable: Boolean,
+    dismissOnBackPress: Boolean,
+    dismissOnClickOutside: Boolean,
+    offsetForIme: Boolean = false,
+    controlled: Boolean = false,
+    content: @Composable () -> Unit,
+) {
+    val requestClose by rememberUpdatedState(if (controlled && open) onDismiss else null)
+    var dismissalRequested by remember { mutableStateOf(false) }
     val sheetState = rememberModalBottomSheetState(
         initialDetent = SheetDetent.Hidden,
         detents = listOf(SheetDetent.Hidden, SheetDetent.FullyExpanded),
+        confirmDetentChange = { detent ->
+            if (detent == SheetDetent.Hidden && requestClose != null) {
+                dismissalRequested = true
+                false
+            } else true
+        },
     )
+
+    if (dismissalRequested) {
+        LaunchedEffect(Unit) {
+            dismissalRequested = false
+            requestClose?.invoke()
+        }
+    }
 
     LaunchedEffect(open) {
         sheetState.targetDetent = if (open) SheetDetent.FullyExpanded else SheetDetent.Hidden
@@ -198,11 +283,11 @@ private fun BottomDrawer(
         state = sheetState,
         enabled = draggable,
         properties = ModalBottomSheetProperties(
-            dismissOnBackPress = true,
-            dismissOnClickOutside = true,
-            offsetForIme = false,
+            dismissOnBackPress = dismissOnBackPress,
+            dismissOnClickOutside = dismissOnClickOutside,
+            offsetForIme = offsetForIme,
         ),
-        onDismiss = { onOpenChange(false) },
+        onDismiss = { if (!controlled) onDismiss() },
         overlay = {
             Scrim(
                 scrimColor = DrawerScrimColor, // bg-black/50
@@ -216,26 +301,13 @@ private fun BottomDrawer(
                 .fillMaxWidth()
                 .background(Theme[ColorProps][ColorTokens.background]),
         ) {
-            BoxWithConstraints(modifier = Modifier.fillMaxWidth()) {
-                val maxPanelHeight = maxHeight * maxHeightFraction
-                Column(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .heightIn(max = maxPanelHeight)
-                        .verticalScroll(rememberScrollState()),
-                ) {
-                    if (showDragHandle) {
-                        DragHandle()
-                    }
-                    content()
-                }
-            }
+            content()
         }
     }
 }
 
 @Composable
-private fun DragHandle() {
+internal fun DragHandle() {
     val colors = resolveDrawerPanelColors()
     Box(
         modifier = Modifier
@@ -262,6 +334,7 @@ private fun SideDrawer(
     side: DrawerSide,
     showCloseButton: Boolean,
     panelWidth: Dp,
+    properties: DialogProperties,
     content: @Composable ColumnScope.() -> Unit,
 ) {
     val alignToEnd = side == DrawerSide.Right
@@ -279,7 +352,7 @@ private fun SideDrawer(
     UnstyledDialog(
         visible = open,
         onDismissRequest = { onOpenChange(false) },
-        properties = DialogProperties(),
+        properties = properties,
         overlay = {
             Scrim(
                 scrimColor = DrawerScrimColor, // bg-black/50

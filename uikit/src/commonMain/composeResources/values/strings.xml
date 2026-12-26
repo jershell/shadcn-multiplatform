@@ -47,10 +47,51 @@
     <string name="questionnaire_completed_description">Your responses have been recorded.</string>
 
     <string name="select_placeholder">Select an option</string>
+    <string name="select_search">Search</string>
+    <string name="select_empty">No matches found</string>
 
     <string name="separator_description">Separator</string>
 
     <string name="spinner_loading">Loading</string>
 
     <string name="toast_dismiss_notification">Dismiss notification</string>
+    <string name="time_ticker_hours">Hours</string>
+    <string name="time_ticker_minutes">Minutes</string>
+    <string name="datetime_clear">Clear date and time</string>
+    <string name="datetime_time">Time</string>
+    <string name="time_range_picker_title">Pick a time</string>
+    <string name="picker_apply">Apply</string>
+    <string name="picker_done">Done</string>
+    <string name="menu_back">Back</string>
+    <string name="day_mon_short">Mon</string>
+    <string name="day_tue_short">Tue</string>
+    <string name="day_wed_short">Wed</string>
+    <string name="day_thu_short">Thu</string>
+    <string name="day_fri_short">Fri</string>
+    <string name="day_sat_short">Sat</string>
+    <string name="day_sun_short">Sun</string>
+    <string name="schedule_select_cells">Select the first and last cells</string>
+    <string name="schedule_start">Start</string>
+    <string name="schedule_end">End</string>
+    <string name="schedule_start_day">Start day</string>
+    <string name="schedule_end_day">End day</string>
+    <string name="schedule_start_time">Start time</string>
+    <string name="schedule_end_time">End time</string>
+    <string name="schedule_edit_period">Edit interval</string>
+    <string name="schedule_edit_tip">Use 24:00 for the end of the day. For an overnight interval, select the following day.</string>
+    <string name="schedule_copy_next_day">Copy to next day</string>
+    <string name="schedule_extend_day">Extend by one day</string>
+    <string name="schedule_copy_confirm_title">Replace existing intervals?</string>
+    <string name="schedule_copy_confirm_text">New interval %1$s. The following intervals will be replaced in full.\n\n%2$s</string>
+    <string name="schedule_copy_confirm">Replace</string>
+    <string name="schedule_invalid_time">Enter a time from 00:00 to 23:59. Only the end time can be 24:00.</string>
+    <string name="schedule_invalid_order">The end must be after the start. Check both days and times.</string>
+    <string name="schedule_overlap">Intervals overlap. Change the time or day.</string>
+    <string name="schedule_period_limit">Too many intervals in one day (maximum %1$d).</string>
+    <string name="schedule_delete_period">Delete interval</string>
+    <string name="table_select_all">Select all rows</string>
+    <string name="tree_expand">Expand %1$s</string>
+    <string name="tree_collapse">Collapse %1$s</string>
+    <string name="tree_loading">Loading rows for %1$s</string>
+    <string name="tree_retry">Retry loading rows for %1$s</string>
 </resources>

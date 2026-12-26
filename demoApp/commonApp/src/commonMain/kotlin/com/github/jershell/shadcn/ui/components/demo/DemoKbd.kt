@@ -11,8 +11,6 @@ import androidx.compose.ui.unit.dp
 import com.github.jershell.shadcn.components.kbd.Kbd
 import com.github.jershell.shadcn.components.kbd.KbdGroup
 import com.github.jershell.shadcn.components.typography.H4
-import com.github.jershell.shadcn.components.typography.InlineCode
-import com.github.jershell.shadcn.components.typography.Muted
 import com.github.jershell.shadcn.components.typography.P
 import com.github.jershell.shadcn.demoapp.generated.resources.Res
 import com.github.jershell.shadcn.demoapp.generated.resources.kbd_ctrl
@@ -23,7 +21,6 @@ import com.github.jershell.shadcn.demoapp.generated.resources.kbd_k
 import com.github.jershell.shadcn.demoapp.generated.resources.kbd_keys
 import com.github.jershell.shadcn.demoapp.generated.resources.kbd_shift
 import com.github.jershell.shadcn.demoapp.generated.resources.kbd_to_open_command_menu
-import com.github.jershell.shadcn.demoapp.generated.resources.kbd_usage
 import org.jetbrains.compose.resources.stringResource
 
 @Composable
@@ -53,18 +50,28 @@ fun DemoKbd() {
             }
         }
 
-        Muted(stringResource(Res.string.kbd_usage))
-        InlineCode(
-            text = """
-                Kbd(text = "Enter")
-                KbdGroup {
-                    Kbd(text = "Ctrl")
-                    Kbd(text = "K")
+        CodeUsage(
+            markdown = """
+                ```kotlin
+                import androidx.compose.foundation.layout.Arrangement
+                import androidx.compose.foundation.layout.Column
+                import androidx.compose.runtime.Composable
+                import com.github.jershell.shadcn.components.kbd.Kbd
+                import com.github.jershell.shadcn.components.kbd.KbdGroup
+                import com.github.jershell.shadcn.theme.BaseTokens
+
+                @Composable
+                fun KbdExample() {
+                    Column(verticalArrangement = Arrangement.spacedBy(BaseTokens.token8)) {
+                        Kbd(text = "Enter")
+                        KbdGroup {
+                            Kbd(text = "Ctrl")
+                            Kbd(text = "K")
+                        }
+                    }
                 }
-            """.trimIndent(),
-            selected = false,
-            selectEnabled = true,
-            copyEnabled = true,
+                ```
+            """,
         )
     }
 }

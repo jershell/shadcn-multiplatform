@@ -23,8 +23,6 @@ import com.github.jershell.shadcn.components.input.InputGroupButtonSize
 import com.github.jershell.shadcn.components.label.Label
 import com.github.jershell.shadcn.components.textarea.Textarea
 import com.github.jershell.shadcn.components.typography.H4
-import com.github.jershell.shadcn.components.typography.InlineCode
-import com.github.jershell.shadcn.components.typography.Muted
 import com.github.jershell.shadcn.components.typography.P
 import com.github.jershell.shadcn.demoapp.generated.resources.Res
 import com.github.jershell.shadcn.demoapp.generated.resources.input_group_0_280
@@ -52,7 +50,6 @@ import com.github.jershell.shadcn.demoapp.generated.resources.input_group_search
 import com.github.jershell.shadcn.demoapp.generated.resources.input_group_secondary_button_addon_pulls_to_the_edge_of_the
 import com.github.jershell.shadcn.demoapp.generated.resources.input_group_textarea_with_footer
 import com.github.jershell.shadcn.demoapp.generated.resources.input_group_type_to_search
-import com.github.jershell.shadcn.demoapp.generated.resources.input_group_usage
 import com.github.jershell.shadcn.demoapp.generated.resources.input_group_user_example_com
 import com.github.jershell.shadcn.demoapp.generated.resources.input_group_with_button
 import com.github.jershell.shadcn.demoapp.generated.resources.input_group_with_icon_and_kbd
@@ -258,32 +255,60 @@ fun DemoInputGroup() {
             )
         }
 
-        Muted(stringResource(Res.string.input_group_usage))
-        InlineCode(
-            text = """
-                Input(
-                    state = state,
-                    placeholder = "Enter a secret",
-                    endAddon = {
-                        Button(onClick = {}, size = InputGroupButtonSize.IconSm) {
-                            ButtonIcon(icon = Lucide.Eye.toShadcnIcon(), contentDescription = "Reveal")
-                        }
-                        Separator()
-                        Button(onClick = {}, size = InputGroupButtonSize.IconSm) {
-                            ButtonIcon(icon = Lucide.Copy.toShadcnIcon(), contentDescription = "Copy")
-                        }
-                    },
-                )
-                Textarea(
-                    state = state,
-                    bottomAddon = {
-                        Text("0/280"); Spacer(Modifier.weight(1f)); Button(...) { ButtonText("Post") }
-                    },
-                )
-            """.trimIndent(),
-            selected = false,
-            selectEnabled = true,
-            copyEnabled = true,
+        CodeUsage(
+            markdown = """
+                ```kotlin
+                import androidx.compose.foundation.layout.*
+                import androidx.compose.foundation.text.input.rememberTextFieldState
+                import androidx.compose.runtime.Composable
+                import androidx.compose.ui.Modifier
+                import com.composables.icons.lucide.Lucide
+                import com.composables.icons.lucide.Search
+                import com.github.jershell.shadcn.components.button.ButtonIcon
+                import com.github.jershell.shadcn.components.button.ButtonText
+                import com.github.jershell.shadcn.components.icon.toShadcnIcon
+                import com.github.jershell.shadcn.components.input.Input
+                import com.github.jershell.shadcn.components.input.InputGroupButtonSize
+                import com.github.jershell.shadcn.components.textarea.Textarea
+                import com.github.jershell.shadcn.components.toast.Toast
+                import com.github.jershell.shadcn.theme.BaseTokens
+
+                @Composable
+                fun InputGroupExample() {
+                    Column(verticalArrangement = Arrangement.spacedBy(BaseTokens.token8)) {
+                        val query = rememberTextFieldState()
+                        Input(
+                            state = query,
+                            placeholder = "Find a customer",
+                            endAddon = {
+                                Text(query.text.length.toString())
+                                Separator()
+                                Button(
+                                    onClick = { Toast("Search: " + query.text) },
+                                    size = InputGroupButtonSize.IconSm,
+                                ) {
+                                    ButtonIcon(icon = Lucide.Search.toShadcnIcon(), contentDescription = "Search")
+                                }
+                            },
+                        )
+                        val comment = rememberTextFieldState()
+                        Textarea(
+                            state = comment,
+                            placeholder = "Write a comment",
+                            bottomAddon = {
+                                Text("${'$'}{comment.text.length}/280")
+                                Spacer(Modifier.weight(1f))
+                                Button(
+                                    onClick = { Toast("Posted", description = comment.text.toString()) },
+                                    enabled = comment.text.length in 1..280,
+                                    size = InputGroupButtonSize.Sm,
+                                ) { ButtonText("Post") }
+                            },
+                        )
+                    }
+                }
+                ```
+            """,
         )
     }
 }

@@ -32,7 +32,6 @@ import com.github.jershell.shadcn.components.dropdownmenu.DropdownMenuShortcut
 import com.github.jershell.shadcn.components.dropdownmenu.DropdownMenuSub
 import com.github.jershell.shadcn.components.toast.Toast
 import com.github.jershell.shadcn.components.typography.H4
-import com.github.jershell.shadcn.components.typography.InlineCode
 import com.github.jershell.shadcn.components.typography.P
 import com.github.jershell.shadcn.demoapp.generated.resources.Res
 import com.github.jershell.shadcn.demoapp.generated.resources.dropdown_menu_a_trigger_opens_a_panel_to_the_end_side_escape_o
@@ -67,11 +66,11 @@ import com.github.jershell.shadcn.demoapp.generated.resources.dropdown_menu_rows
 import com.github.jershell.shadcn.demoapp.generated.resources.dropdown_menu_s
 import com.github.jershell.shadcn.demoapp.generated.resources.dropdown_menu_save
 import com.github.jershell.shadcn.demoapp.generated.resources.dropdown_menu_share
+import com.github.jershell.shadcn.demoapp.generated.resources.dropdown_menu_sheet_user
 import com.github.jershell.shadcn.demoapp.generated.resources.dropdown_menu_show_line_numbers
 import com.github.jershell.shadcn.demoapp.generated.resources.dropdown_menu_sub_menu
 import com.github.jershell.shadcn.demoapp.generated.resources.dropdown_menu_t
 import com.github.jershell.shadcn.demoapp.generated.resources.dropdown_menu_text
-import com.github.jershell.shadcn.demoapp.generated.resources.dropdown_menu_usage
 import com.github.jershell.shadcn.demoapp.generated.resources.dropdown_menu_view_options
 import com.github.jershell.shadcn.demoapp.generated.resources.dropdown_menu_weekly
 import com.github.jershell.shadcn.demoapp.generated.resources.dropdown_menu_word_wrap_x
@@ -112,6 +111,7 @@ fun DemoDropdownMenu() {
             DropdownMenu(
                 expanded = open,
                 onExpandedChange = { open = it },
+                sheetHeader = { H4(stringResource(Res.string.dropdown_menu_sheet_user)) },
                 anchor = {
                     Button(onClick = { open = !open }) {
                         ButtonText(stringResource(Res.string.dropdown_menu_open_menu))
@@ -284,47 +284,60 @@ fun DemoDropdownMenu() {
             }
         }
 
-        P(stringResource(Res.string.dropdown_menu_usage))
-        InlineCode(
-            text = """
-                var open by remember { mutableStateOf(false) }
-                DropdownMenu(
-                    expanded = open,
-                    onExpandedChange = { open = it },
-                    anchor = {
-                        Button(onClick = { open = !open }) {
-                            ButtonText("Open")
-                        }
-                    },
-                ) {
-                    DropdownMenuContent {
-                        DropdownMenuLabel("Actions")
-                        DropdownMenuItem(onClick = { Toast("New tab") }) {
-                            DropdownMenuItemIcon(Lucide.Plus)
-                            DropdownMenuItemText("New tab")
-                            DropdownMenuShortcut("⌘T")
-                        }
-                        DropdownMenuSeparator()
-                        DropdownMenuCheckboxItem(
-                            checked = checked,
-                            onCheckedChange = { checked = it },
-                        ) {
-                            DropdownMenuItemText("Show line numbers")
-                        }
-                        DropdownMenuRadioGroup(
-                            selected = billing,
-                            onSelectedChange = { billing = it },
-                        ) {
-                            DropdownMenuRadioItem(key = "Monthly") {
-                                DropdownMenuItemText("Monthly")
+        CodeUsage(
+            markdown = """
+                ```kotlin
+                import androidx.compose.runtime.*
+                import com.composables.icons.lucide.Lucide
+                import com.composables.icons.lucide.Plus
+                import com.github.jershell.shadcn.components.button.Button
+                import com.github.jershell.shadcn.components.button.ButtonText
+                import com.github.jershell.shadcn.components.dropdownmenu.*
+                import com.github.jershell.shadcn.components.toast.Toast
+                import com.github.jershell.shadcn.components.typography.H4
+
+                @Composable
+                fun DropdownMenuExample() {
+                    var checked by remember { mutableStateOf(false) }
+                    var billing by remember { mutableStateOf("Monthly") }
+                    var open by remember { mutableStateOf(false) }
+                    DropdownMenu(
+                        expanded = open,
+                        onExpandedChange = { open = it },
+                        sheetHeader = { H4("Alex Morgan") },
+                        anchor = {
+                            Button(onClick = { open = !open }) {
+                                ButtonText("Open")
+                            }
+                        },
+                    ) {
+                        DropdownMenuContent {
+                            DropdownMenuLabel("Actions")
+                            DropdownMenuItem(onClick = { Toast("New tab") }) {
+                                DropdownMenuItemIcon(Lucide.Plus)
+                                DropdownMenuItemText("New tab")
+                                DropdownMenuShortcut("⌘T")
+                            }
+                            DropdownMenuSeparator()
+                            DropdownMenuCheckboxItem(
+                                checked = checked,
+                                onCheckedChange = { checked = it },
+                            ) {
+                                DropdownMenuItemText("Show line numbers")
+                            }
+                            DropdownMenuRadioGroup(
+                                selected = billing,
+                                onSelectedChange = { billing = it },
+                            ) {
+                                listOf("Monthly", "Yearly").forEach { period ->
+                                    DropdownMenuRadioItem(key = period) { DropdownMenuItemText(period) }
+                                }
                             }
                         }
                     }
                 }
-            """.trimIndent(),
-            selected = false,
-            selectEnabled = true,
-            copyEnabled = true,
+                ```
+            """,
         )
     }
 }

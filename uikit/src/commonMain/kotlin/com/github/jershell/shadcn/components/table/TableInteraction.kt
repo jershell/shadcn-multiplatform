@@ -60,6 +60,7 @@ internal class TableRowDragState {
     /** Index the dragged row lands at when dropped right now. */
     var targetIndex by mutableIntStateOf(-1)
 
+    var usesDropTargets = false
     var draggedHeightPx by mutableFloatStateOf(0f)
     var pointerY by mutableFloatStateOf(0f)
 
@@ -120,7 +121,7 @@ internal fun slotAt(contentX: Float, slotWidthsPx: List<Float>): Int {
  */
 internal fun computeDropTarget(lazyState: LazyListState, rowCount: Int, drag: TableRowDragState): Int {
     val from = drag.fromIndex
-    if (from < 0 || rowCount <= 0) return drag.targetIndex
+    if (drag.usesDropTargets || from < 0 || rowCount <= 0) return drag.targetIndex
     val lead = lazyState.leadingItems(rowCount)
     val visible = lazyState.visibleRowItems(rowCount)
     if (visible.isEmpty()) return drag.targetIndex
@@ -181,10 +182,11 @@ internal fun Modifier.tableRowDrag(
     lazyState: LazyListState,
     rowCount: () -> Int,
     drag: TableRowDragState,
-    onDrop: (fromIndex: Int, toIndex: Int) -> Unit,
+    dropKeys: List<Any>?,
+    onDrop: (fromIndex: Int, toIndex: Int, pointerY: Float) -> Unit,
 ): Modifier {
     if (!enabled) return this
-    return pointerInput(handle, gripWidthPx, lazyState) {
+    return pointerInput(handle, gripWidthPx, lazyState, dropKeys) {
         awaitEachGesture {
             val down = awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial)
             val count = rowCount()
@@ -205,6 +207,7 @@ internal fun Modifier.tableRowDrag(
                 .firstOrNull { it.index == grabbed.index } ?: return@awaitEachGesture
             val from = item.index - lazyState.leadingItems(count)
             if (from !in 0 until count) return@awaitEachGesture
+            drag.usesDropTargets = dropKeys != null
             drag.start(
                 from = from,
                 heightPx = item.size.toFloat(),
@@ -219,6 +222,7 @@ internal fun Modifier.tableRowDrag(
                     val change = event.changes.firstOrNull { it.id == down.id } ?: break
                     if (change.changedToUpIgnoreConsumed() || !change.pressed) {
                         change.consume()
+                        drag.pointerY = change.position.y
                         committed = true
                         break
                     }
@@ -232,8 +236,8 @@ internal fun Modifier.tableRowDrag(
                 val dropFrom = drag.fromIndex
                 val dropTo = drag.targetIndex
                 drag.reset()
-                if (committed && dropFrom >= 0 && dropTo >= 0 && dropFrom != dropTo) {
-                    onDrop(dropFrom, dropTo)
+                if (committed && dropFrom >= 0 && dropTo >= 0 && (dropKeys != null || dropFrom != dropTo)) {
+                    onDrop(dropFrom, dropTo, drag.pointerY)
                 }
             }
         }

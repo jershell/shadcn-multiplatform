@@ -14,11 +14,12 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.state.ToggleableState
 import com.composables.icons.lucide.Check
 import com.composables.icons.lucide.Lucide
-import com.composeunstyled.CheckedIndicator
-import com.composeunstyled.UnstyledCheckbox
+import com.composables.icons.lucide.Minus
 import com.composeunstyled.UnstyledIcon
+import com.composeunstyled.UnstyledTriStateCheckbox
 import com.composeunstyled.theme.Theme
 import com.github.jershell.shadcn.theme.DimProps
 import com.github.jershell.shadcn.theme.DimTokens
@@ -28,7 +29,7 @@ import com.github.jershell.shadcn.theme.TypographyStyles
 /**
  * A checkbox styled after shadcn/ui.
  *
- * The whole row is clickable when a [label] is provided. The checked indicator is animated.
+ * The whole row is clickable when a [label] is provided. For a partial selection use the [ToggleableState] overload.
  *
  * @param checked Whether the checkbox is checked.
  * @param onCheckedChange Called when the checked state changes.
@@ -47,14 +48,35 @@ fun Checkbox(
     label: String? = null,
     accessibilityLabel: String? = label,
 ) {
+    Checkbox(
+        state = ToggleableState(checked),
+        onClick = { onCheckedChange(!checked) },
+        modifier = modifier,
+        enabled = enabled,
+        label = label,
+        accessibilityLabel = accessibilityLabel,
+    )
+}
+
+/** Displays a minus for [ToggleableState.Indeterminate]. The caller decides what a click selects. */
+@Composable
+fun Checkbox(
+    state: ToggleableState,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    enabled: Boolean = true,
+    label: String? = null,
+    accessibilityLabel: String? = label,
+) {
+    val checked = state != ToggleableState.Off
     val colors = resolveCheckboxColors()
     val radius = Theme[DimProps][DimTokens.radiusSm]
     val shape = RoundedCornerShape(radius)
     val borderWidth = Theme[DimProps][DimTokens.borderWidth]
 
-    UnstyledCheckbox(
-        checked = checked,
-        onCheckedChange = onCheckedChange,
+    UnstyledTriStateCheckbox(
+        value = state,
+        onClick = onClick,
         enabled = enabled,
         modifier = modifier,
         accessibilityLabel = accessibilityLabel,
@@ -79,9 +101,9 @@ fun Checkbox(
                     ),
                 contentAlignment = Alignment.Center,
             ) {
-                CheckedIndicator {
+                if (checked) {
                     UnstyledIcon(
-                        imageVector = Lucide.Check,
+                        imageVector = if (state == ToggleableState.Indeterminate) Lucide.Minus else Lucide.Check,
                         contentDescription = null,
                         modifier = Modifier.size(TwDimensions.heightHToken3),
                         tint = colors.checkedContent,

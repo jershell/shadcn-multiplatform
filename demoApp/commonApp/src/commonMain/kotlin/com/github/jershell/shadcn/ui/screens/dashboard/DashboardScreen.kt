@@ -85,17 +85,20 @@ import com.github.jershell.shadcn.components.switch.Switch
 import com.github.jershell.shadcn.components.table.DataTableColumn
 import com.github.jershell.shadcn.components.table.Table
 import com.github.jershell.shadcn.components.table.TableConfig
+import com.github.jershell.shadcn.components.table.TableSelectAllCheckbox
 import com.github.jershell.shadcn.components.tabs.Tabs
 import com.github.jershell.shadcn.components.textarea.Textarea
 import com.github.jershell.shadcn.components.typography.H4
 import com.github.jershell.shadcn.components.typography.Small
 import com.github.jershell.shadcn.models.DataItem
+import com.github.jershell.shadcn.theme.BaseTokens
 import com.github.jershell.shadcn.theme.ColorProps
 import com.github.jershell.shadcn.theme.ColorTokens
 import com.github.jershell.shadcn.theme.DimProps
 import com.github.jershell.shadcn.theme.DimTokens
 import com.github.jershell.shadcn.theme.ShadcnPreset
 import com.github.jershell.shadcn.theme.TypographyStyles
+import com.github.jershell.shadcn.ui.components.demo.chartPanel
 import com.github.jershell.shadcn.ui.components.demo.shadcnLineChartStyle
 import com.github.jershell.shadcn.ui.components.demo.shadcnStackedBarChartStyle
 import com.github.jershell.shadcn.demoapp.generated.resources.Res
@@ -233,10 +236,9 @@ import com.github.jershell.shadcn.demoapp.generated.resources.dashboard_week_4
 import com.github.jershell.shadcn.demoapp.generated.resources.dashboard_what_is_it_about
 import com.github.jershell.shadcn.demoapp.generated.resources.dashboard_x_selected
 import com.github.jershell.shadcn.demoapp.generated.resources.dashboard_you_made_265_sales_this_month
-import io.github.dautovicharis.charts.LineChart
-import io.github.dautovicharis.charts.StackedBarChart
-import io.github.dautovicharis.charts.model.toChartDataSet
-import io.github.dautovicharis.charts.model.toMultiChartDataSet
+import io.github.hdcharts.core.model.toChartData
+import io.github.hdcharts.line.LineChart
+import io.github.hdcharts.stackedbar.StackedBarChart
 import org.jetbrains.compose.resources.stringResource
 
 private enum class SaleStatus {
@@ -306,7 +308,7 @@ private fun rangeKeyLabel(range: RangeKey): String = when (range) {
 }
 
 @Composable
-private fun visitorsDataset(range: RangeKey): Pair<List<Pair<String, List<Float>>>, List<String>> {
+private fun visitorsDataset(range: RangeKey): Pair<List<Pair<String, List<Double>>>, List<String>> {
     val s_dashboard_sep = stringResource(Res.string.dashboard_sep)
     val s_dashboard_week_1 = stringResource(Res.string.dashboard_week_1)
     val s_dashboard_jun = stringResource(Res.string.dashboard_jun)
@@ -327,18 +329,18 @@ private fun visitorsDataset(range: RangeKey): Pair<List<Pair<String, List<Float>
     val s_dashboard_may = stringResource(Res.string.dashboard_month_may)
     return when (range) {
         RangeKey.M3 -> listOf(
-            s_dashboard_desktop to listOf(186f, 305f, 237f),
-            s_dashboard_mobile to listOf(73f, 128f, 91f),
+            s_dashboard_desktop to listOf(186.0, 305.0, 237.0),
+            s_dashboard_mobile to listOf(73.0, 128.0, 91.0),
         ) to listOf(s_dashboard_jun, s_dashboard_jul, s_dashboard_aug)
 
         RangeKey.D30 -> listOf(
-            s_dashboard_desktop to listOf(275f, 201f, 224f, 289f),
-            s_dashboard_mobile to listOf(92f, 113f, 78f, 141f),
+            s_dashboard_desktop to listOf(275.0, 201.0, 224.0, 289.0),
+            s_dashboard_mobile to listOf(92.0, 113.0, 78.0, 141.0),
         ) to listOf(s_dashboard_week_1, s_dashboard_week_2, s_dashboard_week_3, s_dashboard_week_4)
 
         RangeKey.M12 -> listOf(
-            s_dashboard_desktop to listOf(186f, 205f, 232f, 268f, 241f, 289f, 305f, 274f, 291f, 318f, 334f, 352f),
-            s_dashboard_mobile to listOf(73f, 84f, 96f, 118f, 109f, 128f, 131f, 145f, 152f, 164f, 171f, 186f),
+            s_dashboard_desktop to listOf(186.0, 205.0, 232.0, 268.0, 241.0, 289.0, 305.0, 274.0, 291.0, 318.0, 334.0, 352.0),
+            s_dashboard_mobile to listOf(73.0, 84.0, 96.0, 118.0, 109.0, 128.0, 131.0, 145.0, 152.0, 164.0, 171.0, 186.0),
         ) to listOf(
             s_dashboard_sep, s_dashboard_oct, s_dashboard_nov, s_dashboard_dec, s_dashboard_jan,
             s_dashboard_feb, s_dashboard_mar, s_dashboard_apr, s_dashboard_may, s_dashboard_jun,
@@ -682,7 +684,7 @@ private fun SectionCards() {
             headline = "$1,250.00",
             delta = stringResource(Res.string.dashboard_delta_up_12_5_from_last_month),
             isUp = true,
-            values = listOf(410f, 430f, 445f, 425f, 460f, 470f, 480f),
+            values = listOf(410.0, 430.0, 445.0, 425.0, 460.0, 470.0, 480.0),
         )
         MetricCard(
             modifier = Modifier.weight(1f),
@@ -690,7 +692,7 @@ private fun SectionCards() {
             headline = "1,234",
             delta = stringResource(Res.string.dashboard_delta_down_20_1_from_last_month),
             isUp = false,
-            values = listOf(320f, 300f, 315f, 340f, 330f, 355f, 370f),
+            values = listOf(320.0, 300.0, 315.0, 340.0, 330.0, 355.0, 370.0),
         )
         MetricCard(
             modifier = Modifier.weight(1f),
@@ -698,7 +700,7 @@ private fun SectionCards() {
             headline = "2,145",
             delta = stringResource(Res.string.dashboard_delta_up_15_3_from_last_month),
             isUp = true,
-            values = listOf(280f, 310f, 290f, 320f, 335f, 350f, 365f),
+            values = listOf(280.0, 310.0, 290.0, 320.0, 335.0, 350.0, 365.0),
         )
         MetricCard(
             modifier = Modifier.weight(1f),
@@ -706,7 +708,7 @@ private fun SectionCards() {
             headline = "4.5%",
             delta = stringResource(Res.string.dashboard_delta_up_5_2_from_last_month),
             isUp = true,
-            values = listOf(150f, 175f, 160f, 190f, 210f, 225f, 240f),
+            values = listOf(150.0, 175.0, 160.0, 190.0, 210.0, 225.0, 240.0),
         )
     }
 }
@@ -717,7 +719,7 @@ private fun MetricCard(
     headline: String,
     delta: String,
     isUp: Boolean,
-    values: List<Float>,
+    values: List<Double>,
     modifier: Modifier = Modifier,
 ) {
     Card(modifier = modifier) {
@@ -734,18 +736,13 @@ private fun MetricCard(
             Spacer(Modifier.height(10.dp))
             Text(headline, style = TypographyStyles.textLgMedium)
             Spacer(Modifier.height(8.dp))
-            val dataSet = remember(values) {
-                values.toChartDataSet(
-                    title = "",
-                    labels = values.indices.map { "${it + 1}" },
-                )
+            val data = remember(values) {
+                values.toChartData(categories = values.indices.map { (it + 1).toString() })
             }
             LineChart(
-                dataSet = dataSet,
-                style = shadcnLineChartStyle(
-                    chartHeight = 72.dp,
-                    yAxisLabelsVisible = false
-                )
+                data = data,
+                modifier = Modifier.chartPanel(BaseTokens.token72),
+                style = shadcnLineChartStyle(yLabelsVisible = false),
             )
         }
     }
@@ -780,15 +777,11 @@ private fun ChartAreaInteractive() {
         }
         CardContent {
             val (series, categories) = visitorsDataset(range)
-            val dataSet = remember(series, categories) {
-                series.toMultiChartDataSet(
-                    title = "",
-                    categories = categories,
-                )
-            }
+            val data = remember(series, categories) { series.toChartData(categories) }
             StackedBarChart(
-                dataSet = dataSet,
-                style = shadcnStackedBarChartStyle(pointCount = categories.size),
+                data = data,
+                modifier = Modifier.chartPanel(),
+                style = shadcnStackedBarChartStyle(seriesCount = series.size, legendVisible = false),
             )
             // legend like in the reference chart card
             val chart1 = Theme[ColorProps][ColorTokens.chartToken1]
@@ -939,15 +932,10 @@ private fun RecentSalesTable() {
             },
             headerContent = { columnIndex, column ->
                 when (column.key) {
-                    "select" -> Checkbox(
-                        checked = pageItems.isNotEmpty() && pageItems.all { it.id in selectedIds },
-                        onCheckedChange = { checked ->
-                            selectedIds = if (checked) {
-                                selectedIds + pageIds
-                            } else {
-                                selectedIds - pageIds.toSet()
-                            }
-                        },
+                    "select" -> TableSelectAllCheckbox(
+                        rowKeys = pageIds,
+                        selectedKeys = selectedIds,
+                        onSelectionChange = { selectedIds = it },
                         accessibilityLabel = stringResource(Res.string.dashboard_select_all_rows_on_this_page),
                     )
 

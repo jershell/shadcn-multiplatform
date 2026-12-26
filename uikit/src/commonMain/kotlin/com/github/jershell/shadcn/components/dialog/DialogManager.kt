@@ -1,17 +1,17 @@
 package com.github.jershell.shadcn.components.dialog
 
+import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateListOf
-import androidx.compose.runtime.Composable
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.unit.Dp
+import com.github.jershell.shadcn.theme.TwDimensions
 
 /**
  * Declarative description of a dialog shown through [Dialogs] / [DialogHost].
  *
- * The host builds the standard panel layout: [DialogHeader] with [title] and
- * [description], optional [content], and a [DialogFooter] with the cancel and
- * confirm buttons.
+ * The host renders [title], [description], optional [content] and action buttons.
  *
  * @param title Dialog title.
  * @param description Optional secondary message below the title.
@@ -22,7 +22,9 @@ import androidx.compose.runtime.setValue
  * @param dismissOnClickOutside Whether clicks on the scrim dismiss the dialog.
  * @param showCloseButton Whether the close (X) button is rendered.
  * @param content Optional custom body rendered between the header and the footer.
- *   The receiver [DialogScope] provides [DialogScope.close] and column layout modifiers.
+ *   The receiver [DialogScope] provides [DialogScope.close].
+ * @param scrollContent Set to false for content that handles its own scrolling.
+ * @param dismissOnSwipe Applies to nested confirmations presented as sheets.
  * @param onConfirm Called when the confirm button is pressed, before the dialog closes.
  * @param onCancel Called when the dialog is dismissed without confirm (cancel button,
  *   scrim click, Escape/back press, close button).
@@ -41,65 +43,80 @@ data class DialogSpec(
     val onCancel: (() -> Unit)? = null,
     /** When true, unspecified labels resolve to library defaults (see [DialogHost]). */
     val useDefaultLabels: Boolean = false,
+    val dismissOnSwipe: Boolean = dismissOnBackPress,
+    val maxWidth: Dp = TwDimensions.maxWidthMaxWLg,
+    val scrollContent: Boolean = content == null,
 )
 
 internal class DialogEntry(
     val id: Long,
     val spec: DialogSpec,
+    val isAlert: Boolean = false,
+    val isLocal: Boolean = false,
 ) {
+    var child by mutableStateOf<DialogEntry?>(null)
     var exiting by mutableStateOf(false)
+        private set
+
+    fun finish(confirmed: Boolean = false) {
+        if (exiting) return
+        exiting = true
+        child?.finish()
+        if (confirmed) spec.onConfirm?.invoke() else spec.onCancel?.invoke()
+    }
 }
 
 /**
- * FIFO queue of dialogs rendered by [DialogHost], mirroring the Base UI global
- * toast manager pattern: dialogs can be queued from anywhere in the app
- * (including non-composable code) while a single host renders them.
- *
- * Only the front dialog is visible at a time; the next one opens after the
- * current dialog finishes its exit animation.
- *
- * Must be used from the UI thread (state-backed queue).
+ * Independent dialogs wait in FIFO order. Only [showNested] opens a child above
+ * the active dialog. Call on the UI thread.
  */
 class DialogManager {
-
     internal val entries = mutableStateListOf<DialogEntry>()
     private var idCounter = 0L
 
-    /**
-     * Queues [spec] and returns the dialog id.
-     */
-    fun show(spec: DialogSpec): Long {
-        val id = ++idCounter
-        entries += DialogEntry(id, spec)
-        return id
+    fun show(spec: DialogSpec): Long = enqueue(spec, isAlert = false)
+
+    internal fun enqueue(spec: DialogSpec, isAlert: Boolean): Long {
+        val entry = DialogEntry(++idCounter, spec, isAlert)
+        entries += entry
+        return entry.id
     }
 
-    /**
-     * Starts the dismiss animation of the dialog with [id]. No-op for unknown,
-     * already exiting or queued (not yet shown) dialogs.
-     */
+    internal fun registerForm(spec: DialogSpec): DialogEntry =
+        DialogEntry(++idCounter, spec, isLocal = true).also { entries += it }
+
+    private fun activeLayers() = generateSequence(entries.firstOrNull()) { it.child }
+
+    /** Opens above the active dialog. With no parent it becomes a regular dialog. */
+    fun showNested(spec: DialogSpec): Long {
+        val parent = activeLayers().takeWhile { !it.exiting }.lastOrNull() ?: return show(spec)
+        val child = DialogEntry(++idCounter, spec)
+        parent.child = child
+        return child.id
+    }
+
+    /** Closes the dialog and its descendants, or silently removes a waiting dialog. */
     fun close(id: Long) {
-        val entry = entries.firstOrNull { it.id == id && !it.exiting } ?: return
-        // Only the front dialog is on screen; queued ones are removed instantly.
-        if (entries.first() === entry) {
-            entry.spec.onCancel?.invoke()
-            entry.exiting = true
-        } else {
-            entries.removeAll { it.id == id }
-        }
+        val active = activeLayers().firstOrNull { it.id == id }
+        if (active != null) active.finish() else entries.removeAll { it.id == id }
     }
 
-    /**
-     * Removes every dialog immediately, invoking [DialogSpec.onCancel] for the
-     * dialog currently on screen.
-     */
+    /** Cancels active dialogs from top to bottom and drops waiting entries. */
     fun clear() {
-        entries.firstOrNull()?.spec?.onCancel?.invoke()
+        val current = entries.firstOrNull()
         entries.clear()
+        current?.finish()
     }
 
     internal fun finalizeRemove(id: Long) {
-        entries.removeAll { it.id == id }
+        val parent = activeLayers().firstOrNull { it.child?.id == id }
+        if (parent != null) {
+            parent.child = null
+        } else {
+            val entry = entries.firstOrNull { it.id == id } ?: return
+            entries.remove(entry)
+            entry.child?.finish()
+        }
     }
 }
 
@@ -141,7 +158,7 @@ object Dialogs {
         description: String? = null,
         confirmLabel: String? = null,
         onConfirm: (() -> Unit)? = null,
-    ): Long = manager.show(
+    ): Long = manager.enqueue(
         DialogSpec(
             title = title,
             description = description,
@@ -149,6 +166,7 @@ object Dialogs {
             onConfirm = onConfirm,
             useDefaultLabels = true,
         ),
+        isAlert = true,
     )
 
     /**
@@ -167,6 +185,29 @@ object Dialogs {
         DialogSpec(
             title = title,
             description = description,
+            confirmLabel = confirmLabel,
+            cancelLabel = cancelLabel,
+            isDestructive = isDestructive,
+            onConfirm = onConfirm,
+            onCancel = onCancel,
+            useDefaultLabels = true,
+        ),
+    )
+
+    /** Opens a confirmation above the active form and keeps its draft mounted. */
+    fun confirmNested(
+        title: String,
+        description: String? = null,
+        confirmLabel: String? = null,
+        cancelLabel: String? = null,
+        isDestructive: Boolean = false,
+        onConfirm: (() -> Unit)? = null,
+        onCancel: (() -> Unit)? = null,
+    ): Long = manager.showNested(
+        DialogSpec(
+            title = title,
+            description = description,
+            dismissOnClickOutside = false,
             confirmLabel = confirmLabel,
             cancelLabel = cancelLabel,
             isDestructive = isDestructive,

@@ -72,5 +72,27 @@ fun DemoBadge() {
                 )
             }
         }
+
+        CodeUsage(
+            markdown = """
+                ```kotlin
+                import androidx.compose.runtime.Composable
+                import com.composables.icons.lucide.Check
+                import com.composables.icons.lucide.Lucide
+                import com.github.jershell.shadcn.components.badge.Badge
+                import com.github.jershell.shadcn.components.badge.BadgeVariant
+                import com.github.jershell.shadcn.components.icon.toShadcnIcon
+
+                @Composable
+                fun VerifiedBadge() {
+                    Badge(
+                        text = "Verified",
+                        variant = BadgeVariant.Secondary,
+                        leadingIcon = Lucide.Check.toShadcnIcon(),
+                    )
+                }
+                ```
+            """,
+        )
     }
 }

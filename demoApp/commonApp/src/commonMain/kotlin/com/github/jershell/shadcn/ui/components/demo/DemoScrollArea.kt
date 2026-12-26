@@ -29,7 +29,6 @@ import com.github.jershell.shadcn.components.slider.Slider
 import com.github.jershell.shadcn.components.switch.Switch
 import com.github.jershell.shadcn.components.typography.Blockquote
 import com.github.jershell.shadcn.components.typography.H4
-import com.github.jershell.shadcn.components.typography.InlineCode
 import com.github.jershell.shadcn.components.typography.Muted
 import com.github.jershell.shadcn.components.typography.P
 import com.github.jershell.shadcn.theme.ColorProps
@@ -43,7 +42,6 @@ import com.github.jershell.shadcn.demoapp.generated.resources.scroll_area_config
 import com.github.jershell.shadcn.demoapp.generated.resources.scroll_area_horizontal
 import com.github.jershell.shadcn.demoapp.generated.resources.scroll_area_pass_horizontalstate_to_enable_horizont
 import com.github.jershell.shadcn.demoapp.generated.resources.scroll_area_thumb_visibility_and_widt_t
-import com.github.jershell.shadcn.demoapp.generated.resources.scroll_area_usage
 import com.github.jershell.shadcn.demoapp.generated.resources.scroll_area_vertical_and_horizontal_scrolling
 import org.jetbrains.compose.resources.stringResource
 import kotlin.time.Duration.Companion.milliseconds
@@ -168,20 +166,32 @@ fun DemoScrollArea() {
             }
         }
 
-        Muted(stringResource(Res.string.scroll_area_usage))
-        InlineCode(
-            text = """
-                ScrollArea(modifier = Modifier.height(280.dp), thumbVisibility = ThumbVisibility.AlwaysVisible) { ... }
+        CodeUsage(
+            markdown = """
+                ```kotlin
+                import androidx.compose.foundation.layout.Column
+                import androidx.compose.foundation.layout.height
+                import androidx.compose.runtime.Composable
+                import androidx.compose.ui.Modifier
+                import com.composeunstyled.ThumbVisibility
+                import com.github.jershell.shadcn.components.scroll.ScrollArea
+                import com.github.jershell.shadcn.components.typography.P
+                import com.github.jershell.shadcn.theme.BaseTokens
 
-                ScrollArea(
-                    modifier = Modifier.height(280.dp),
-                    thumbVisibility = ThumbVisibility.AlwaysVisible,
-                    verticalThumbWidth = 10.dp,
-                ) { ... }
-            """.trimIndent(),
-            selected = false,
-            selectEnabled = true,
-            copyEnabled = true,
+                @Composable
+                fun ScrollAreaExample() {
+                    ScrollArea(
+                        modifier = Modifier.height(BaseTokens.token256),
+                        thumbVisibility = ThumbVisibility.AlwaysVisible,
+                        verticalThumbWidth = BaseTokens.token8,
+                    ) {
+                        Column {
+                            repeat(30) { index -> P("Line ${'$'}{index + 1}") }
+                        }
+                    }
+                }
+                ```
+            """,
         )
     }
 }

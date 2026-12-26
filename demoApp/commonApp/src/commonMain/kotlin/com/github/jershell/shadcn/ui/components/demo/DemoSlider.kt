@@ -17,7 +17,6 @@ import androidx.compose.ui.unit.dp
 import com.github.jershell.shadcn.components.slider.RangeSlider
 import com.github.jershell.shadcn.components.slider.Slider
 import com.github.jershell.shadcn.components.typography.H4
-import com.github.jershell.shadcn.components.typography.InlineCode
 import com.github.jershell.shadcn.components.typography.Muted
 import com.github.jershell.shadcn.components.typography.P
 import com.github.jershell.shadcn.demoapp.generated.resources.Res
@@ -29,7 +28,6 @@ import com.github.jershell.shadcn.demoapp.generated.resources.slider_range
 import com.github.jershell.shadcn.demoapp.generated.resources.slider_range_x_x
 import com.github.jershell.shadcn.demoapp.generated.resources.slider_steps_10_snaps_the_value_to_11_discrete_position
 import com.github.jershell.shadcn.demoapp.generated.resources.slider_two_thumbs_select_an_interval_taps_and_drags_go
-import com.github.jershell.shadcn.demoapp.generated.resources.slider_usage
 import com.github.jershell.shadcn.demoapp.generated.resources.slider_value_x_100
 import com.github.jershell.shadcn.demoapp.generated.resources.slider_vertical
 import com.github.jershell.shadcn.demoapp.generated.resources.slider_vertical_orientation_the_slider_needs_an_externa
@@ -116,30 +114,41 @@ fun DemoSlider() {
             }
         }
 
-        Muted(stringResource(Res.string.slider_usage))
-        InlineCode(
-            text = """
-                var volume by remember { mutableFloatStateOf(50f) }
-                Slider(
-                    value = volume,
-                    onValueChange = { volume = it },
-                    valueRange = 0f..100f,
-                )
-                var price by remember { mutableFloatStateOf(25f..75f) }
-                RangeSlider(
-                    value = price,
-                    onValueChange = { price = it },
-                    valueRange = 0f..100f,
-                )
-                Slider(
-                    value = volume,
-                    onValueChange = { volume = it },
-                    steps = 10,
-                )
-            """.trimIndent(),
-            selected = false,
-            selectEnabled = true,
-            copyEnabled = true,
+        CodeUsage(
+            markdown = """
+                ```kotlin
+                import androidx.compose.foundation.layout.Arrangement
+                import androidx.compose.foundation.layout.Column
+                import androidx.compose.runtime.*
+                import com.github.jershell.shadcn.components.slider.RangeSlider
+                import com.github.jershell.shadcn.components.slider.Slider
+                import com.github.jershell.shadcn.theme.BaseTokens
+
+                @Composable
+                fun SliderExample() {
+                    Column(verticalArrangement = Arrangement.spacedBy(BaseTokens.token8)) {
+                        var volume by remember { mutableFloatStateOf(50f) }
+                        Slider(
+                            value = volume,
+                            onValueChange = { volume = it },
+                            valueRange = 0f..100f,
+                        )
+                        var price by remember { mutableStateOf(25f..75f) }
+                        RangeSlider(
+                            value = price,
+                            onValueChange = { price = it },
+                            valueRange = 0f..100f,
+                        )
+                        Slider(
+                            value = volume,
+                            onValueChange = { volume = it },
+                            valueRange = 0f..100f,
+                            steps = 9,
+                        )
+                    }
+                }
+                ```
+            """,
         )
     }
 }

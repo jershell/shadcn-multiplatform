@@ -20,7 +20,6 @@ import com.github.jershell.shadcn.components.drawer.DrawerSide
 import com.github.jershell.shadcn.components.drawer.DrawerTitle
 import com.github.jershell.shadcn.components.toast.Toast
 import com.github.jershell.shadcn.components.typography.H4
-import com.github.jershell.shadcn.components.typography.InlineCode
 import com.github.jershell.shadcn.components.typography.P
 import com.github.jershell.shadcn.demoapp.generated.resources.Res
 import com.github.jershell.shadcn.demoapp.generated.resources.sheet_a_slide_over_panel_from_the_left_edge
@@ -36,7 +35,6 @@ import com.github.jershell.shadcn.demoapp.generated.resources.sheet_sheet_from_t
 import com.github.jershell.shadcn.demoapp.generated.resources.sheet_sheet_from_the_right
 import com.github.jershell.shadcn.demoapp.generated.resources.sheet_sheet_is_a_drawer_configured_to_slide_from_a_sid
 import com.github.jershell.shadcn.demoapp.generated.resources.sheet_the_same_configuration_sliding_from_the_left_edg
-import com.github.jershell.shadcn.demoapp.generated.resources.sheet_usage
 import org.jetbrains.compose.resources.stringResource
 
 @Composable
@@ -102,31 +100,40 @@ fun DemoSheet() {
             }
         }
 
-        P(stringResource(Res.string.sheet_usage))
-        InlineCode(
-            text = """
-                var open by remember { mutableStateOf(false) }
-                Button(onClick = { open = true }) { ButtonText("Open") }
-                Drawer(
-                    open = open,
-                    onOpenChange = { open = it },
-                    side = DrawerSide.Right,
-                    draggable = false,
-                    showDragHandle = false,
-                    showCloseButton = true,
-                ) {
-                    DrawerHeader {
-                        DrawerTitle("Notifications")
-                        DrawerDescription("Configure what you get notified about.")
-                    }
-                    DrawerFooter {
-                        Button(onClick = { open = false }) { ButtonText("Save") }
+        CodeUsage(
+            markdown = """
+                ```kotlin
+                import androidx.compose.runtime.*
+                import com.github.jershell.shadcn.components.button.Button
+                import com.github.jershell.shadcn.components.button.ButtonText
+                import com.github.jershell.shadcn.components.drawer.*
+                import com.github.jershell.shadcn.components.switch.Switch
+
+                @Composable
+                fun SheetExample() {
+                    var notify by remember { mutableStateOf(true) }
+                    var open by remember { mutableStateOf(false) }
+                    Button(onClick = { open = true }) { ButtonText("Open") }
+                    Drawer(
+                        open = open,
+                        onOpenChange = { open = it },
+                        side = DrawerSide.Right,
+                        draggable = false,
+                        showDragHandle = false,
+                        showCloseButton = true,
+                    ) {
+                        DrawerHeader {
+                            DrawerTitle("Notifications")
+                            DrawerDescription("Notify me about new orders.")
+                        }
+                        Switch(checked = notify, onCheckedChange = { notify = it })
+                        DrawerFooter {
+                            Button(onClick = { open = false }) { ButtonText("Done") }
+                        }
                     }
                 }
-            """.trimIndent(),
-            selected = false,
-            selectEnabled = true,
-            copyEnabled = true,
+                ```
+            """,
         )
     }
 }

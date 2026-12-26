@@ -15,8 +15,6 @@ import com.github.jershell.shadcn.components.alert.AlertTitle
 import com.github.jershell.shadcn.components.alert.AlertVariant
 import com.github.jershell.shadcn.components.icon.toShadcnIcon
 import com.github.jershell.shadcn.components.typography.H4
-import com.github.jershell.shadcn.components.typography.InlineCode
-import com.github.jershell.shadcn.components.typography.Muted
 import com.github.jershell.shadcn.components.typography.P
 import com.github.jershell.shadcn.demoapp.generated.resources.Res
 import com.github.jershell.shadcn.demoapp.generated.resources.alert_a_neutral_callout_with_a_leading_icon
@@ -27,7 +25,6 @@ import com.github.jershell.shadcn.demoapp.generated.resources.alert_error
 import com.github.jershell.shadcn.demoapp.generated.resources.alert_heads_up
 import com.github.jershell.shadcn.demoapp.generated.resources.alert_note
 import com.github.jershell.shadcn.demoapp.generated.resources.alert_this_alert_has_no_leading_icon
-import com.github.jershell.shadcn.demoapp.generated.resources.alert_usage
 import com.github.jershell.shadcn.demoapp.generated.resources.alert_use_the_destructive_variant_for_errors
 import com.github.jershell.shadcn.demoapp.generated.resources.alert_without_icon
 import com.github.jershell.shadcn.demoapp.generated.resources.alert_you_can_add_components_to_your_app_using_the_cli
@@ -75,27 +72,40 @@ fun DemoAlert() {
             }
         }
 
-        Muted(stringResource(Res.string.alert_usage))
-        InlineCode(
-            text = """
-                Alert(
-                    leadingIcon = Lucide.Terminal.toShadcnIcon(),
-                ) {
-                    AlertTitle("Heads up!")
-                    AlertDescription("You can add components to your app using the cli.")
-                }
+        CodeUsage(
+            markdown = """
+                ```kotlin
+                import androidx.compose.foundation.layout.Arrangement
+                import androidx.compose.foundation.layout.Column
+                import androidx.compose.runtime.Composable
+                import com.composables.icons.lucide.CircleAlert
+                import com.composables.icons.lucide.Lucide
+                import com.composables.icons.lucide.Terminal
+                import com.github.jershell.shadcn.components.alert.*
+                import com.github.jershell.shadcn.components.icon.toShadcnIcon
+                import com.github.jershell.shadcn.theme.BaseTokens
 
-                Alert(
-                    variant = AlertVariant.Destructive,
-                    leadingIcon = Lucide.CircleAlert.toShadcnIcon(),
-                ) {
-                    AlertTitle("Error")
-                    AlertDescription("Your session has expired. Please log in again.")
+                @Composable
+                fun AlertExample() {
+                    Column(verticalArrangement = Arrangement.spacedBy(BaseTokens.token8)) {
+                        Alert(
+                            leadingIcon = Lucide.Terminal.toShadcnIcon(),
+                        ) {
+                            AlertTitle("Heads up!")
+                            AlertDescription("A new version is available.")
+                        }
+
+                        Alert(
+                            variant = AlertVariant.Destructive,
+                            leadingIcon = Lucide.CircleAlert.toShadcnIcon(),
+                        ) {
+                            AlertTitle("Error")
+                            AlertDescription("Your session has expired. Please log in again.")
+                        }
+                    }
                 }
-            """.trimIndent(),
-            selected = false,
-            selectEnabled = true,
-            copyEnabled = true,
+                ```
+            """,
         )
     }
 }

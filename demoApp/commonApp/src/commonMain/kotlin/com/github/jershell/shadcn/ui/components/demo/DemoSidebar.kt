@@ -37,7 +37,6 @@ import com.github.jershell.shadcn.components.sidebar.SidebarTrigger
 import com.github.jershell.shadcn.components.sidebar.SidebarVariant
 import com.github.jershell.shadcn.components.toast.Toast
 import com.github.jershell.shadcn.components.typography.H4
-import com.github.jershell.shadcn.components.typography.InlineCode
 import com.github.jershell.shadcn.components.typography.P
 import com.github.jershell.shadcn.components.typography.Small
 import com.github.jershell.shadcn.demoapp.generated.resources.Res
@@ -75,7 +74,6 @@ import com.github.jershell.shadcn.demoapp.generated.resources.sidebar_search
 import com.github.jershell.shadcn.demoapp.generated.resources.sidebar_settings
 import com.github.jershell.shadcn.demoapp.generated.resources.sidebar_sidebarcollapsible_icon_trigger_panelleft_icon_o
 import com.github.jershell.shadcn.demoapp.generated.resources.sidebar_support
-import com.github.jershell.shadcn.demoapp.generated.resources.sidebar_usage
 import com.github.jershell.shadcn.demoapp.generated.resources.sidebar_variant_floating_card_with_shadow_or_inset_card
 import com.github.jershell.shadcn.demoapp.generated.resources.sidebar_variants
 import org.jetbrains.compose.resources.stringResource
@@ -362,49 +360,86 @@ fun DemoSidebar() {
 
         Small(stringResource(Res.string.sidebar_how_to_use_sidebar_header_content_footer_content))
 
-        P(stringResource(Res.string.sidebar_usage))
-        InlineCode(
-            text = """
-                var selected by remember { mutableStateOf("home") }
-                Sidebar(
-                    collapsible = SidebarCollapsible.Icon,
-                    expanded = expanded,
-                    onExpandedChange = { expanded = it },
-                ) {
-                    Header {
-                        Trigger()
-                        if (isExpanded) P("Acme") // SidebarSectionScope.isExpanded
-                    }
-                    Content {
-                        Group {
-                            Label("Platform")
-                            Menu {
-                                Button(
-                                    label = "Home",
-                                    onClick = { selected = "home" },
-                                    isSelected = selected == "home",
-                                    icon = { Icon(Lucide.House, null) },
-                                )
-                                Item {
-                                    Button(label = "Inbox", icon = { Icon(Lucide.Inbox, null) })
-                                    Badge("24")
-                                    Action(onClick = { ... })
-                                }
-                                Item {
-                                    Button(label = "Reports")
-                                    Sub {
-                                        Item { Button(label = "October", isSelected = true) }
+        CodeUsage(
+            markdown = """
+                ```kotlin
+                import androidx.compose.foundation.layout.height
+                import androidx.compose.runtime.*
+                import androidx.compose.ui.Modifier
+                import com.composables.icons.lucide.*
+                import com.github.jershell.shadcn.components.button.Button
+                import com.github.jershell.shadcn.components.button.ButtonText
+                import com.github.jershell.shadcn.components.button.ButtonVariant
+                import com.github.jershell.shadcn.components.sidebar.Sidebar
+                import com.github.jershell.shadcn.components.sidebar.SidebarCollapsible
+                import com.github.jershell.shadcn.components.sidebar.SidebarIcon
+                import com.github.jershell.shadcn.components.toast.Toast
+                import com.github.jershell.shadcn.components.typography.P
+                import com.github.jershell.shadcn.theme.BaseTokens
+
+                @Composable
+                fun SidebarExample() {
+                    var expanded by remember { mutableStateOf(true) }
+                    var selected by remember { mutableStateOf("home") }
+                    Sidebar(
+                        modifier = Modifier.height(BaseTokens.token400),
+                        collapsible = SidebarCollapsible.Icon,
+                        expanded = expanded,
+                        onExpandedChange = { expanded = it },
+                    ) {
+                        Header {
+                            Trigger()
+                            if (isExpanded) P("Acme")
+                        }
+                        Content {
+                            Group {
+                                Label("Platform")
+                                Menu {
+                                    Button(
+                                        label = "Home",
+                                        onClick = { selected = "home" },
+                                        isSelected = selected == "home",
+                                        icon = { SidebarIcon(Lucide.House) },
+                                    )
+                                    Item {
+                                        Button(
+                                            label = "Inbox",
+                                            onClick = { selected = "inbox" },
+                                            isSelected = selected == "inbox",
+                                            icon = { SidebarIcon(Lucide.Inbox) },
+                                        )
+                                        Badge("24")
+                                        Action(onClick = { Toast("Inbox actions") })
+                                    }
+                                    Item {
+                                        Button(
+                                            label = "Reports",
+                                            icon = { SidebarIcon(Lucide.FileText) },
+                                            onClick = { selected = "reports" },
+                                            isSelected = selected == "reports",
+                                        )
+                                        Sub {
+                                            Item {
+                                                Button(
+                                                    label = "October",
+                                                    onClick = { selected = "october" },
+                                                    isSelected = selected == "october",
+                                                )
+                                            }
+                                        }
                                     }
                                 }
                             }
                         }
+                        Footer {
+                            Button(onClick = { Toast("Help") }, variant = ButtonVariant.Outline) {
+                                ButtonText("Help")
+                            }
+                        }
                     }
-                    Footer { Button(label = "Help", variant = Outline) }
                 }
-            """.trimIndent(),
-            selected = false,
-            selectEnabled = true,
-            copyEnabled = true,
+                ```
+            """,
         )
     }
 }

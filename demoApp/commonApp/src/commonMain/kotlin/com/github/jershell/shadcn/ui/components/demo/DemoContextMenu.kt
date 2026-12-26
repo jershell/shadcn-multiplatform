@@ -34,7 +34,6 @@ import com.github.jershell.shadcn.components.dropdownmenu.DropdownMenuSeparator
 import com.github.jershell.shadcn.components.dropdownmenu.DropdownMenuShortcut
 import com.github.jershell.shadcn.components.toast.Toast
 import com.github.jershell.shadcn.components.typography.H4
-import com.github.jershell.shadcn.components.typography.InlineCode
 import com.github.jershell.shadcn.components.typography.P
 import com.github.jershell.shadcn.theme.ColorProps
 import com.github.jershell.shadcn.theme.ColorTokens
@@ -59,7 +58,6 @@ import com.github.jershell.shadcn.demoapp.generated.resources.context_menu_show_
 import com.github.jershell.shadcn.demoapp.generated.resources.context_menu_small
 import com.github.jershell.shadcn.demoapp.generated.resources.context_menu_text
 import com.github.jershell.shadcn.demoapp.generated.resources.context_menu_the_same_toolkit_as_the_dropdown_menu_checkable
-import com.github.jershell.shadcn.demoapp.generated.resources.context_menu_usage
 import com.github.jershell.shadcn.demoapp.generated.resources.context_menu_v
 import com.github.jershell.shadcn.demoapp.generated.resources.context_menu_x
 import org.jetbrains.compose.resources.stringResource
@@ -145,31 +143,43 @@ fun DemoContextMenu() {
             }
         }
 
-        P(stringResource(Res.string.context_menu_usage))
-        InlineCode(
-            text = """
-                ContextMenu(
-                    menu = {
-                        DropdownMenuItem(onClick = { ... }) {
-                            DropdownMenuItemIcon(Lucide.Scissors)
-                            DropdownMenuItemText("Cut")
-                            DropdownMenuShortcut("⌘X")
-                        }
-                        DropdownMenuSeparator()
-                        DropdownMenuItem(
-                            onClick = { ... },
-                            variant = DropdownMenuItemVariant.Destructive,
-                        ) {
-                            DropdownMenuItemText("Delete")
-                        }
-                    },
-                ) {
-                    // the right-clickable area
+        CodeUsage(
+            markdown = """
+                ```kotlin
+                import androidx.compose.foundation.layout.padding
+                import androidx.compose.runtime.Composable
+                import androidx.compose.ui.Modifier
+                import com.composables.icons.lucide.Lucide
+                import com.composables.icons.lucide.Scissors
+                import com.github.jershell.shadcn.components.contextmenu.ContextMenu
+                import com.github.jershell.shadcn.components.dropdownmenu.*
+                import com.github.jershell.shadcn.components.toast.Toast
+                import com.github.jershell.shadcn.components.typography.P
+                import com.github.jershell.shadcn.theme.BaseTokens
+
+                @Composable
+                fun ContextMenuExample() {
+                    ContextMenu(
+                        menu = {
+                            DropdownMenuItem(onClick = { Toast("Cut") }) {
+                                DropdownMenuItemIcon(Lucide.Scissors)
+                                DropdownMenuItemText("Cut")
+                                DropdownMenuShortcut("⌘X")
+                            }
+                            DropdownMenuSeparator()
+                            DropdownMenuItem(
+                                onClick = { Toast("Delete") },
+                                variant = DropdownMenuItemVariant.Destructive,
+                            ) {
+                                DropdownMenuItemText("Delete")
+                            }
+                        },
+                    ) {
+                        P("Right-click for actions", modifier = Modifier.padding(BaseTokens.token16))
+                    }
                 }
-            """.trimIndent(),
-            selected = false,
-            selectEnabled = true,
-            copyEnabled = true,
+                ```
+            """,
         )
     }
 }

@@ -55,8 +55,8 @@ smallest overlap.
 - [ ] `DrawerSide.Top`: the `UnstyledModalBottomSheet` primitive is bottom-anchored only
       (vertical offset from the bottom); for the top we need either an inverted detent container
       or a local implementation on FlipAnchored/Modal.
-- [ ] Pinned footer (the reference `mt-auto`): currently DrawerFooter follows the content;
-      pinning to the bottom is a manual `Spacer(weight)` or a component parameter.
+- [x] `DrawerSide.Bottom` supports a pinned `bottomSheetFooter` below the scrollable content.
+- [ ] Add a pinned footer for `DrawerSide.Left` and `DrawerSide.Right`.
 - [ ] Horizontal drag for `Left`/`Right` (Sheet): the primitive's vertical `anchoredDraggable`
       does not fit; a custom horizontal anchored-drag is needed
       (currently SideDrawer only closes on click/Escape — like Sheet in the reference).
@@ -110,18 +110,11 @@ smallest overlap.
 
 ## HDCharts — MR candidates upstream
 
-Library: io.github.dautovicharis:charts 2.4.0 (https://github.com/HDCharts/charts)
+HDCharts 3.2.0 ([upstream](https://github.com/HDCharts/charts)) is available as `io.github.hdcharts:charts`.
 
-- [ ] Unify the color-list semantics (lineColors/barColors/areaColors).
-      Problem: semantics are inconsistent across chart types — Bar/Histogram/
-      StackedBar/Radar/Pie expect color PER POINT/CATEGORY (list.size == points.size),
-      while Line (multi-series) and StackedArea expect color PER SERIES (list.size == items.size).
-      The user gets confusing "Colors size N does not match expected M" errors and has to
-      read the validation sources. Solution: unified "color per series" semantics
-      (+ an optional per-point override) or an explicit flag field with a documented error.
-- [ ] Move the title and legend TextStyle into ChartViewDefaults.style — currently they are
-      rendered from MaterialTheme.colorScheme inside the factory, so a chart cannot be fully
-      themed outside Material (our case: shadcn tokens).
+- [x] Stacked bars now use one color per series, matching line and stacked area charts.
+- [x] ChartContainerDefaults exposes title and subtitle styles.
+- [ ] Expose legend text styling. LegendDefaults currently controls visibility only.
 
 ## Compose shadows
 

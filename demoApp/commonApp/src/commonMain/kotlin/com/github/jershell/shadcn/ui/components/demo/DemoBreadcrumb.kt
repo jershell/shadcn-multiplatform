@@ -14,8 +14,6 @@ import com.github.jershell.shadcn.components.breadcrumb.BreadcrumbList
 import com.github.jershell.shadcn.components.breadcrumb.BreadcrumbPage
 import com.github.jershell.shadcn.components.breadcrumb.BreadcrumbSeparator
 import com.github.jershell.shadcn.components.typography.H4
-import com.github.jershell.shadcn.components.typography.InlineCode
-import com.github.jershell.shadcn.components.typography.Muted
 import com.github.jershell.shadcn.components.typography.P
 import com.github.jershell.shadcn.demoapp.generated.resources.Res
 import com.github.jershell.shadcn.demoapp.generated.resources.breadcrumb_basic_breadcrumb_with_links_and_a_current_page
@@ -24,7 +22,6 @@ import com.github.jershell.shadcn.demoapp.generated.resources.breadcrumb_collaps
 import com.github.jershell.shadcn.demoapp.generated.resources.breadcrumb_components
 import com.github.jershell.shadcn.demoapp.generated.resources.breadcrumb_default
 import com.github.jershell.shadcn.demoapp.generated.resources.breadcrumb_home
-import com.github.jershell.shadcn.demoapp.generated.resources.breadcrumb_usage
 import com.github.jershell.shadcn.demoapp.generated.resources.breadcrumb_with_ellipsis
 import org.jetbrains.compose.resources.stringResource
 
@@ -78,28 +75,33 @@ fun DemoBreadcrumb() {
             }
         }
 
-        Muted(stringResource(Res.string.breadcrumb_usage))
-        InlineCode(
-            text = """
-                Breadcrumb {
-                    BreadcrumbList {
-                        BreadcrumbItem {
-                            BreadcrumbLink("Home", onClick = { /* ... */ })
-                        }
-                        BreadcrumbSeparator()
-                        BreadcrumbItem {
-                            BreadcrumbLink("Components", onClick = { /* ... */ })
-                        }
-                        BreadcrumbSeparator()
-                        BreadcrumbItem {
-                            BreadcrumbPage("Breadcrumb")
+        CodeUsage(
+            markdown = """
+                ```kotlin
+                import androidx.compose.runtime.Composable
+                import com.github.jershell.shadcn.components.breadcrumb.*
+                import com.github.jershell.shadcn.components.toast.Toast
+
+                @Composable
+                fun BreadcrumbExample() {
+                    Breadcrumb {
+                        BreadcrumbList {
+                            BreadcrumbItem {
+                                BreadcrumbLink("Home", onClick = { Toast("Home") })
+                            }
+                            BreadcrumbSeparator()
+                            BreadcrumbItem {
+                                BreadcrumbLink("Components", onClick = { Toast("Components") })
+                            }
+                            BreadcrumbSeparator()
+                            BreadcrumbItem {
+                                BreadcrumbPage("Breadcrumb")
+                            }
                         }
                     }
                 }
-            """.trimIndent(),
-            selected = false,
-            selectEnabled = true,
-            copyEnabled = true,
+                ```
+            """,
         )
     }
 }
