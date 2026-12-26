@@ -21,8 +21,6 @@ import com.github.jershell.shadcn.components.toggle.ToggleVariant
 import com.github.jershell.shadcn.components.toggle.group.ToggleGroup
 import com.github.jershell.shadcn.components.toggle.group.ToggleGroupMultiple
 import com.github.jershell.shadcn.components.typography.H4
-import com.github.jershell.shadcn.components.typography.InlineCode
-import com.github.jershell.shadcn.components.typography.Muted
 import com.github.jershell.shadcn.components.typography.P
 import com.github.jershell.shadcn.demoapp.generated.resources.Res
 import com.github.jershell.shadcn.demoapp.generated.resources.toggle_group_a_positive_spacing_turns_items_into_standalone_t
@@ -33,7 +31,6 @@ import com.github.jershell.shadcn.demoapp.generated.resources.toggle_group_one_i
 import com.github.jershell.shadcn.demoapp.generated.resources.toggle_group_several_items_can_be_selected_at_once
 import com.github.jershell.shadcn.demoapp.generated.resources.toggle_group_single
 import com.github.jershell.shadcn.demoapp.generated.resources.toggle_group_underline
-import com.github.jershell.shadcn.demoapp.generated.resources.toggle_group_usage
 import com.github.jershell.shadcn.demoapp.generated.resources.toggle_group_with_spacing
 import org.jetbrains.compose.resources.stringResource
 
@@ -112,31 +109,47 @@ fun DemoToggleGroup() {
             }
         }
 
-        Muted(stringResource(Res.string.toggle_group_usage))
-        InlineCode(
-            text = """
-                var format by remember { mutableStateOf<String?>(null) }
-                ToggleGroup(
-                    value = format,
-                    onValueChange = { format = it },
-                    variant = ToggleVariant.Outline,
-                ) {
-                    Item(value = "bold") {
-                        ToggleIcon(imageVector = Lucide.Bold, contentDescription = "Bold")
-                    }
-                    Item(value = "italic") {
-                        ToggleIcon(imageVector = Lucide.Italic, contentDescription = "Italic")
-                    }
-                }
+        CodeUsage(
+            markdown = """
+                ```kotlin
+                import androidx.compose.foundation.layout.Arrangement
+                import androidx.compose.foundation.layout.Column
+                import androidx.compose.runtime.*
+                import com.composables.icons.lucide.Bold
+                import com.composables.icons.lucide.Italic
+                import com.composables.icons.lucide.Lucide
+                import com.github.jershell.shadcn.components.toggle.ToggleIcon
+                import com.github.jershell.shadcn.components.toggle.ToggleVariant
+                import com.github.jershell.shadcn.components.toggle.group.ToggleGroup
+                import com.github.jershell.shadcn.components.toggle.group.ToggleGroupMultiple
+                import com.github.jershell.shadcn.theme.BaseTokens
 
-                var styles by remember { mutableStateOf(setOf("bold")) }
-                ToggleGroupMultiple(values = styles, onValuesChange = { styles = it }) {
-                    Item(value = "bold") { ToggleIcon(Lucide.Bold, "Bold") }
+                @Composable
+                fun ToggleGroupExample() {
+                    Column(verticalArrangement = Arrangement.spacedBy(BaseTokens.token8)) {
+                        var format by remember { mutableStateOf<String?>(null) }
+                        ToggleGroup(
+                            value = format,
+                            onValueChange = { format = it },
+                            variant = ToggleVariant.Outline,
+                        ) {
+                            Item(value = "bold") {
+                                ToggleIcon(imageVector = Lucide.Bold, contentDescription = "Bold")
+                            }
+                            Item(value = "italic") {
+                                ToggleIcon(imageVector = Lucide.Italic, contentDescription = "Italic")
+                            }
+                        }
+
+                        var styles by remember { mutableStateOf(setOf("bold")) }
+                        ToggleGroupMultiple(values = styles, onValuesChange = { styles = it }) {
+                            Item(value = "bold") { ToggleIcon(Lucide.Bold, "Bold") }
+                            Item(value = "italic") { ToggleIcon(Lucide.Italic, "Italic") }
+                        }
+                    }
                 }
-            """.trimIndent(),
-            selected = false,
-            selectEnabled = true,
-            copyEnabled = true,
+                ```
+            """,
         )
     }
 }

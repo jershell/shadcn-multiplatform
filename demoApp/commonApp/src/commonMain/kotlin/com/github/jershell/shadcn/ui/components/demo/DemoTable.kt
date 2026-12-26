@@ -29,11 +29,11 @@ import com.github.jershell.shadcn.components.table.DataTableColumn
 import com.github.jershell.shadcn.components.table.Table
 import com.github.jershell.shadcn.components.table.TableConfig
 import com.github.jershell.shadcn.components.table.TableRowDragHandle
+import com.github.jershell.shadcn.components.table.TableSelectAllCheckbox
 import com.github.jershell.shadcn.components.toggle.ToggleText
 import com.github.jershell.shadcn.components.toggle.ToggleVariant
 import com.github.jershell.shadcn.components.toggle.group.ToggleGroup
 import com.github.jershell.shadcn.components.typography.H4
-import com.github.jershell.shadcn.components.typography.InlineCode
 import com.github.jershell.shadcn.components.typography.Muted
 import com.github.jershell.shadcn.components.typography.P
 import com.github.jershell.shadcn.demoapp.generated.resources.Res
@@ -96,7 +96,6 @@ import com.github.jershell.shadcn.demoapp.generated.resources.table_status
 import com.github.jershell.shadcn.demoapp.generated.resources.table_striped
 import com.github.jershell.shadcn.demoapp.generated.resources.table_striped_description
 import com.github.jershell.shadcn.demoapp.generated.resources.table_total
-import com.github.jershell.shadcn.demoapp.generated.resources.table_usage
 import com.github.jershell.shadcn.demoapp.generated.resources.table_william_example_com
 import com.github.jershell.shadcn.theme.ColorProps
 import com.github.jershell.shadcn.theme.ColorTokens
@@ -198,21 +197,37 @@ fun DemoTable() {
                 config = TableConfig(caption = stringResource(Res.string.table_showing_recent_payments)),
             )
         }
-        UsageBlock(
-            code = """
-                Table(
-                    rows = payments,
-                    columns = listOf(
-                        DataTableColumn<Payment>("invoice", header = "Invoice", footer = "Total") { it.invoice },
-                        DataTableColumn<Payment>("email", header = "Email", weight = 1f) { it.email },
-                        DataTableColumn<Payment>(
-                            "amount", header = "Amount",
-                            alignment = Alignment.CenterEnd, footer = "$2,500.00",
-                        ) { it.amount },
-                    ),
-                    rowKey = { _, payment -> payment.id },
-                    config = TableConfig(caption = "Showing recent payments."),
-                )
+        CodeUsage(
+            markdown = """
+                ```kotlin
+                import androidx.compose.runtime.Composable
+                import androidx.compose.ui.Alignment
+                import com.github.jershell.shadcn.components.table.DataTableColumn
+                import com.github.jershell.shadcn.components.table.Table
+                import com.github.jershell.shadcn.components.table.TableConfig
+
+                @Composable
+                fun PaymentTableExample() {
+                    data class Payment(val id: Int, val invoice: String, val email: String, val amount: String)
+                    val payments = listOf(
+                        Payment(1, "INV-001", "alex@example.com", "$1,000.00"),
+                        Payment(2, "INV-002", "sam@example.com", "$1,500.00"),
+                    )
+                    Table(
+                        rows = payments,
+                        columns = listOf(
+                            DataTableColumn<Payment>("invoice", header = "Invoice", footer = "Total") { it.invoice },
+                            DataTableColumn<Payment>("email", header = "Email", weight = 1f) { it.email },
+                            DataTableColumn<Payment>(
+                                "amount", header = "Amount",
+                                alignment = Alignment.CenterEnd, footer = "$2,500.00",
+                            ) { it.amount },
+                        ),
+                        rowKey = { _, payment -> payment.id },
+                        config = TableConfig(caption = "Showing recent payments."),
+                    )
+                }
+                ```
             """,
         )
 
@@ -248,18 +263,46 @@ fun DemoTable() {
                 },
             )
         }
-        UsageBlock(
-            code = """
-                Table(
-                    rows = payments,
-                    columns = paymentColumns(),
-                    config = TableConfig(
-                        rowHoverBackground = Theme[ColorProps][ColorTokens.muted].copy(alpha = 0.5f),
-                        cellHoverBackground = Theme[ColorProps][ColorTokens.accent],
-                    ),
-                    onRowHover = { index, row, hovered -> ... },
-                    onCellHover = { index, column, row, hovered -> ... },
-                )
+        CodeUsage(
+            markdown = """
+                ```kotlin
+                import androidx.compose.foundation.layout.Arrangement
+                import androidx.compose.foundation.layout.Column
+                import androidx.compose.runtime.*
+                import com.composeunstyled.theme.Theme
+                import com.github.jershell.shadcn.components.table.DataTableColumn
+                import com.github.jershell.shadcn.components.table.Table
+                import com.github.jershell.shadcn.components.table.TableConfig
+                import com.github.jershell.shadcn.components.typography.P
+                import com.github.jershell.shadcn.theme.BaseTokens
+                import com.github.jershell.shadcn.theme.ColorProps
+                import com.github.jershell.shadcn.theme.ColorTokens
+
+                @Composable
+                fun TableHoverExample() {
+                    Column(verticalArrangement = Arrangement.spacedBy(BaseTokens.token8)) {
+                        data class Payment(val invoice: String, val method: String)
+                        val payments = listOf(Payment("INV-001", "Card"), Payment("INV-002", "Cash"))
+                        var invoice by remember { mutableStateOf("") }
+                        var field by remember { mutableStateOf("") }
+
+                        P("Hover: ${'$'}invoice ${'$'}field")
+                        Table(
+                            rows = payments,
+                            columns = listOf(
+                                DataTableColumn<Payment>("invoice", "Invoice") { it.invoice },
+                                DataTableColumn<Payment>("method", "Method") { it.method },
+                            ),
+                            config = TableConfig(
+                                rowHoverBackground = Theme[ColorProps][ColorTokens.muted].copy(alpha = 0.5f),
+                                cellHoverBackground = Theme[ColorProps][ColorTokens.accent],
+                            ),
+                            onRowHover = { _, row, hovered -> invoice = if (hovered) row.invoice else "" },
+                            onCellHover = { _, column, _, hovered -> field = if (hovered) column.header else "" },
+                        )
+                    }
+                }
+                ```
             """,
         )
 
@@ -302,20 +345,46 @@ fun DemoTable() {
                 else stringResource(Res.string.table_hover_state, rows.indexOf(row), row.invoice, hoveredColumn ?: "—"),
             )
         }
-        UsageBlock(
-            code = """
-                Table(
-                    rows = payments,
-                    columns = paymentColumns(),
-                    config = TableConfig(
-                        rowHoverBackground = Theme[ColorProps][ColorTokens.muted].copy(alpha = 0.5f),
-                        cellHoverBackground = Theme[ColorProps][ColorTokens.accent],
-                    ),
-                    onRowHover = { index, row, hovered -> ... },
-                    onCellHover = { index, column, row, hovered -> ... },
-                    onRowClick = { index, row -> ... },
-                    onCellClick = { index, column, row -> ... },
-                )
+        CodeUsage(
+            markdown = """
+                ```kotlin
+                import androidx.compose.foundation.layout.Arrangement
+                import androidx.compose.foundation.layout.Column
+                import androidx.compose.runtime.*
+                import com.composeunstyled.theme.Theme
+                import com.github.jershell.shadcn.components.table.DataTableColumn
+                import com.github.jershell.shadcn.components.table.Table
+                import com.github.jershell.shadcn.components.table.TableConfig
+                import com.github.jershell.shadcn.components.typography.P
+                import com.github.jershell.shadcn.theme.BaseTokens
+                import com.github.jershell.shadcn.theme.ColorProps
+                import com.github.jershell.shadcn.theme.ColorTokens
+
+                @Composable
+                fun TableClickExample() {
+                    Column(verticalArrangement = Arrangement.spacedBy(BaseTokens.token8)) {
+                        data class Payment(val invoice: String, val method: String)
+                        val payments = listOf(Payment("INV-001", "Card"), Payment("INV-002", "Cash"))
+                        var invoice by remember { mutableStateOf("") }
+                        var field by remember { mutableStateOf("") }
+
+                        P("Clicked: ${'$'}invoice ${'$'}field")
+                        Table(
+                            rows = payments,
+                            columns = listOf(
+                                DataTableColumn<Payment>("invoice", "Invoice") { it.invoice },
+                                DataTableColumn<Payment>("method", "Method") { it.method },
+                            ),
+                            config = TableConfig(
+                                rowHoverBackground = Theme[ColorProps][ColorTokens.muted],
+                                cellHoverBackground = Theme[ColorProps][ColorTokens.accent],
+                            ),
+                            onRowClick = { _, row -> invoice = row.invoice },
+                            onCellClick = { _, column, _ -> field = column.header },
+                        )
+                    }
+                }
+                ```
             """,
         )
 
@@ -356,22 +425,28 @@ fun DemoTable() {
             )
             lastMove?.let { (invoice, from, to) -> Muted(stringResource(Res.string.table_moved, invoice, from, to)) }
         }
-        UsageBlock(
-            code = """
-                var payments by remember { mutableStateOf(initial) }
-                Table(
-                    rows = payments,
-                    columns = paymentColumns(),
-                    rowKey = { _, payment -> payment.id },
-                    config = TableConfig(
-                        reorderRows = true,
-                        rowDragHandle = TableRowDragHandle.GripAndRow, // Grip | Row | GripAndRow
-                    ),
-                    onRowMoved = { from, to ->
-                        // single source of truth: reorder (or send to the backend)
-                        payments = payments.toMutableList().apply { add(to, removeAt(from)) }
-                    },
-                )
+        CodeUsage(
+            markdown = """
+                ```kotlin
+                import androidx.compose.runtime.*
+                import com.github.jershell.shadcn.components.table.*
+
+                @Composable
+                fun ReorderableTableExample() {
+                    var invoices by remember { mutableStateOf(listOf("INV-001", "INV-002", "INV-003")) }
+                    Table(
+                        rows = invoices,
+                        columns = listOf(
+                            DataTableColumn<String>("invoice", "Invoice", weight = 1f) { it },
+                        ),
+                        rowKey = { _, invoice -> invoice },
+                        config = TableConfig(reorderRows = true, rowDragHandle = TableRowDragHandle.GripAndRow),
+                        onRowMoved = { from, to ->
+                            invoices = invoices.toMutableList().apply { add(to, removeAt(from)) }
+                        },
+                    )
+                }
+                ```
             """,
         )
 
@@ -381,6 +456,7 @@ fun DemoTable() {
             description = stringResource(Res.string.table_custom_cells_description),
         ) {
             var selected by remember { mutableStateOf(setOf<Int>()) }
+            val rowIds = remember(rows) { rows.map { it.id }.toSet() }
             val statusLabels = PaymentStatus.entries.associateWith { statusLabel(it) }
             val columns = listOf(DataTableColumn<PaymentRow>(key = "select", header = "", width = 48.dp, alignment = Alignment.Center)) +
                 paymentColumns(total = total)
@@ -395,9 +471,10 @@ fun DemoTable() {
                 },
                 headerContent = { _, column ->
                     if (column.key == "select") {
-                        Checkbox(
-                            checked = rows.isNotEmpty() && rows.all { it.id in selected },
-                            onCheckedChange = { checked -> selected = if (checked) rows.map { it.id }.toSet() else emptySet() },
+                        TableSelectAllCheckbox(
+                            rowKeys = rowIds,
+                            selectedKeys = selected,
+                            onSelectionChange = { selected = it },
                         )
                     } else {
                         Muted(column.header)
@@ -408,6 +485,7 @@ fun DemoTable() {
                         "select" -> Checkbox(
                             checked = row.id in selected,
                             onCheckedChange = { checked -> selected = if (checked) selected + row.id else selected - row.id },
+                            accessibilityLabel = row.invoice,
                         )
                         "status" -> Badge(text = statusLabels.getValue(row.status), variant = statusVariant(row.status))
                         else -> P(column.cell?.invoke(row).orEmpty())
@@ -416,21 +494,66 @@ fun DemoTable() {
             )
             Muted(stringResource(Res.string.table_selected_count, selected.size, rows.size))
         }
-        UsageBlock(
-            code = """
-                Table(
-                    rows = payments,
-                    columns = listOf(DataTableColumn<Payment>("select", header = "", width = 48.dp)) + columns,
-                    rowBackground = { row, _ -> if (row.id in selected) muted else background },
-                    headerContent = { _, column -> if (column.key == "select") Checkbox(allSelected, ...) else Muted(column.header) },
-                    cellContent = { _, column, row ->
-                        when (column.key) {
-                            "select" -> Checkbox(row.id in selected, ...)
-                            "status" -> Badge(text = row.status, variant = ...)
-                            else -> P(column.cell?.invoke(row).orEmpty())
-                        }
-                    },
-                )
+        CodeUsage(
+            markdown = """
+                ```kotlin
+                import androidx.compose.foundation.layout.width
+                import androidx.compose.runtime.*
+                import com.composeunstyled.theme.Theme
+                import com.github.jershell.shadcn.components.badge.Badge
+                import com.github.jershell.shadcn.components.badge.BadgeVariant
+                import com.github.jershell.shadcn.components.checkbox.Checkbox
+                import com.github.jershell.shadcn.components.table.DataTableColumn
+                import com.github.jershell.shadcn.components.table.Table
+                import com.github.jershell.shadcn.components.table.TableSelectAllCheckbox
+                import com.github.jershell.shadcn.components.typography.Muted
+                import com.github.jershell.shadcn.components.typography.P
+                import com.github.jershell.shadcn.theme.BaseTokens
+                import com.github.jershell.shadcn.theme.ColorProps
+                import com.github.jershell.shadcn.theme.ColorTokens
+
+                @Composable
+                fun SelectableTableExample() {
+                    data class Payment(val id: Int, val invoice: String, val status: String)
+                    val payments = listOf(Payment(1, "INV-001", "Paid"), Payment(2, "INV-002", "Pending"))
+                    val colors = Theme[ColorProps]
+                    var selected by remember { mutableStateOf(emptySet<Int>()) }
+                    val rowIds = payments.map { it.id }.toSet()
+                    Table(
+                        rows = payments,
+                        rowKey = { _, row -> row.id },
+                        columns = listOf(
+                            DataTableColumn<Payment>("select", "", width = BaseTokens.token48),
+                            DataTableColumn<Payment>("invoice", "Invoice", weight = 1f) { it.invoice },
+                            DataTableColumn<Payment>("status", "Status"),
+                        ),
+                        rowBackground = { row, _ ->
+                            colors[if (row.id in selected) ColorTokens.muted else ColorTokens.background]
+                        },
+                        headerContent = { _, column ->
+                            if (column.key == "select") {
+                                TableSelectAllCheckbox(rowIds, selected, onSelectionChange = { selected = it })
+                            } else Muted(column.header)
+                        },
+                        cellContent = { _, column, row ->
+                            when (column.key) {
+                                "select" -> Checkbox(
+                                    checked = row.id in selected,
+                                    onCheckedChange = { checked ->
+                                        selected = if (checked) selected + row.id else selected - row.id
+                                    },
+                                    accessibilityLabel = row.invoice,
+                                )
+                                "status" -> Badge(
+                                    text = row.status,
+                                    variant = if (row.status == "Paid") BadgeVariant.Default else BadgeVariant.Outline,
+                                )
+                                else -> P(column.cell?.invoke(row).orEmpty())
+                            }
+                        },
+                    )
+                }
+                ```
             """,
         )
 
@@ -449,13 +572,32 @@ fun DemoTable() {
                 rowBackground = { _, index -> if (index % 2 == 1) muted.copy(alpha = muted.alpha * 0.5f) else background },
             )
         }
-        UsageBlock(
-            code = """
-                Table(
-                    rows = payments,
-                    columns = paymentColumns(),
-                    rowBackground = { _, index -> if (index % 2 == 1) muted.copy(alpha = 0.5f) else background },
-                )
+        CodeUsage(
+            markdown = """
+                ```kotlin
+                import androidx.compose.runtime.Composable
+                import com.composeunstyled.theme.Theme
+                import com.github.jershell.shadcn.components.table.DataTableColumn
+                import com.github.jershell.shadcn.components.table.Table
+                import com.github.jershell.shadcn.theme.ColorProps
+                import com.github.jershell.shadcn.theme.ColorTokens
+
+                @Composable
+                fun StripedTableExample() {
+                    val invoices = listOf("INV-001", "INV-002", "INV-003")
+                    val colors = Theme[ColorProps]
+                    Table(
+                        rows = invoices,
+                        columns = listOf(
+                            DataTableColumn<String>("invoice", "Invoice", weight = 1f) { it },
+                        ),
+                        rowBackground = { _, index ->
+                            if (index % 2 == 1) colors[ColorTokens.muted].copy(alpha = 0.5f)
+                            else colors[ColorTokens.background]
+                        },
+                    )
+                }
+                ```
             """,
         )
 
@@ -471,15 +613,29 @@ fun DemoTable() {
                 modifier = Modifier.fillMaxWidth().height(320.dp),
             )
         }
-        UsageBlock(
-            code = """
-                // The frame takes the given height; rows scroll lazily and the
-                // vertical scrollbar sits outside the frame, only on overflow.
-                Table(
-                    rows = manyPayments,
-                    columns = paymentColumns(),
-                    modifier = Modifier.fillMaxWidth().height(320.dp),
-                )
+        CodeUsage(
+            markdown = """
+                ```kotlin
+                import androidx.compose.foundation.layout.fillMaxWidth
+                import androidx.compose.foundation.layout.height
+                import androidx.compose.runtime.*
+                import androidx.compose.ui.Modifier
+                import com.github.jershell.shadcn.components.table.DataTableColumn
+                import com.github.jershell.shadcn.components.table.Table
+                import com.github.jershell.shadcn.theme.BaseTokens
+
+                @Composable
+                fun ScrollingTableExample() {
+                    val invoices = remember { List(100) { "INV-${'$'}{it + 1}" } }
+                    Table(
+                        rows = invoices,
+                        columns = listOf(
+                            DataTableColumn<String>("invoice", "Invoice", weight = 1f) { it },
+                        ),
+                        modifier = Modifier.fillMaxWidth().height(BaseTokens.token320),
+                    )
+                }
+                ```
             """,
         )
 
@@ -490,16 +646,40 @@ fun DemoTable() {
         ) {
             LargeTableDemo(rows)
         }
-        UsageBlock(
-            code = """
-                Table(
-                    rows = thousandRows,
-                    columns = wideColumns, // wider than the container → horizontal scroll
-                    rowKey = { _, row -> row.id },
-                    modifier = Modifier.height(400.dp),
-                    config = TableConfig(reorderRows = true),
-                    onRowMoved = { from, to -> rows = rows.toMutableList().apply { add(to, removeAt(from)) } },
-                )
+        CodeUsage(
+            markdown = """
+                ```kotlin
+                import androidx.compose.foundation.layout.height
+                import androidx.compose.foundation.layout.width
+                import androidx.compose.runtime.*
+                import androidx.compose.ui.Modifier
+                import com.github.jershell.shadcn.components.table.DataTableColumn
+                import com.github.jershell.shadcn.components.table.Table
+                import com.github.jershell.shadcn.components.table.TableConfig
+                import com.github.jershell.shadcn.theme.BaseTokens
+
+                @Composable
+                fun LargeTableExample() {
+                    var rows by remember { mutableStateOf((1..1000).toList()) }
+                    val columns = remember {
+                        List(12) { index ->
+                            DataTableColumn<Int>(
+                                key = "month-${'$'}index",
+                                header = "Month ${'$'}{index + 1}",
+                                width = BaseTokens.token160,
+                            ) { id -> "Invoice ${'$'}id / ${'$'}{index + 1}" }
+                        }
+                    }
+                    Table(
+                        rows = rows,
+                        columns = columns,
+                        rowKey = { _, id -> id },
+                        modifier = Modifier.height(BaseTokens.token400),
+                        config = TableConfig(reorderRows = true),
+                        onRowMoved = { from, to -> rows = rows.toMutableList().apply { add(to, removeAt(from)) } },
+                    )
+                }
+                ```
             """,
         )
 
@@ -515,13 +695,26 @@ fun DemoTable() {
                 emptyContent = { P(noResults) },
             )
         }
-        UsageBlock(
-            code = """
-                Table(
-                    rows = filtered,
-                    columns = paymentColumns(),
-                    emptyContent = { P("No results.") },
-                )
+        CodeUsage(
+            markdown = """
+                ```kotlin
+                import androidx.compose.runtime.Composable
+                import com.github.jershell.shadcn.components.table.DataTableColumn
+                import com.github.jershell.shadcn.components.table.Table
+                import com.github.jershell.shadcn.components.typography.P
+
+                @Composable
+                fun EmptyTableExample() {
+                    val invoices = listOf("INV-001", "INV-002", "INV-003")
+                    Table(
+                        rows = invoices.filter { it.startsWith("INV-8") },
+                        columns = listOf(
+                            DataTableColumn<String>("invoice", "Invoice", weight = 1f) { it },
+                        ),
+                        emptyContent = { P("No results.") },
+                    )
+                }
+                ```
             """,
         )
 
@@ -559,21 +752,59 @@ fun DemoTable() {
                 PaginationNext(onClick = { page = (page + 1).coerceAtMost(pages - 1) }, enabled = page < pages - 1)
             }
         }
-        UsageBlock(
-            code = """
-                val pageSize = 10
-                var page by remember { mutableStateOf(0) }
-                Table(
-                    rows = all.drop(page * pageSize).take(pageSize),
-                    columns = paymentColumns(),
-                )
-                Pagination {
-                    PaginationPrevious(..., enabled = page > 0)
-                    PaginationContent {
-                        buildPaginationTokens(pages, page + 1).forEach { token -> ... }
+        CodeUsage(
+            markdown = """
+                ```kotlin
+                import androidx.compose.foundation.layout.*
+                import androidx.compose.runtime.*
+                import androidx.compose.ui.Modifier
+                import com.github.jershell.shadcn.components.pagination.*
+                import com.github.jershell.shadcn.components.table.DataTableColumn
+                import com.github.jershell.shadcn.components.table.Table
+                import com.github.jershell.shadcn.theme.BaseTokens
+
+                @Composable
+                fun PaginatedTableExample() {
+                    Column(verticalArrangement = Arrangement.spacedBy(BaseTokens.token8)) {
+                        val invoices = remember { List(93) { "INV-${'$'}{it + 1}" } }
+                        val pageSize = 10
+                        val totalPages = (invoices.size + pageSize - 1) / pageSize
+                        var page by remember { mutableIntStateOf(1) }
+
+                        Table(
+                            rows = invoices.drop((page - 1) * pageSize).take(pageSize),
+                            columns = listOf(
+                                DataTableColumn<String>("invoice", "Invoice", weight = 1f) { it },
+                            ),
+                            modifier = Modifier.height(BaseTokens.token320),
+                        )
+                        Pagination {
+                            PaginationContent {
+                                PaginationPrevious(
+                                    enabled = page > 1,
+                                    onClick = { page-- },
+                                )
+
+                                buildPaginationTokens(totalPages, page).forEach { token ->
+                                    when (token) {
+                                        PaginationToken.Ellipsis -> PaginationEllipsis()
+                                        is PaginationToken.Page -> PaginationPage(
+                                            page = token.number,
+                                            active = token.number == page,
+                                            onClick = { page = token.number },
+                                        )
+                                    }
+                                }
+
+                                PaginationNext(
+                                    enabled = page < totalPages,
+                                    onClick = { page++ },
+                                )
+                            }
+                        }
                     }
-                    PaginationNext(..., enabled = page < pages - 1)
                 }
+                ```
             """,
         )
     }
@@ -640,17 +871,6 @@ private fun LargeTableDemo(seed: List<PaymentRow>) {
             rowHoverBackground = muted.copy(alpha = muted.alpha * 0.5f),
         ),
         onRowMoved = { from, to -> data = data.moved(from, to) },
-    )
-}
-
-@Composable
-private fun UsageBlock(code: String) {
-    Muted(stringResource(Res.string.table_usage))
-    InlineCode(
-        text = code.trimIndent(),
-        selected = false,
-        selectEnabled = true,
-        copyEnabled = true,
     )
 }
 

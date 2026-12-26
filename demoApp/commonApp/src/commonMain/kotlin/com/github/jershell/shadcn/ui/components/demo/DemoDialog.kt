@@ -23,13 +23,13 @@ import com.github.jershell.shadcn.components.dialog.DialogTitle
 import com.github.jershell.shadcn.components.dialog.Dialogs
 import com.github.jershell.shadcn.components.input.Input
 import com.github.jershell.shadcn.components.typography.H4
-import com.github.jershell.shadcn.components.typography.InlineCode
-import com.github.jershell.shadcn.components.typography.Muted
 import com.github.jershell.shadcn.components.typography.P
 import com.github.jershell.shadcn.demoapp.generated.resources.Res
 import com.github.jershell.shadcn.demoapp.generated.resources.dialog_a_confirmation_with_cancel_and_destructive_confi
 import com.github.jershell.shadcn.demoapp.generated.resources.dialog_a_local_state_driven_dialog_the_panel_is_centere
 import com.github.jershell.shadcn.demoapp.generated.resources.dialog_account_deleted
+import com.github.jershell.shadcn.demoapp.generated.resources.dialog_adaptive
+import com.github.jershell.shadcn.demoapp.generated.resources.dialog_adaptive_description
 import com.github.jershell.shadcn.demoapp.generated.resources.dialog_alert
 import com.github.jershell.shadcn.demoapp.generated.resources.dialog_and_the_last_one
 import com.github.jershell.shadcn.demoapp.generated.resources.dialog_basic
@@ -65,7 +65,6 @@ import com.github.jershell.shadcn.demoapp.generated.resources.dialog_the_host_re
 import com.github.jershell.shadcn.demoapp.generated.resources.dialog_the_panel_is_capped_at_the_max_width_prop_the_default
 import com.github.jershell.shadcn.demoapp.generated.resources.dialog_third
 import com.github.jershell.shadcn.demoapp.generated.resources.dialog_this_will_permanently_remove_your_account_and_al
-import com.github.jershell.shadcn.demoapp.generated.resources.dialog_usage
 import com.github.jershell.shadcn.demoapp.generated.resources.dialog_username
 import com.github.jershell.shadcn.demoapp.generated.resources.dialog_with_form
 import com.github.jershell.shadcn.demoapp.generated.resources.dialog_you_can_also_dismiss_this_dialog_with_the_close
@@ -98,6 +97,11 @@ fun DemoDialog() {
         modifier = Modifier.fillMaxWidth(),
         verticalArrangement = Arrangement.spacedBy(24.dp),
     ) {
+        DemoSection(
+            title = stringResource(Res.string.dialog_adaptive),
+            description = stringResource(Res.string.dialog_adaptive_description),
+        ) { DemoAdaptiveDialog() }
+
         DemoSection(
             title = stringResource(Res.string.dialog_basic),
             description = stringResource(Res.string.dialog_a_local_state_driven_dialog_the_panel_is_centere),
@@ -232,41 +236,59 @@ fun DemoDialog() {
             }
         }
 
-        Muted(stringResource(Res.string.dialog_usage))
-        InlineCode(
-            text = """
-                // Local, state-driven
-                var open by remember { mutableStateOf(false) }
-                Dialog(open = open, onOpenChange = { open = it }) {
-                    DialogHeader {
-                        DialogTitle("Edit profile")
-                        DialogDescription("Make changes to your profile here.")
+        CodeUsage(
+            markdown = """
+                ```kotlin
+                import androidx.compose.foundation.layout.Arrangement
+                import androidx.compose.foundation.layout.Column
+                import androidx.compose.foundation.text.input.rememberTextFieldState
+                import androidx.compose.runtime.*
+                import com.github.jershell.shadcn.components.button.Button
+                import com.github.jershell.shadcn.components.button.ButtonText
+                import com.github.jershell.shadcn.components.button.ButtonVariant
+                import com.github.jershell.shadcn.components.dialog.*
+                import com.github.jershell.shadcn.components.input.Input
+                import com.github.jershell.shadcn.theme.BaseTokens
+
+                @Composable
+                fun DialogExample() {
+                    var open by remember { mutableStateOf(false) }
+                    var name by remember { mutableStateOf("Jane") }
+
+                    Column(verticalArrangement = Arrangement.spacedBy(BaseTokens.token8)) {
+                        Button(onClick = { open = true }) { ButtonText("Edit ${'$'}name") }
+                        Button(onClick = {
+                            Dialogs.confirm(
+                                title = "Reset name?",
+                                confirmLabel = "Reset",
+                                isDestructive = true,
+                                onConfirm = { name = "Jane" },
+                            )
+                        }) { ButtonText("Reset name") }
                     }
-                    DialogFooter {
-                        Button(onClick = { open = false }, variant = ButtonVariant.Outline) {
-                            ButtonText("Cancel")
-                        }
-                        Button(onClick = { open = false }) {
-                            ButtonText("Save Changes")
+                    if (open) {
+                        val draft = rememberTextFieldState(name)
+                        Dialog(open = true, onOpenChange = { open = it }, maxWidth = BaseTokens.token320) {
+                            DialogHeader {
+                                DialogTitle("Edit profile")
+                                DialogDescription("Enter your display name.")
+                            }
+                            Input(state = draft)
+                            DialogFooter {
+                                Button(onClick = { open = false }, variant = ButtonVariant.Outline) {
+                                    ButtonText("Cancel")
+                                }
+                                Button(onClick = {
+                                    name = draft.text.toString()
+                                    open = false
+                                    Dialogs.alert("Saved", "Your display name is now ${'$'}name.")
+                                }) { ButtonText("Save") }
+                            }
                         }
                     }
                 }
-
-                // Global imperative (renders into DialogHost inside ShadcnUI)
-                Dialogs.alert("Saved", "Your changes have been stored.")
-                Dialogs.confirm(
-                    title = "Delete account",
-                    confirmLabel = "Delete",
-                    isDestructive = true,
-                    onConfirm = { deleteAccount() },
-                )
-
-                // Custom panel width (default: sm:max-w-lg = 512dp)
-                Dialog(open = open, onOpenChange = { open = it }, maxWidth = 320.dp) { }
-            """.trimIndent(),
-            selected = false,
-            selectEnabled = true,
-            copyEnabled = true,
+                ```
+            """,
         )
     }
 }

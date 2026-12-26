@@ -13,8 +13,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.github.jershell.shadcn.components.checkbox.Checkbox
 import com.github.jershell.shadcn.components.typography.H4
-import com.github.jershell.shadcn.components.typography.InlineCode
-import com.github.jershell.shadcn.components.typography.Muted
 import com.github.jershell.shadcn.components.typography.P
 import com.github.jershell.shadcn.demoapp.generated.resources.Res
 import com.github.jershell.shadcn.demoapp.generated.resources.checkbox_a_control_that_allows_the_user_to_toggle_between
@@ -24,7 +22,6 @@ import com.github.jershell.shadcn.demoapp.generated.resources.checkbox_default
 import com.github.jershell.shadcn.demoapp.generated.resources.checkbox_disabled
 import com.github.jershell.shadcn.demoapp.generated.resources.checkbox_disabled_checked
 import com.github.jershell.shadcn.demoapp.generated.resources.checkbox_disabled_unchecked
-import com.github.jershell.shadcn.demoapp.generated.resources.checkbox_usage
 import com.github.jershell.shadcn.demoapp.generated.resources.checkbox_without_label
 import org.jetbrains.compose.resources.stringResource
 
@@ -77,19 +74,23 @@ fun DemoCheckbox() {
             )
         }
 
-        Muted(stringResource(Res.string.checkbox_usage))
-        InlineCode(
-            text = """
-                var checked by remember { mutableStateOf(false) }
-                Checkbox(
-                    checked = checked,
-                    onCheckedChange = { checked = it },
-                    label = "Accept terms",
-                )
-            """.trimIndent(),
-            selected = false,
-            selectEnabled = true,
-            copyEnabled = true,
+        CodeUsage(
+            markdown = """
+                ```kotlin
+                import androidx.compose.runtime.*
+                import com.github.jershell.shadcn.components.checkbox.Checkbox
+
+                @Composable
+                fun CheckboxExample() {
+                    var checked by remember { mutableStateOf(false) }
+                    Checkbox(
+                        checked = checked,
+                        onCheckedChange = { checked = it },
+                        label = "Accept terms",
+                    )
+                }
+                ```
+            """,
         )
     }
 }

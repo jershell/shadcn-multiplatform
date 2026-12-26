@@ -14,7 +14,6 @@ import com.github.jershell.shadcn.components.attachment.AttachmentStatus
 import com.github.jershell.shadcn.components.icon.toShadcnIcon
 import com.github.jershell.shadcn.components.toast.Toast
 import com.github.jershell.shadcn.components.typography.H4
-import com.github.jershell.shadcn.components.typography.InlineCode
 import com.github.jershell.shadcn.components.typography.P
 import com.github.jershell.shadcn.demoapp.generated.resources.Res
 import com.github.jershell.shadcn.demoapp.generated.resources.attachment_removed_backup_tar_gz
@@ -40,7 +39,6 @@ import com.github.jershell.shadcn.demoapp.generated.resources.attachment_report_
 import com.github.jershell.shadcn.demoapp.generated.resources.attachment_upload_failed_network_error
 import com.github.jershell.shadcn.demoapp.generated.resources.attachment_upload_progress_with_the_progress_component_and
 import com.github.jershell.shadcn.demoapp.generated.resources.attachment_uploading
-import com.github.jershell.shadcn.demoapp.generated.resources.attachment_usage
 import com.github.jershell.shadcn.demoapp.generated.resources.ic_cyclone
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
@@ -116,22 +114,39 @@ fun DemoAttachment() {
                 onRemove = { Toast.destructive(s_attachment_removed_backup_tar_gz) },
             )
         }
-        P(stringResource(Res.string.attachment_usage))
-        InlineCode(
-            text = """
-                Attachment(
-                    spec = AttachmentSpec(
-                        name = "report-q3.pdf",
-                        size = stringResource(Res.string.attachment_size_mb_pdf_document),
-                        icon = Lucide.FileText.toShadcnIcon(),
-                        status = AttachmentStatus.Uploading(progress = 0.6f),
-                    ),
-                    onRemove = { ... },
-                )
-            """.trimIndent(),
-            selected = false,
-            selectEnabled = true,
-            copyEnabled = true,
+        CodeUsage(
+            markdown = """
+                ```kotlin
+                import androidx.compose.foundation.layout.size
+                import androidx.compose.runtime.*
+                import com.composables.icons.lucide.FileText
+                import com.composables.icons.lucide.Lucide
+                import com.github.jershell.shadcn.components.attachment.Attachment
+                import com.github.jershell.shadcn.components.attachment.AttachmentSpec
+                import com.github.jershell.shadcn.components.attachment.AttachmentStatus
+                import com.github.jershell.shadcn.components.button.Button
+                import com.github.jershell.shadcn.components.button.ButtonText
+                import com.github.jershell.shadcn.components.icon.toShadcnIcon
+
+                @Composable
+                fun AttachmentExample() {
+                    var visible by remember { mutableStateOf(true) }
+                    if (visible) {
+                        Attachment(
+                            spec = AttachmentSpec(
+                                name = "report-q3.pdf",
+                                size = "2 MB",
+                                icon = Lucide.FileText.toShadcnIcon(),
+                                status = AttachmentStatus.Uploading(progress = 0.6f),
+                            ),
+                            onRemove = { visible = false },
+                        )
+                    } else {
+                        Button(onClick = { visible = true }) { ButtonText("Restore file") }
+                    }
+                }
+                ```
+            """,
         )
     }
 }

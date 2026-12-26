@@ -16,8 +16,6 @@ import com.github.jershell.shadcn.components.card.CardFooter
 import com.github.jershell.shadcn.components.card.CardHeader
 import com.github.jershell.shadcn.components.card.CardTitle
 import com.github.jershell.shadcn.components.typography.H4
-import com.github.jershell.shadcn.components.typography.InlineCode
-import com.github.jershell.shadcn.components.typography.Muted
 import com.github.jershell.shadcn.components.typography.P
 import com.github.jershell.shadcn.demoapp.generated.resources.Res
 import com.github.jershell.shadcn.demoapp.generated.resources.card_a_card_with_header_content_and_footer
@@ -29,7 +27,6 @@ import com.github.jershell.shadcn.demoapp.generated.resources.card_deploy
 import com.github.jershell.shadcn.demoapp.generated.resources.card_deploy_your_new_project_in_one_click
 import com.github.jershell.shadcn.demoapp.generated.resources.card_simple_card
 import com.github.jershell.shadcn.demoapp.generated.resources.card_this_card_has_no_header_or_footer_just_a_simple
-import com.github.jershell.shadcn.demoapp.generated.resources.card_usage
 import com.github.jershell.shadcn.demoapp.generated.resources.card_your_project_will_be_created_with_a_default_conf
 import org.jetbrains.compose.resources.stringResource
 
@@ -76,26 +73,37 @@ fun DemoCard() {
             }
         }
 
-        Muted(stringResource(Res.string.card_usage))
-        InlineCode(
-            text = """
-                Card {
-                    CardHeader {
-                        CardTitle("Create project")
-                        CardDescription("Deploy your new project in one-click.")
-                    }
-                    CardContent {
-                        P("Your project details go here.")
-                    }
-                    CardFooter {
-                        Button(onClick = {}) { P("Cancel") }
-                        Button(onClick = {}) { P("Deploy") }
+        CodeUsage(
+            markdown = """
+                ```kotlin
+                import androidx.compose.runtime.Composable
+                import com.github.jershell.shadcn.components.button.Button
+                import com.github.jershell.shadcn.components.button.ButtonText
+                import com.github.jershell.shadcn.components.button.ButtonVariant
+                import com.github.jershell.shadcn.components.card.*
+                import com.github.jershell.shadcn.components.toast.Toast
+                import com.github.jershell.shadcn.components.typography.P
+
+                @Composable
+                fun CardExample() {
+                    Card {
+                        CardHeader {
+                            CardTitle("Create project")
+                            CardDescription("Deploy a new project in one click.")
+                        }
+                        CardContent {
+                            P("Your project details go here.")
+                        }
+                        CardFooter {
+                            Button(onClick = { Toast("Cancelled") }, variant = ButtonVariant.Outline) {
+                                ButtonText("Cancel")
+                            }
+                            Button(onClick = { Toast("Deploying") }) { ButtonText("Deploy") }
+                        }
                     }
                 }
-            """.trimIndent(),
-            selected = false,
-            selectEnabled = true,
-            copyEnabled = true,
+                ```
+            """,
         )
     }
 }

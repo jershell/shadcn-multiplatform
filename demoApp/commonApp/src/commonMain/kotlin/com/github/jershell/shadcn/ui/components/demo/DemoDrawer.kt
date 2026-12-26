@@ -21,7 +21,6 @@ import com.github.jershell.shadcn.components.drawer.DrawerHeader
 import com.github.jershell.shadcn.components.drawer.DrawerTitle
 import com.github.jershell.shadcn.components.toast.Toast
 import com.github.jershell.shadcn.components.typography.H4
-import com.github.jershell.shadcn.components.typography.InlineCode
 import com.github.jershell.shadcn.components.typography.P
 import com.github.jershell.shadcn.demoapp.generated.resources.Res
 import com.github.jershell.shadcn.demoapp.generated.resources.drawer_bottom_drawer
@@ -33,7 +32,6 @@ import com.github.jershell.shadcn.demoapp.generated.resources.drawer_save
 import com.github.jershell.shadcn.demoapp.generated.resources.drawer_saved
 import com.github.jershell.shadcn.demoapp.generated.resources.drawer_the_base_scenario_drag_the_panel_or_the_handle_d
 import com.github.jershell.shadcn.demoapp.generated.resources.drawer_the_panel_follows_the_pointer_while_dragging_and_2
-import com.github.jershell.shadcn.demoapp.generated.resources.drawer_usage
 import org.jetbrains.compose.resources.stringResource
 
 @Composable
@@ -74,24 +72,38 @@ fun DemoDrawer() {
             }
         }
 
-        P(stringResource(Res.string.drawer_usage))
-        InlineCode(
-            text = """
-                var open by remember { mutableStateOf(false) }
-                Button(onClick = { open = true }) { ButtonText("Open") }
-                Drawer(open = open, onOpenChange = { open = it }) {
-                    DrawerHeader {
-                        DrawerTitle("Edit profile")
-                        DrawerDescription("Make changes...")
-                    }
-                    DrawerFooter {
-                        Button(onClick = { open = false }) { ButtonText("Save") }
+        CodeUsage(
+            markdown = """
+                ```kotlin
+                import androidx.compose.foundation.text.input.rememberTextFieldState
+                import androidx.compose.runtime.*
+                import com.github.jershell.shadcn.components.button.Button
+                import com.github.jershell.shadcn.components.button.ButtonText
+                import com.github.jershell.shadcn.components.drawer.*
+                import com.github.jershell.shadcn.components.input.Input
+                import com.github.jershell.shadcn.components.toast.Toast
+
+                @Composable
+                fun DrawerExample() {
+                    var open by remember { mutableStateOf(false) }
+                    Button(onClick = { open = true }) { ButtonText("Open") }
+                    Drawer(open = open, onOpenChange = { open = it }) {
+                        DrawerHeader {
+                            DrawerTitle("Edit profile")
+                            DrawerDescription("Update your display name.")
+                        }
+                        val name = rememberTextFieldState("Jane")
+                        Input(state = name)
+                        DrawerFooter {
+                            Button(onClick = {
+                                open = false
+                                Toast("Saved: " + name.text)
+                            }) { ButtonText("Save") }
+                        }
                     }
                 }
-            """.trimIndent(),
-            selected = false,
-            selectEnabled = true,
-            copyEnabled = true,
+                ```
+            """,
         )
     }
 }

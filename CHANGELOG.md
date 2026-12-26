@@ -5,6 +5,56 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.2.0] - Unreleased
+
+### Added
+
+- `LocalPickerPresentation` switches pickers between popups and bottom sheets. Each field can
+  override the presentation and configure the close button, Back, swipe and outside taps.
+- `TimeTicker` lets users choose hours and minutes with a configurable step and time bounds.
+  `DateTimePicker` combines the time wheel with a calendar and keeps edits in a draft until Apply.
+- `ScheduleEditor` edits weekly `WorkPeriod` intervals, including overnight shifts and the
+  Sunday-to-Monday boundary. It supports minute-level edits, copying to the next day,
+  replacement confirmation and custom validation.
+- `TreeTable` supports expandable groups, lazy children with loading and retry states, cell
+  actions and subtree moves. `TreeTableSelection` handles partial groups and selects children
+  loaded after their parent was checked. `TableSelectAllCheckbox` supports partial selection
+  on a single page of a flat table.
+- `AdaptiveDialog` supports scrollable forms with pinned actions. `Dialogs.confirmNested`
+  opens a confirmation over a form while ordinary messages wait in the queue.
+- `Select` and `MultiSelect` accept application models with stable keys, custom labels,
+  disabled options and optional search. The `DataItem` overload remains available.
+- `LocalCalendarDefaults` supplies shared calendar labels, week start and date formatting.
+  Range selection can optionally reject disabled dates between the endpoints.
+- `TabsLayout.Fill` distributes extra space across tabs. Overflowing horizontal tabs scroll
+  and reveal the selected tab when the selection or window size changes.
+
+### Changed
+
+- **Upgrade from 1.1.1-dev.** Recompile JVM modules that call `Drawer`, `Select`, `SelectItem`,
+  the `DialogSpec` constructor or `DialogSpec.copy()`. Their binary signatures changed.
+  Custom select rows now use a three-argument lambda without a
+  `DropdownMenuPanelScope` receiver. `Drawer` adds dismissal controls, a keyboard offset and
+  a bottom sheet footer before its content parameter.
+- Desktop applications supply their own native runtime. See the [setup instructions](README.md#getting-started).
+- `DropdownMenu` follows the picker presentation by default. In a bottom sheet, submenus
+  open as pages with back navigation. `LocalMenuPresentation` and `LocalDialogPresentation`
+  allow separate overrides for menus and adaptive dialogs.
+- `ShadcnUI` accepts a `ToasterConfig` and lets applications replace or disable the toast
+  and dialog hosts independently.
+- DemoApp adds sidebar search, copyable Kotlin examples with syntax highlighting, feedback
+  when copying an icon and updated charts using HDCharts 3.2.0.
+- Updated Kotlin to 2.5.0, Compose Multiplatform to 1.13.0 and compose-unstyled to 2.11.0.
+
+### Fixed
+
+- JVM releases no longer pull in the native desktop runtime of the build machine.
+  Removed the duplicate `compose-data-table` dependency declaration.
+- Empty toast stacks no longer intercept clicks. Changing the toast layout preserves
+  the remaining display time.
+- Calendar and date fields clear selections that become unavailable. Changing date
+  restrictions preserves the month being viewed.
+
 ## [1.1.1-dev] - 2026-11-29
 
 ### Fixed

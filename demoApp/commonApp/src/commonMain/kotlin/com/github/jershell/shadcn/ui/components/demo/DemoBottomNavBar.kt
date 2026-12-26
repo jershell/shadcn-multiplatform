@@ -20,7 +20,6 @@ import com.github.jershell.shadcn.components.bottomnavbar.BottomNavBar
 import com.github.jershell.shadcn.components.bottomnavbar.BottomNavBarItem
 import com.github.jershell.shadcn.components.icon.toShadcnIcon
 import com.github.jershell.shadcn.components.typography.H4
-import com.github.jershell.shadcn.components.typography.InlineCode
 import com.github.jershell.shadcn.components.typography.P
 import com.github.jershell.shadcn.demoapp.generated.resources.Res
 import com.github.jershell.shadcn.demoapp.generated.resources.bottom_nav_bar_basic
@@ -77,35 +76,43 @@ fun DemoBottomNavBar() {
             }
         }
 
-        InlineCode(
-            text = """
-                var selected by remember { mutableStateOf(0) }
-                BottomNavBar {
-                    BottomNavBarItem(
-                        selected = selected == 0,
-                        onClick = { selected = 0 },
-                        icon = Lucide.House.toShadcnIcon(),
-                        label = "Home",
-                    )
-                    BottomNavBarItem(
-                        selected = selected == 1,
-                        onClick = { selected = 1 },
-                        icon = Lucide.Bell.toShadcnIcon(),
-                        label = "Alerts",
-                        badgeCount = 5,
-                    )
-                    BottomNavBarItem(
-                        selected = selected == 2,
-                        onClick = { selected = 2 },
-                        icon = Lucide.User.toShadcnIcon(),
-                        label = "Profile",
-                        showDot = true,
-                    )
+        CodeUsage(
+            markdown = """
+                ```kotlin
+                import androidx.compose.runtime.*
+                import com.composables.icons.lucide.*
+                import com.github.jershell.shadcn.components.bottomnavbar.BottomNavBar
+                import com.github.jershell.shadcn.components.bottomnavbar.BottomNavBarItem
+                import com.github.jershell.shadcn.components.icon.toShadcnIcon
+
+                @Composable
+                fun BottomNavBarExample() {
+                    var selected by remember { mutableStateOf(0) }
+                    BottomNavBar {
+                        BottomNavBarItem(
+                            selected = selected == 0,
+                            onClick = { selected = 0 },
+                            icon = Lucide.House.toShadcnIcon(),
+                            label = "Home",
+                        )
+                        BottomNavBarItem(
+                            selected = selected == 1,
+                            onClick = { selected = 1 },
+                            icon = Lucide.Bell.toShadcnIcon(),
+                            label = "Alerts",
+                            badgeCount = 5,
+                        )
+                        BottomNavBarItem(
+                            selected = selected == 2,
+                            onClick = { selected = 2 },
+                            icon = Lucide.User.toShadcnIcon(),
+                            label = "Profile",
+                            showDot = true,
+                        )
+                    }
                 }
-            """.trimIndent(),
-            selected = false,
-            selectEnabled = true,
-            copyEnabled = true,
+                ```
+            """,
         )
     }
 }

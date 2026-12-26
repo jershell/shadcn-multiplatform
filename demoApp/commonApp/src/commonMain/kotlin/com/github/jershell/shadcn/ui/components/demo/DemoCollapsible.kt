@@ -19,8 +19,6 @@ import androidx.compose.ui.unit.dp
 import com.composeunstyled.theme.Theme
 import com.github.jershell.shadcn.components.collapsible.Collapsible
 import com.github.jershell.shadcn.components.typography.H4
-import com.github.jershell.shadcn.components.typography.InlineCode
-import com.github.jershell.shadcn.components.typography.Muted
 import com.github.jershell.shadcn.components.typography.P
 import com.github.jershell.shadcn.theme.ColorProps
 import com.github.jershell.shadcn.theme.ColorTokens
@@ -35,7 +33,6 @@ import com.github.jershell.shadcn.demoapp.generated.resources.collapsible_peduar
 import com.github.jershell.shadcn.demoapp.generated.resources.collapsible_radix_ui_colors
 import com.github.jershell.shadcn.demoapp.generated.resources.collapsible_radix_ui_primitives
 import com.github.jershell.shadcn.demoapp.generated.resources.collapsible_stitches_react
-import com.github.jershell.shadcn.demoapp.generated.resources.collapsible_usage
 import org.jetbrains.compose.resources.stringResource
 
 @Composable
@@ -63,24 +60,29 @@ fun DemoCollapsible() {
             }
         }
 
-        Muted(stringResource(Res.string.collapsible_usage))
-        InlineCode(
-            text = """
-                var expanded by remember { mutableStateOf(false) }
-                Collapsible(
-                    expanded = expanded,
-                    onExpandedChange = { expanded = it },
-                ) {
-                    Trigger(text = "@peduarte starred 3 repositories")
-                    Content {
-                        CollapsibleRow("@radix-ui/primitives")
-                        CollapsibleRow("@radix-ui/colors")
+        CodeUsage(
+            markdown = """
+                ```kotlin
+                import androidx.compose.runtime.*
+                import com.github.jershell.shadcn.components.collapsible.Collapsible
+                import com.github.jershell.shadcn.components.typography.P
+
+                @Composable
+                fun CollapsibleExample() {
+                    var expanded by remember { mutableStateOf(false) }
+                    Collapsible(
+                        expanded = expanded,
+                        onExpandedChange = { expanded = it },
+                    ) {
+                        Trigger(text = "@peduarte starred 2 repositories")
+                        Content {
+                            P("@radix-ui/primitives")
+                            P("@radix-ui/colors")
+                        }
                     }
                 }
-            """.trimIndent(),
-            selected = false,
-            selectEnabled = true,
-            copyEnabled = true,
+                ```
+            """,
         )
     }
 }

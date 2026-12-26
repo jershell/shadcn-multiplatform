@@ -27,8 +27,6 @@ import com.github.jershell.shadcn.components.dialog.Dialog
 import com.github.jershell.shadcn.components.icon.toShadcnIcon
 import com.github.jershell.shadcn.components.toast.Toast
 import com.github.jershell.shadcn.components.typography.H4
-import com.github.jershell.shadcn.components.typography.InlineCode
-import com.github.jershell.shadcn.components.typography.Muted
 import com.github.jershell.shadcn.components.typography.P
 import com.github.jershell.shadcn.demoapp.generated.resources.command_project_deleted
 import com.github.jershell.shadcn.demoapp.generated.resources.Res
@@ -48,7 +46,6 @@ import com.github.jershell.shadcn.demoapp.generated.resources.command_shared
 import com.github.jershell.shadcn.demoapp.generated.resources.command_show_calendar
 import com.github.jershell.shadcn.demoapp.generated.resources.command_text
 import com.github.jershell.shadcn.demoapp.generated.resources.command_tools
-import com.github.jershell.shadcn.demoapp.generated.resources.command_usage
 import org.jetbrains.compose.resources.stringResource
 
 @Composable
@@ -158,25 +155,51 @@ fun DemoCommand() {
             }
         }
 
-        Muted(stringResource(Res.string.command_usage))
-        InlineCode(
-            text = """
-                var open by remember { mutableStateOf(false) }
-                Button(onClick = { open = true }) {
-                    ButtonText("Open Command Palette")
+        CodeUsage(
+            markdown = """
+                ```kotlin
+                import androidx.compose.runtime.*
+                import com.github.jershell.shadcn.components.button.Button
+                import com.github.jershell.shadcn.components.button.ButtonText
+                import com.github.jershell.shadcn.components.command.Command
+                import com.github.jershell.shadcn.components.command.CommandGroupScopeSpec
+                import com.github.jershell.shadcn.components.command.CommandSpec
+                import com.github.jershell.shadcn.components.dialog.Dialog
+                import com.github.jershell.shadcn.components.toast.Toast
+                import com.github.jershell.shadcn.theme.BaseTokens
+
+                @Composable
+                fun CommandExample() {
+                    var open by remember { mutableStateOf(false) }
+                    val groups = listOf(
+                        CommandGroupScopeSpec(
+                            title = "Actions",
+                            items = listOf("Settings", "Profile").map { label ->
+                                CommandSpec(
+                                    key = label,
+                                    label = label,
+                                    onSelect = {
+                                        open = false
+                                        Toast(label)
+                                    },
+                                )
+                            },
+                        ),
+                    )
+                    Button(onClick = { open = true }) {
+                        ButtonText("Open Command Palette")
+                    }
+                    Dialog(
+                        open = open,
+                        onOpenChange = { open = it },
+                        showCloseButton = false,
+                        contentPadding = BaseTokens.token0,
+                    ) {
+                        Command(groups = groups, autoFocus = true)
+                    }
                 }
-                Dialog(
-                    open = open,
-                    onOpenChange = { open = it },
-                    showCloseButton = false,
-                    contentPadding = 0.dp,
-                ) {
-                    Command(groups = groups, autoFocus = true)
-                }
-            """.trimIndent(),
-            selected = false,
-            selectEnabled = true,
-            copyEnabled = true,
+                ```
+            """,
         )
     }
 }

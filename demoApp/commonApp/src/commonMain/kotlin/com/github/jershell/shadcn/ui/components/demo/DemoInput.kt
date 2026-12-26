@@ -10,8 +10,6 @@ import androidx.compose.ui.unit.dp
 import com.composeunstyled.theme.Theme
 import com.github.jershell.shadcn.components.input.Input
 import com.github.jershell.shadcn.components.typography.H4
-import com.github.jershell.shadcn.components.typography.InlineCode
-import com.github.jershell.shadcn.components.typography.Muted
 import com.github.jershell.shadcn.components.typography.P
 import com.github.jershell.shadcn.theme.ColorProps
 import com.github.jershell.shadcn.theme.ColorTokens
@@ -23,7 +21,6 @@ import com.github.jershell.shadcn.demoapp.generated.resources.input_email
 import com.github.jershell.shadcn.demoapp.generated.resources.input_invalid
 import com.github.jershell.shadcn.demoapp.generated.resources.input_invalid_email
 import com.github.jershell.shadcn.demoapp.generated.resources.input_please_enter_a_valid_email_address
-import com.github.jershell.shadcn.demoapp.generated.resources.input_usage
 import org.jetbrains.compose.resources.stringResource
 
 @Composable
@@ -64,16 +61,21 @@ fun DemoInput() {
             }
         }
 
-        Muted(stringResource(Res.string.input_usage))
-        InlineCode(
-            text = """
-                val state = rememberTextFieldState()
-                Input(state = state, placeholder = "Email")
-                Input(state = state, isInvalid = true)
-            """.trimIndent(),
-            selected = false,
-            selectEnabled = true,
-            copyEnabled = true,
+        CodeUsage(
+            markdown = """
+                ```kotlin
+                import androidx.compose.foundation.text.input.rememberTextFieldState
+                import androidx.compose.runtime.Composable
+                import com.github.jershell.shadcn.components.input.Input
+
+                @Composable
+                fun InputExample() {
+                    val email = rememberTextFieldState()
+                    val invalid = email.text.isNotEmpty() && '@' !in email.text
+                    Input(state = email, placeholder = "Email", isInvalid = invalid)
+                }
+                ```
+            """,
         )
     }
 }

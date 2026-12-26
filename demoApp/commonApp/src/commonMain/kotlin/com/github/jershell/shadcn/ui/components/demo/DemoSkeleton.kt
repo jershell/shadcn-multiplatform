@@ -14,15 +14,12 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.github.jershell.shadcn.components.skeleton.Skeleton
 import com.github.jershell.shadcn.components.typography.H4
-import com.github.jershell.shadcn.components.typography.InlineCode
-import com.github.jershell.shadcn.components.typography.Muted
 import com.github.jershell.shadcn.components.typography.P
 import com.github.jershell.shadcn.demoapp.generated.resources.Res
 import com.github.jershell.shadcn.demoapp.generated.resources.skeleton_a_typical_loading_card_avatar_text_lines_and_an
 import com.github.jershell.shadcn.demoapp.generated.resources.skeleton_basic
 import com.github.jershell.shadcn.demoapp.generated.resources.skeleton_card
 import com.github.jershell.shadcn.demoapp.generated.resources.skeleton_loading_lines_the_size_is_set_by_the_caller_s_mo
-import com.github.jershell.shadcn.demoapp.generated.resources.skeleton_usage
 import org.jetbrains.compose.resources.stringResource
 
 @Composable
@@ -67,15 +64,25 @@ fun DemoSkeleton() {
             }
         }
 
-        Muted(stringResource(Res.string.skeleton_usage))
-        InlineCode(
-            text = """
-                Skeleton(modifier = Modifier.fillMaxWidth().height(16.dp))
-                Skeleton(modifier = Modifier.size(40.dp), shape = CircleShape)
-            """.trimIndent(),
-            selected = false,
-            selectEnabled = true,
-            copyEnabled = true,
+        CodeUsage(
+            markdown = """
+                ```kotlin
+                import androidx.compose.foundation.layout.*
+                import androidx.compose.foundation.shape.CircleShape
+                import androidx.compose.runtime.Composable
+                import androidx.compose.ui.Modifier
+                import com.github.jershell.shadcn.components.skeleton.Skeleton
+                import com.github.jershell.shadcn.theme.BaseTokens
+
+                @Composable
+                fun SkeletonExample() {
+                    Column(verticalArrangement = Arrangement.spacedBy(BaseTokens.token8)) {
+                        Skeleton(modifier = Modifier.fillMaxWidth().height(BaseTokens.token16))
+                        Skeleton(modifier = Modifier.size(BaseTokens.token40), shape = CircleShape)
+                    }
+                }
+                ```
+            """,
         )
     }
 }

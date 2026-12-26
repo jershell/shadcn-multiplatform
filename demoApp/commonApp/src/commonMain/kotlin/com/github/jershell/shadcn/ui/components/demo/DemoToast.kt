@@ -11,10 +11,12 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -23,6 +25,8 @@ import com.composeunstyled.theme.Theme
 import com.github.jershell.shadcn.components.button.Button
 import com.github.jershell.shadcn.components.button.ButtonText
 import com.github.jershell.shadcn.components.button.ButtonVariant
+import com.github.jershell.shadcn.components.checkbox.Checkbox
+import com.github.jershell.shadcn.components.select.Select
 import com.github.jershell.shadcn.components.toast.Toast
 import com.github.jershell.shadcn.components.toast.ToastAction
 import com.github.jershell.shadcn.components.toast.ToastHost
@@ -30,9 +34,9 @@ import com.github.jershell.shadcn.components.toast.ToastManager
 import com.github.jershell.shadcn.components.toast.ToastPosition
 import com.github.jershell.shadcn.components.toast.ToasterConfig
 import com.github.jershell.shadcn.components.typography.H4
-import com.github.jershell.shadcn.components.typography.InlineCode
 import com.github.jershell.shadcn.components.typography.Muted
 import com.github.jershell.shadcn.components.typography.P
+import com.github.jershell.shadcn.theme.BaseTokens
 import com.github.jershell.shadcn.theme.ColorProps
 import com.github.jershell.shadcn.theme.ColorTokens
 import com.github.jershell.shadcn.theme.DimProps
@@ -53,7 +57,12 @@ import com.github.jershell.shadcn.demoapp.generated.resources.toast_file_archive
 import com.github.jershell.shadcn.demoapp.generated.resources.toast_file_restored
 import com.github.jershell.shadcn.demoapp.generated.resources.toast_hover_the_stack_to_expand
 import com.github.jershell.shadcn.demoapp.generated.resources.toast_local_toast_created
-import com.github.jershell.shadcn.demoapp.generated.resources.toast_new_toasts_appear_in_front_queue_more_than_the_l
+import com.github.jershell.shadcn.demoapp.generated.resources.toast_bottom_end
+import com.github.jershell.shadcn.demoapp.generated.resources.toast_bottom_start
+import com.github.jershell.shadcn.demoapp.generated.resources.toast_root_description
+import com.github.jershell.shadcn.demoapp.generated.resources.toast_root_settings
+import com.github.jershell.shadcn.demoapp.generated.resources.toast_top_end
+import com.github.jershell.shadcn.demoapp.generated.resources.toast_top_start
 import com.github.jershell.shadcn.demoapp.generated.resources.toast_persistent_notification
 import com.github.jershell.shadcn.demoapp.generated.resources.toast_queue_three
 import com.github.jershell.shadcn.demoapp.generated.resources.toast_selectable_pass_sele_to_make_the_messa
@@ -71,17 +80,18 @@ import com.github.jershell.shadcn.demoapp.generated.resources.toast_toasts_auto_
 import com.github.jershell.shadcn.demoapp.generated.resources.toast_top_center
 import com.github.jershell.shadcn.demoapp.generated.resources.toast_two_variants_backed_by_design_tokens_default_for
 import com.github.jershell.shadcn.demoapp.generated.resources.toast_undo
-import com.github.jershell.shadcn.demoapp.generated.resources.toast_usage
 import com.github.jershell.shadcn.demoapp.generated.resources.toast_variants
 import com.github.jershell.shadcn.demoapp.generated.resources.toast_with_action
 import org.jetbrains.compose.resources.stringResource
 
+internal val LocalDemoToasterConfig = staticCompositionLocalOf<MutableState<ToasterConfig>> {
+    error("Provide the root toaster configuration in App")
+}
+
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun DemoToast() {
-    val s_toast_toast_1_created = stringResource(Res.string.toast_toast_x_created, 1)
-    val s_toast_toast_2_created = stringResource(Res.string.toast_toast_x_created, 2)
-    val s_toast_toast_3_created = stringResource(Res.string.toast_toast_x_created, 3)
+    val messages = (1..3).map { stringResource(Res.string.toast_toast_x_created, it) }
     val s_toast_hover_the_stack = stringResource(Res.string.toast_hover_the_stack_to_expand)
     val s_toast_persistent_notification = stringResource(Res.string.toast_persistent_notification)
     val s_toast_short_lived_toast = stringResource(Res.string.toast_short_lived_toast)
@@ -95,6 +105,60 @@ fun DemoToast() {
         modifier = Modifier.fillMaxWidth(),
         verticalArrangement = Arrangement.spacedBy(24.dp),
     ) {
+        DemoSection(
+            title = stringResource(Res.string.toast_root_settings),
+            description = stringResource(Res.string.toast_root_description),
+        ) {
+            var config by LocalDemoToasterConfig.current
+            FlowRow(
+                horizontalArrangement = Arrangement.spacedBy(BaseTokens.token16),
+                verticalArrangement = Arrangement.spacedBy(BaseTokens.token8),
+                itemVerticalAlignment = Alignment.CenterVertically,
+            ) {
+                Select(
+                    items = ToastPosition.entries,
+                    selected = config.position,
+                    onSelectedChange = { config = config.copy(position = it) },
+                    itemKey = { it },
+                    itemLabel = { position ->
+                        stringResource(
+                            when (position) {
+                                ToastPosition.TopStart -> Res.string.toast_top_start
+                                ToastPosition.TopCenter -> Res.string.toast_top_center
+                                ToastPosition.TopEnd -> Res.string.toast_top_end
+                                ToastPosition.BottomStart -> Res.string.toast_bottom_start
+                                ToastPosition.BottomCenter -> Res.string.toast_bottom_center
+                                ToastPosition.BottomEnd -> Res.string.toast_bottom_end
+                            },
+                        )
+                    },
+                )
+                Checkbox(
+                    checked = config.stacked,
+                    onCheckedChange = { config = config.copy(stacked = it) },
+                    label = stringResource(Res.string.toast_stacking),
+                )
+            }
+            FlowRow(
+                horizontalArrangement = Arrangement.spacedBy(BaseTokens.token8),
+                verticalArrangement = Arrangement.spacedBy(BaseTokens.token8),
+            ) {
+                Button(onClick = {
+                    messages.forEachIndexed { index, message ->
+                        Toast(
+                            title = message,
+                            description = if (config.stacked && index == 0) s_toast_hover_the_stack else null,
+                        )
+                    }
+                }) {
+                    ButtonText(stringResource(Res.string.toast_queue_three))
+                }
+                Button(onClick = { Toast.clear() }, variant = ButtonVariant.Outline) {
+                    ButtonText(stringResource(Res.string.toast_clear))
+                }
+            }
+        }
+
         DemoSection(
             title = stringResource(Res.string.toast_variants),
             description = stringResource(Res.string.toast_two_variants_backed_by_design_tokens_default_for),
@@ -174,36 +238,6 @@ fun DemoToast() {
         }
 
         DemoSection(
-            title = stringResource(Res.string.toast_stacking),
-            description = stringResource(Res.string.toast_new_toasts_appear_in_front_queue_more_than_the_l),
-        ) {
-            FlowRow(
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-                verticalArrangement = Arrangement.spacedBy(8.dp),
-            ) {
-                Button(onClick = {
-                    repeat(3) { index ->
-                        Toast(
-                            listOf(
-                                s_toast_toast_1_created,
-                                s_toast_toast_2_created,
-                                s_toast_toast_3_created,
-                            )[index],
-                            description = if (index == 0) s_toast_hover_the_stack else null,
-                        )
-                    }
-                }) {
-                    ButtonText(stringResource(Res.string.toast_queue_three))
-                }
-                Button(onClick = {
-                    Toast.clear()
-                }) {
-                    ButtonText(stringResource(Res.string.toast_clear))
-                }
-            }
-        }
-
-        DemoSection(
             title = stringResource(Res.string.toast_column_mode),
             description = stringResource(Res.string.toast_a_toasthost_can_render_its_own_manager_anywhere),
         ) {
@@ -268,34 +302,61 @@ fun DemoToast() {
             }
         }
 
-        Muted(stringResource(Res.string.toast_usage))
-        InlineCode(
-            text = """
-                // Global facade, renders into the default ToastHost inside ShadcnUI
-                Toast("Event has been created", description = "Monday at 10:00")
-                Toast.destructive(stringResource(Res.string.toast_something_went_wrong))
-                Toast(
-                    "File archived",
-                    action = ToastAction(label = "Undo", onClick = { Toast("Restored") }),
-                )
-                Toast("Persistent notification", durationMillis = 0)
-                Toast("Created", description = "Copy me", selectable = true)
-                Toast.close(id)
-                Toast.clear()
+        CodeUsage(
+            markdown = """
+                ```kotlin
+                import androidx.compose.foundation.layout.Arrangement
+                import androidx.compose.foundation.layout.Column
+                import androidx.compose.runtime.*
+                import com.github.jershell.shadcn.components.button.Button
+                import com.github.jershell.shadcn.components.button.ButtonText
+                import com.github.jershell.shadcn.components.toast.*
+                import com.github.jershell.shadcn.containers.ShadcnUI
+                import com.github.jershell.shadcn.theme.BaseTokens
 
-                // Custom host with its own manager
-                val manager = remember { ToastManager() }
-                ToastHost(
-                    manager = manager,
-                    config = ToasterConfig(
-                        position = ToastPosition.BottomCenter,
-                        stacked = false,
-                    ),
-                )
-            """.trimIndent(),
-            selected = false,
-            selectEnabled = true,
-            copyEnabled = true,
+                @Composable
+                fun ToastExample() {
+                    ShadcnUI(
+                        toasterConfig = ToasterConfig(position = ToastPosition.TopEnd, stacked = false),
+                    ) {
+                        var persistentId by remember { mutableStateOf<Long?>(null) }
+                        val manager = remember { ToastManager() }
+
+                        Column(verticalArrangement = Arrangement.spacedBy(BaseTokens.token8)) {
+                            Button(onClick = {
+                                Toast("Meeting created", description = "Monday at 10:00", selectable = true)
+                            }) { ButtonText("Create event") }
+                            Button(onClick = { Toast.destructive("Upload failed") }) { ButtonText("Show error") }
+                            Button(onClick = {
+                                Toast(
+                                    "File archived",
+                                    action = ToastAction(label = "Undo", onClick = { Toast("Restored") }),
+                                )
+                            }) { ButtonText("Archive file") }
+                            Button(onClick = {
+                                val id = persistentId
+                                if (id == null) {
+                                    persistentId = Toast(
+                                        "Persistent notification",
+                                        durationMillis = 0,
+                                        onDismiss = { persistentId = null },
+                                    )
+                                } else {
+                                    Toast.close(id)
+                                    persistentId = null
+                                }
+                            }) { ButtonText(if (persistentId == null) "Show notification" else "Dismiss") }
+                            Button(onClick = { Toast.clear() }) { ButtonText("Clear notifications") }
+                            Button(onClick = { manager.add("Local notification") }) { ButtonText("Show local toast") }
+                        }
+                        ToastHost(
+                            manager = manager,
+                            config = ToasterConfig(position = ToastPosition.BottomCenter, stacked = false),
+                        )
+                    }
+                }
+                ```
+            """,
         )
     }
 }

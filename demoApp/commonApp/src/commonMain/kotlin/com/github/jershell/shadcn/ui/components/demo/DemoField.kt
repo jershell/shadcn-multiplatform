@@ -29,7 +29,6 @@ import com.github.jershell.shadcn.components.field.FieldTitle
 import com.github.jershell.shadcn.components.input.Input
 import com.github.jershell.shadcn.components.switch.Switch
 import com.github.jershell.shadcn.components.typography.H4
-import com.github.jershell.shadcn.components.typography.InlineCode
 import com.github.jershell.shadcn.components.typography.P
 import com.github.jershell.shadcn.demoapp.generated.resources.Res
 import com.github.jershell.shadcn.demoapp.generated.resources.field_221b_baker_street
@@ -55,7 +54,6 @@ import com.github.jershell.shadcn.demoapp.generated.resources.field_street
 import com.github.jershell.shadcn.demoapp.generated.resources.field_switch_rows_fieldcontent_keeps_title_and_descrip
 import com.github.jershell.shadcn.demoapp.generated.resources.field_text_slots
 import com.github.jershell.shadcn.demoapp.generated.resources.field_toggle_validity
-import com.github.jershell.shadcn.demoapp.generated.resources.field_usage
 import com.github.jershell.shadcn.demoapp.generated.resources.field_username
 import com.github.jershell.shadcn.demoapp.generated.resources.field_we_will_send_confirmations_to_this_address
 import com.github.jershell.shadcn.demoapp.generated.resources.field_you_example_com
@@ -183,29 +181,44 @@ fun DemoField() {
             }
         }
 
-        P(stringResource(Res.string.field_usage))
-        InlineCode(
-            text = """
-                Field(
-                    label = "Email",
-                    description = "We will send a confirmation.",
-                    error = if (isError) "Already taken." else null,
-                    isInvalid = isError,
-                ) {
-                    Input(state = state, placeholder = "you@example.com")
-                }
+        CodeUsage(
+            markdown = """
+                ```kotlin
+                import androidx.compose.foundation.layout.Arrangement
+                import androidx.compose.foundation.layout.Column
+                import androidx.compose.foundation.text.input.rememberTextFieldState
+                import androidx.compose.runtime.Composable
+                import com.github.jershell.shadcn.components.field.Field
+                import com.github.jershell.shadcn.components.field.FieldDescription
+                import com.github.jershell.shadcn.components.field.FieldLabel
+                import com.github.jershell.shadcn.components.input.Input
+                import com.github.jershell.shadcn.theme.BaseTokens
 
-                // composable slots for custom pieces:
-                Field(
-                    label = { FieldLabel("Username") },
-                    description = { FieldDescription("...") },
-                ) {
-                    Input(state = state)
+                @Composable
+                fun FieldExample() {
+                    Column(verticalArrangement = Arrangement.spacedBy(BaseTokens.token8)) {
+                        val email = rememberTextFieldState()
+                        val username = rememberTextFieldState()
+                        val invalid = email.text.isNotEmpty() && '@' !in email.text
+                        Field(
+                            label = "Email",
+                            description = "We will send a confirmation.",
+                            error = if (invalid) "Enter an email address." else null,
+                            isInvalid = invalid,
+                        ) {
+                            Input(state = email, placeholder = "you@example.com", isInvalid = invalid)
+                        }
+
+                        Field(
+                            label = { FieldLabel("Username") },
+                            description = { FieldDescription("Choose a public name.") },
+                        ) {
+                            Input(state = username)
+                        }
+                    }
                 }
-            """.trimIndent(),
-            selected = false,
-            selectEnabled = true,
-            copyEnabled = true,
+                ```
+            """,
         )
     }
 }

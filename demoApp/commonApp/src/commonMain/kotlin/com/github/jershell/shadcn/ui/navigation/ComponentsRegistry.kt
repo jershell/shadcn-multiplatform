@@ -162,6 +162,19 @@ import com.github.jershell.shadcn.demoapp.generated.resources.components_registr
 import com.github.jershell.shadcn.demoapp.generated.resources.components_registry_typography
 import kotlin.jvm.JvmInline
 import kotlinx.serialization.Serializable
+import com.github.jershell.shadcn.ui.components.demo.PickerDemo
+import com.github.jershell.shadcn.ui.components.demo.DemoTimeTicker
+import com.github.jershell.shadcn.demoapp.generated.resources.components_registry_time_ticker
+import com.github.jershell.shadcn.demoapp.generated.resources.components_registry_time_ticker_description
+import com.github.jershell.shadcn.ui.components.demo.DemoDateTimePicker
+import com.github.jershell.shadcn.demoapp.generated.resources.components_registry_date_time_picker
+import com.github.jershell.shadcn.demoapp.generated.resources.components_registry_date_time_picker_description
+import com.github.jershell.shadcn.ui.components.demo.DemoScheduleEditor
+import com.github.jershell.shadcn.demoapp.generated.resources.components_registry_schedule_editor
+import com.github.jershell.shadcn.demoapp.generated.resources.components_registry_schedule_editor_description
+import com.github.jershell.shadcn.ui.components.demo.DemoTreeTable
+import com.github.jershell.shadcn.demoapp.generated.resources.components_registry_tree_table
+import com.github.jershell.shadcn.demoapp.generated.resources.components_registry_tree_table_description
 import org.jetbrains.compose.resources.stringResource
 
 @Serializable
@@ -301,7 +314,7 @@ data object ComponentsRegistry {
             name = stringResource(Res.string.components_registry_select),
             description = stringResource(Res.string.components_registry_displays_a_list_of_options_for_the_user_to_pick),
             demo = {
-                DemoSelect()
+                PickerDemo { DemoSelect() }
             }
         ),
         ComponentId("Combobox") to ComponentEntry(
@@ -322,7 +335,7 @@ data object ComponentsRegistry {
             name = stringResource(Res.string.components_registry_dropdown_menu),
             description = stringResource(Res.string.components_registry_displays_a_menu_anchored_to_a_trigger_items_chec),
             demo = {
-                DemoDropdownMenu()
+                PickerDemo { DemoDropdownMenu() }
             }
         ),
         ComponentId("Context Menu") to ComponentEntry(
@@ -350,8 +363,23 @@ data object ComponentsRegistry {
             name = stringResource(Res.string.components_registry_date_picker),
             description = stringResource(Res.string.components_registry_a_trigger_button_with_a_date_opening_a_calendar),
             demo = {
-                DemoDatePicker()
+                PickerDemo { DemoDatePicker() }
             }
+        ),
+        ComponentId("Time Ticker") to ComponentEntry(
+            name = stringResource(Res.string.components_registry_time_ticker),
+            description = stringResource(Res.string.components_registry_time_ticker_description),
+            demo = { DemoTimeTicker() },
+        ),
+        ComponentId("Date Time Picker") to ComponentEntry(
+            name = stringResource(Res.string.components_registry_date_time_picker),
+            description = stringResource(Res.string.components_registry_date_time_picker_description),
+            demo = { PickerDemo { DemoDateTimePicker() } },
+        ),
+        ComponentId("Schedule Editor") to ComponentEntry(
+            name = stringResource(Res.string.components_registry_schedule_editor),
+            description = stringResource(Res.string.components_registry_schedule_editor_description),
+            demo = { PickerDemo { DemoScheduleEditor() } },
         ),
         ComponentId("Field") to ComponentEntry(
             name = stringResource(Res.string.components_registry_field),
@@ -471,6 +499,11 @@ data object ComponentsRegistry {
             demo = {
                 DemoTabs()
             }
+        ),
+        ComponentId("Tree Table") to ComponentEntry(
+            name = stringResource(Res.string.components_registry_tree_table),
+            description = stringResource(Res.string.components_registry_tree_table_description),
+            demo = { DemoTreeTable() },
         ),
         ComponentId("Table") to ComponentEntry(
             name = stringResource(Res.string.components_registry_table),

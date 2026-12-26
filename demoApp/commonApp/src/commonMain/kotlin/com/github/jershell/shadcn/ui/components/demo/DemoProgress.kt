@@ -16,8 +16,6 @@ import com.github.jershell.shadcn.components.button.ButtonText
 import com.github.jershell.shadcn.components.button.ButtonVariant
 import com.github.jershell.shadcn.components.progress.Progress
 import com.github.jershell.shadcn.components.typography.H4
-import com.github.jershell.shadcn.components.typography.InlineCode
-import com.github.jershell.shadcn.components.typography.Muted
 import com.github.jershell.shadcn.components.typography.P
 import com.github.jershell.shadcn.demoapp.generated.resources.Res
 import com.github.jershell.shadcn.demoapp.generated.resources.progress_10
@@ -26,7 +24,6 @@ import com.github.jershell.shadcn.demoapp.generated.resources.progress_a_progres
 import com.github.jershell.shadcn.demoapp.generated.resources.progress_animated_value
 import com.github.jershell.shadcn.demoapp.generated.resources.progress_current_value_x
 import com.github.jershell.shadcn.demoapp.generated.resources.progress_default
-import com.github.jershell.shadcn.demoapp.generated.resources.progress_usage
 import com.github.jershell.shadcn.demoapp.generated.resources.progress_use_controls_to_change_progress_and_see_animated
 import org.jetbrains.compose.resources.stringResource
 
@@ -68,17 +65,30 @@ fun DemoProgress() {
             }
         }
 
-        Muted(stringResource(Res.string.progress_usage))
-        InlineCode(
-            text = """
-                Progress(value = 0.6f)
-                
-                var progress by remember { mutableFloatStateOf(0.25f) }
-                Progress(value = progress, animate = true)
-            """.trimIndent(),
-            selected = false,
-            selectEnabled = true,
-            copyEnabled = true,
+        CodeUsage(
+            markdown = """
+                ```kotlin
+                import androidx.compose.foundation.layout.Arrangement
+                import androidx.compose.foundation.layout.Column
+                import androidx.compose.runtime.*
+                import com.github.jershell.shadcn.components.button.Button
+                import com.github.jershell.shadcn.components.button.ButtonText
+                import com.github.jershell.shadcn.components.progress.Progress
+                import com.github.jershell.shadcn.theme.BaseTokens
+
+                @Composable
+                fun ProgressExample() {
+                    Column(verticalArrangement = Arrangement.spacedBy(BaseTokens.token8)) {
+                        Progress(value = 0.6f)
+                        var progress by remember { mutableFloatStateOf(0.25f) }
+                        Progress(value = progress, animate = true)
+                        Button(onClick = { progress = if (progress < 1f) progress + 0.25f else 0f }) {
+                            ButtonText("Next step")
+                        }
+                    }
+                }
+                ```
+            """,
         )
     }
 }

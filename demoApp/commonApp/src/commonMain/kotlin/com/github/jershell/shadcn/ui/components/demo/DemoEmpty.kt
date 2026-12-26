@@ -20,15 +20,12 @@ import com.github.jershell.shadcn.components.empty.EmptyMedia
 import com.github.jershell.shadcn.components.empty.EmptyMediaVariant
 import com.github.jershell.shadcn.components.empty.EmptyTitle
 import com.github.jershell.shadcn.components.typography.H4
-import com.github.jershell.shadcn.components.typography.InlineCode
-import com.github.jershell.shadcn.components.typography.Muted
 import com.github.jershell.shadcn.components.typography.P
 import com.github.jershell.shadcn.demoapp.generated.resources.Res
 import com.github.jershell.shadcn.demoapp.generated.resources.empty_a_dashed_container_with_media_title_description
 import com.github.jershell.shadcn.demoapp.generated.resources.empty_basic
 import com.github.jershell.shadcn.demoapp.generated.resources.empty_go_back
 import com.github.jershell.shadcn.demoapp.generated.resources.empty_notification_not_found
-import com.github.jershell.shadcn.demoapp.generated.resources.empty_usage
 import com.github.jershell.shadcn.demoapp.generated.resources.empty_you_do_not_have_any_notifications_actions_you_ta
 import org.jetbrains.compose.resources.stringResource
 
@@ -61,28 +58,39 @@ fun DemoEmpty() {
             }
         }
 
-        Muted(stringResource(Res.string.empty_usage))
-        InlineCode(
-            text = """
-                Empty {
-                    EmptyHeader {
-                        EmptyMedia(
-                            variant = EmptyMediaVariant.Icon,
-                            icon = Lucide.Bell.toShadcnIcon(),
-                        )
-                        EmptyTitle("Notification Not Found")
-                        EmptyDescription("You do not have any notifications.")
-                    }
-                    EmptyContent {
-                        Button(onClick = {}, variant = ButtonVariant.Outline) {
-                            ButtonText("Go Back")
+        CodeUsage(
+            markdown = """
+                ```kotlin
+                import androidx.compose.runtime.Composable
+                import com.composables.icons.lucide.Bell
+                import com.composables.icons.lucide.Lucide
+                import com.github.jershell.shadcn.components.button.Button
+                import com.github.jershell.shadcn.components.button.ButtonText
+                import com.github.jershell.shadcn.components.button.ButtonVariant
+                import com.github.jershell.shadcn.components.empty.*
+                import com.github.jershell.shadcn.components.icon.toShadcnIcon
+                import com.github.jershell.shadcn.components.toast.Toast
+
+                @Composable
+                fun EmptyExample() {
+                    Empty {
+                        EmptyHeader {
+                            EmptyMedia(
+                                variant = EmptyMediaVariant.Icon,
+                                icon = Lucide.Bell.toShadcnIcon(),
+                            )
+                            EmptyTitle("Notification Not Found")
+                            EmptyDescription("You do not have any notifications.")
+                        }
+                        EmptyContent {
+                            Button(onClick = { Toast("Back") }, variant = ButtonVariant.Outline) {
+                                ButtonText("Go Back")
+                            }
                         }
                     }
                 }
-            """.trimIndent(),
-            selected = false,
-            selectEnabled = true,
-            copyEnabled = true,
+                ```
+            """,
         )
     }
 }

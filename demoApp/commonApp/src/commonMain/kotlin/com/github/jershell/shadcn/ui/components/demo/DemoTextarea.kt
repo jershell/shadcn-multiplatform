@@ -10,8 +10,6 @@ import androidx.compose.ui.unit.dp
 import com.github.jershell.shadcn.components.button.ButtonText
 import com.github.jershell.shadcn.components.textarea.Textarea
 import com.github.jershell.shadcn.components.typography.H4
-import com.github.jershell.shadcn.components.typography.InlineCode
-import com.github.jershell.shadcn.components.typography.Muted
 import com.github.jershell.shadcn.components.typography.P
 import com.github.jershell.shadcn.demoapp.generated.resources.Res
 import com.github.jershell.shadcn.demoapp.generated.resources.textarea_280_characters_left
@@ -21,7 +19,6 @@ import com.github.jershell.shadcn.demoapp.generated.resources.textarea_disabled_
 import com.github.jershell.shadcn.demoapp.generated.resources.textarea_displays_a_form_textarea_field_or_a_component_th
 import com.github.jershell.shadcn.demoapp.generated.resources.textarea_send
 import com.github.jershell.shadcn.demoapp.generated.resources.textarea_type_your_message_here
-import com.github.jershell.shadcn.demoapp.generated.resources.textarea_usage
 import com.github.jershell.shadcn.demoapp.generated.resources.textarea_with_button
 import com.github.jershell.shadcn.demoapp.generated.resources.textarea_write_a_message
 import org.jetbrains.compose.resources.stringResource
@@ -63,15 +60,20 @@ fun DemoTextarea() {
             )
         }
 
-        Muted(stringResource(Res.string.textarea_usage))
-        InlineCode(
-            text = """
-                val state = rememberTextFieldState()
-                Textarea(state = state, placeholder = "Type your message here...")
-            """.trimIndent(),
-            selected = false,
-            selectEnabled = true,
-            copyEnabled = true,
+        CodeUsage(
+            markdown = """
+                ```kotlin
+                import androidx.compose.foundation.text.input.rememberTextFieldState
+                import androidx.compose.runtime.Composable
+                import com.github.jershell.shadcn.components.textarea.Textarea
+
+                @Composable
+                fun TextareaExample() {
+                    val state = rememberTextFieldState()
+                    Textarea(state = state, placeholder = "Type your message here…")
+                }
+                ```
+            """,
         )
     }
 }

@@ -63,6 +63,9 @@ kotlin {
 
             implementation(libs.charts)
             implementation(libs.kflate)
+            implementation(libs.markdown.renderer)
+            implementation(libs.markdown.renderer.code)
+
         }
 
         commonTest.dependencies {

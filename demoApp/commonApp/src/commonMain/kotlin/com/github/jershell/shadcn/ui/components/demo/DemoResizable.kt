@@ -17,8 +17,6 @@ import com.composeunstyled.theme.Theme
 import com.github.jershell.shadcn.components.resizable.ResizableOrientation
 import com.github.jershell.shadcn.components.resizable.ResizablePanelGroup
 import com.github.jershell.shadcn.components.typography.H4
-import com.github.jershell.shadcn.components.typography.InlineCode
-import com.github.jershell.shadcn.components.typography.Muted
 import com.github.jershell.shadcn.components.typography.P
 import com.github.jershell.shadcn.theme.ColorProps
 import com.github.jershell.shadcn.theme.ColorTokens
@@ -30,7 +28,6 @@ import com.github.jershell.shadcn.demoapp.generated.resources.resizable_horizont
 import com.github.jershell.shadcn.demoapp.generated.resources.resizable_one
 import com.github.jershell.shadcn.demoapp.generated.resources.resizable_three
 import com.github.jershell.shadcn.demoapp.generated.resources.resizable_two
-import com.github.jershell.shadcn.demoapp.generated.resources.resizable_usage
 import com.github.jershell.shadcn.demoapp.generated.resources.resizable_visible_drag_handles_styled_like_shadcn
 import com.github.jershell.shadcn.demoapp.generated.resources.resizable_with_handle
 import org.jetbrains.compose.resources.stringResource
@@ -106,28 +103,41 @@ fun DemoResizable() {
             }
         }
 
-        Muted(stringResource(Res.string.resizable_usage))
-        InlineCode(
-            text = """
-                ResizablePanelGroup(
-                    orientation = ResizableOrientation.Horizontal
-                ) {
-                    panel { /* content */ }
-                    handle(withHandle = true)
-                    panel {
-                        ResizablePanelGroup(
-                            orientation = ResizableOrientation.Vertical
-                        ) {
-                            panel { /* content */ }
-                            handle(withHandle = true)
-                            panel { /* content */ }
+        CodeUsage(
+            markdown = """
+                ```kotlin
+                import androidx.compose.foundation.layout.fillMaxSize
+                import androidx.compose.foundation.layout.fillMaxWidth
+                import androidx.compose.foundation.layout.height
+                import androidx.compose.runtime.Composable
+                import androidx.compose.ui.Modifier
+                import com.github.jershell.shadcn.components.resizable.ResizableOrientation
+                import com.github.jershell.shadcn.components.resizable.ResizablePanelGroup
+                import com.github.jershell.shadcn.components.typography.P
+                import com.github.jershell.shadcn.theme.BaseTokens
+
+                @Composable
+                fun ResizableExample() {
+                    ResizablePanelGroup(
+                        modifier = Modifier.fillMaxWidth().height(BaseTokens.token256),
+                        orientation = ResizableOrientation.Horizontal,
+                    ) {
+                        panel { P("Files") }
+                        handle(withHandle = true)
+                        panel {
+                            ResizablePanelGroup(
+                                modifier = Modifier.fillMaxSize(),
+                                orientation = ResizableOrientation.Vertical,
+                            ) {
+                                panel { P("Editor") }
+                                handle(withHandle = true)
+                                panel { P("Terminal") }
+                            }
                         }
                     }
                 }
-            """.trimIndent(),
-            selected = false,
-            selectEnabled = true,
-            copyEnabled = true,
+                ```
+            """,
         )
     }
 }

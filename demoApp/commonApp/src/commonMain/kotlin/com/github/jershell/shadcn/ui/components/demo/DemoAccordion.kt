@@ -101,5 +101,34 @@ fun DemoAccordion() {
                 }
             }
         }
+
+        CodeUsage(
+            markdown = """
+                ```kotlin
+                import androidx.compose.runtime.*
+                import com.github.jershell.shadcn.components.accordion.*
+                import com.github.jershell.shadcn.components.typography.P
+
+                @Composable
+                fun DeliveryFAQ() {
+                    var expanded by remember { mutableStateOf(setOf(1)) }
+                    Accordion(
+                        expandedKeys = expanded,
+                        onExpandedKeysChange = { expanded = it },
+                        type = AccordionType.Multiple,
+                    ) {
+                        AccordionItem(key = 1) {
+                            AccordionTrigger { P("When will my order arrive?") }
+                            AccordionContent { P("Delivery takes 30 to 45 minutes.") }
+                        }
+                        AccordionItem(key = 2) {
+                            AccordionTrigger { P("Can I pick up my order?") }
+                            AccordionContent { P("Choose pickup at checkout.") }
+                        }
+                    }
+                }
+                ```
+            """,
+        )
     }
 }

@@ -16,6 +16,7 @@ import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -47,6 +48,12 @@ import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.toggleableState
+import androidx.compose.ui.state.ToggleableState
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.composeunstyled.AnchorAlignment
@@ -64,6 +71,7 @@ import com.composables.icons.lucide.Check
 import com.composables.icons.lucide.ChevronRight
 import com.composables.icons.lucide.Lucide
 import com.github.jershell.shadcn.anchored.FlipAnchoredFloatingContent
+import com.github.jershell.shadcn.components.picker.PickerPresentation
 import com.github.jershell.shadcn.theme.BaseTokens
 import com.github.jershell.shadcn.theme.ColorProps
 import com.github.jershell.shadcn.theme.ColorTokens
@@ -101,8 +109,8 @@ interface DropdownMenuEntryScope
 internal val DropdownMenuEntryScopeInstance: DropdownMenuEntryScope = object : DropdownMenuEntryScope {}
 
 /**
- * A dropdown menu styled after the shadcn/ui Dropdown Menu, built on top of
- * [UnstyledDropdownMenu]. Provides menu semantics from the primitive: keyboard
+ * Adapts to [LocalMenuPresentation]. The default popup uses [UnstyledDropdownMenu]
+ * and provides menu semantics from the primitive: keyboard
  * navigation (arrows/Home/End/Enter), Escape to close, click outside to close,
  * Tab exits the menu and continues focus traversal.
  *
@@ -111,7 +119,7 @@ internal val DropdownMenuEntryScopeInstance: DropdownMenuEntryScope = object : D
  *
  * Use [DropdownMenuContent] inside the [content] slot and fill it with
  * [DropdownMenuItem], [DropdownMenuCheckboxItem], [DropdownMenuRadioGroup] +
- * `DropdownMenuRadioItem`, [DropdownMenuSub] + `DropdownMenuSubContent`,
+ * `DropdownMenuRadioItem`, [DropdownMenuSub],
  * [DropdownMenuLabel], [DropdownMenuSeparator] and [DropdownMenuShortcut].
  *
  * @param expanded Whether the menu is open.
@@ -121,7 +129,7 @@ internal val DropdownMenuEntryScopeInstance: DropdownMenuEntryScope = object : D
  * @param sideOffset Gap between the anchor and the panel (`sideOffset=4` in the reference).
  * @param alignmentOffset Additional offset along the anchor axis.
  * @param anchor The trigger content the menu is anchored to.
- * @param content The menu content; composed only while the panel is measured.
+ * @param content Menu entries wrapped in [DropdownMenuContent].
  */
 @Composable
 fun DropdownMenu(
@@ -135,7 +143,47 @@ fun DropdownMenu(
     anchor: @Composable () -> Unit,
     content: @Composable DropdownMenuScope.() -> Unit,
 ) {
-    CompositionLocalProvider(LocalDropdownMenuClose provides { onExpandedChange(false) }) {
+    DropdownMenu(
+        expanded = expanded,
+        onExpandedChange = onExpandedChange,
+        modifier = modifier,
+        side = side,
+        alignment = alignment,
+        sideOffset = sideOffset,
+        alignmentOffset = alignmentOffset,
+        presentation = LocalMenuPresentation.current,
+        anchor = anchor,
+        content = content,
+    )
+}
+
+/**
+ * Overrides [LocalMenuPresentation] for a single menu. The optional [sheetHeader]
+ * scrolls with the root page. Anchor offsets and panel sizing apply only to popups.
+ */
+@Composable
+fun DropdownMenu(
+    expanded: Boolean,
+    onExpandedChange: (Boolean) -> Unit,
+    modifier: Modifier = Modifier,
+    side: AnchorSide = AnchorSide.Bottom,
+    alignment: AnchorAlignment = AnchorAlignment.Start,
+    sideOffset: Dp = TwDimensions.gapGapToken1,
+    alignmentOffset: Dp = 0.dp,
+    presentation: PickerPresentation = LocalMenuPresentation.current,
+    sheetHeader: (@Composable () -> Unit)? = null,
+    anchor: @Composable () -> Unit,
+    content: @Composable DropdownMenuScope.() -> Unit,
+) {
+    if (presentation is PickerPresentation.BottomSheet) {
+        Box(modifier, propagateMinConstraints = true) { anchor() }
+        MenuSheet(expanded, onExpandedChange, presentation, sheetHeader, content)
+        return
+    }
+    CompositionLocalProvider(
+        LocalMenuPage provides null,
+        LocalDropdownMenuClose provides { onExpandedChange(false) },
+    ) {
         UnstyledDropdownMenu(
             expanded = expanded,
             onExpandedChange = onExpandedChange,
@@ -157,7 +205,7 @@ fun DropdownMenu(
  * The panel lays out its direct children vertically, the width grows to the widest
  * child but never below `8rem`; override via [modifier].
  *
- * @param modifier Modifier applied to the panel container.
+ * @param modifier Modifier for the popup panel. The sheet provides its own width and scrolling.
  * @param content Panel content; direct children are stacked vertically.
  */
 @Composable
@@ -165,10 +213,7 @@ fun DropdownMenuScope.DropdownMenuContent(
     modifier: Modifier = Modifier,
     content: @Composable DropdownMenuEntryScope.() -> Unit,
 ) {
-    DropdownMenuPanel(
-        modifier = modifier.menuPanelStyle(minWidth = BaseTokens.token128), // min-w-[8rem]
-        content = { with(DropdownMenuEntryScopeInstance) { content() } },
-    )
+    MenuPanel(modifier, BaseTokens.token128, content)
 }
 
 /**
@@ -182,6 +227,10 @@ fun DropdownMenuScope.MenuPanel(
     minWidth: Dp,
     content: @Composable DropdownMenuEntryScope.() -> Unit,
 ) {
+    if (this === SheetMenuScope) {
+        content(DropdownMenuEntryScopeInstance)
+        return
+    }
     DropdownMenuPanel(
         modifier = modifier.menuPanelStyle(minWidth = minWidth),
         content = { with(DropdownMenuEntryScopeInstance) { content() } },
@@ -249,7 +298,10 @@ fun DropdownMenuEntryScope.DropdownMenuCheckboxItem(
 ) {
     DropdownMenuRow(
         onClick = { onCheckedChange(!checked) },
-        modifier = modifier,
+        modifier = modifier.semantics {
+            role = Role.Checkbox
+            toggleableState = ToggleableState(checked)
+        },
         enabled = enabled,
         closeOnClick = closeOnClick,
         interactionSource = interactionSource,
@@ -321,7 +373,10 @@ class DropdownMenuRadioGroupScope<K> internal constructor(
                 onClick()
                 onSelectedChange(key)
             },
-            modifier = modifier,
+            modifier = modifier.semantics {
+                role = Role.RadioButton
+                this.selected = isSelected
+            },
             enabled = enabled,
             closeOnClick = closeOnClick,
             interactionSource = interactionSource,
@@ -344,7 +399,8 @@ class DropdownMenuRadioGroupScope<K> internal constructor(
 
 /**
  * A submenu inside [DropdownMenuContent], matching the shadcn/ui `DropdownMenuSub`.
- * The panel opens on the end side of the trigger and closes on click outside, on
+ * In a sheet this navigates to a new page with a back button. In a popup
+ * the panel opens on the end side of the trigger and closes on click outside, on
  * Escape, on ArrowLeft inside the panel or when the trigger is clicked again.
  *
  * @param expanded Whether the submenu panel is open.
@@ -364,6 +420,38 @@ fun DropdownMenuEntryScope.DropdownMenuSub(
     trigger: @Composable RowScope.() -> Unit,
     content: @Composable DropdownMenuEntryScope.() -> Unit,
 ) {
+    val row: @Composable () -> Unit = {
+        DropdownMenuRow(
+            onClick = { onExpandedChange(!expanded) },
+            enabled = true,
+            variant = DropdownMenuItemVariant.Default,
+            closeOnClick = false,
+            interactionSource = null,
+            startPadding = TwDimensions.paddingPxToken2,
+            forceHighlighted = expanded,
+        ) {
+            Row(
+                modifier = Modifier.weight(1f),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(TwDimensions.gapGapToken2),
+            ) {
+                trigger()
+            }
+            UnstyledIcon(
+                imageVector = Lucide.ChevronRight,
+                contentDescription = null,
+                modifier = Modifier.size(TwDimensions.heightHToken4),
+                tint = Theme[ColorProps][ColorTokens.mutedForeground],
+            )
+        }
+    }
+    val page = LocalMenuPage.current
+    if (page != null) {
+        if (expanded) SubmenuPage(page, onExpandedChange, content)
+        row()
+        return
+    }
+
     if (expanded) {
         EscapeHandler { onExpandedChange(false) }
     }
@@ -387,31 +475,7 @@ fun DropdownMenuEntryScope.DropdownMenuSub(
         side = AnchorSide.End,
         alignment = alignment,
         sideOffset = TwDimensions.gapGapToken1,
-        anchor = {
-            DropdownMenuRow(
-                onClick = { onExpandedChange(!expanded) },
-                enabled = true,
-                variant = DropdownMenuItemVariant.Default,
-                closeOnClick = false,
-                interactionSource = null,
-                startPadding = TwDimensions.paddingPxToken2,
-                forceHighlighted = expanded,
-            ) {
-                Row(
-                    modifier = Modifier.weight(1f),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(TwDimensions.gapGapToken2),
-                ) {
-                    trigger()
-                }
-                UnstyledIcon(
-                    imageVector = Lucide.ChevronRight,
-                    contentDescription = null,
-                    modifier = Modifier.size(TwDimensions.heightHToken4),
-                    tint = Theme[ColorProps][ColorTokens.mutedForeground],
-                )
-            }
-        },
+        anchor = row,
     )
 }
 
@@ -468,6 +532,7 @@ fun DropdownMenuShortcut(
     text: String,
     modifier: Modifier = Modifier,
 ) {
+    if (LocalMenuPage.current != null) return
     BasicText(
         text = text,
         modifier = modifier,
@@ -487,14 +552,16 @@ fun RowScope.DropdownMenuItemText(
     modifier: Modifier = Modifier.weight(1f),
 ) {
     val color = LocalDropdownMenuItemContentColor.current
+    val sheet = LocalMenuPage.current != null
+    val style = if (sheet) TypographyStyles.textBaseRegular else TypographyStyles.textSmRegular
     BasicText(
         text = text,
         modifier = modifier,
-        style = TypographyStyles.textSmRegular.copy(
+        style = style.copy(
             color = if (color != Color.Unspecified) color
             else resolveDropdownMenuItemColors(DropdownMenuItemVariant.Default).content,
         ),
-        maxLines = 1,
+        maxLines = if (sheet) Int.MAX_VALUE else 1,
         overflow = TextOverflow.Ellipsis,
     )
 }
@@ -509,10 +576,11 @@ fun RowScope.DropdownMenuItemIcon(
     contentDescription: String? = null,
 ) {
     val color = LocalDropdownMenuItemContentColor.current
+    val size = if (LocalMenuPage.current != null) TwDimensions.heightHToken5 else TwDimensions.heightHToken4
     UnstyledIcon(
         imageVector = imageVector,
         contentDescription = contentDescription,
-        modifier = modifier.size(TwDimensions.heightHToken4),
+        modifier = modifier.size(size),
         tint = if (color != Color.Unspecified) color
         else Theme[ColorProps][ColorTokens.mutedForeground],
     )
@@ -549,14 +617,15 @@ private fun DropdownMenuRow(
     }
     val contentColor = if (highlighted) colors.focusContent else colors.content
     val close = LocalDropdownMenuClose.current
+    val sheet = LocalMenuPage.current != null
+    val padding = Modifier.padding(start = startPadding, end = endPadding).padding(vertical = BaseTokens.token6)
 
     CompositionLocalProvider(LocalDropdownMenuItemContentColor provides contentColor) {
         UnstyledDropdownMenuItem(
             onClick = {
+                if (closeOnClick && sheet) close()
                 onClick()
-                if (closeOnClick) {
-                    close()
-                }
+                if (closeOnClick && !sheet) close()
             },
             enabled = enabled,
             closeOnClick = false,
@@ -567,13 +636,15 @@ private fun DropdownMenuRow(
                 .alpha(if (enabled) 1f else 0.5f)
                 .clip(shape)
                 .background(background)
-                .padding(start = startPadding, end = endPadding)
-                .padding(vertical = BaseTokens.token6), // py-1.5
+                .then(if (sheet) Modifier else padding),
             content = {
                 Row(
-                    modifier = Modifier.fillMaxWidth(),
+                    modifier = Modifier.fillMaxWidth()
+                        .then(if (sheet) Modifier.heightIn(min = BaseTokens.token48).then(padding) else Modifier),
                     verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(TwDimensions.gapGapToken2),
+                    horizontalArrangement = Arrangement.spacedBy(
+                        if (sheet) TwDimensions.gapGapToken3 else TwDimensions.gapGapToken2,
+                    ),
                     content = content,
                 )
             },

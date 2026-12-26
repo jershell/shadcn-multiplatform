@@ -37,7 +37,6 @@ import com.github.jershell.shadcn.components.item.ItemSize
 import com.github.jershell.shadcn.components.item.ItemTitle
 import com.github.jershell.shadcn.components.item.ItemVariant
 import com.github.jershell.shadcn.components.typography.H4
-import com.github.jershell.shadcn.components.typography.InlineCode
 import com.github.jershell.shadcn.components.typography.Muted
 import com.github.jershell.shadcn.components.typography.P
 import com.github.jershell.shadcn.theme.ColorProps
@@ -76,7 +75,6 @@ import com.github.jershell.shadcn.demoapp.generated.resources.item_shadcn
 import com.github.jershell.shadcn.demoapp.generated.resources.item_shadcn_vercel_com
 import com.github.jershell.shadcn.demoapp.generated.resources.item_transparent_background_regular_spacing
 import com.github.jershell.shadcn.demoapp.generated.resources.item_updated_2_hours_ago
-import com.github.jershell.shadcn.demoapp.generated.resources.item_usage
 import com.github.jershell.shadcn.demoapp.generated.resources.item_use_itemgroup_with_separators_to_build_structure
 import com.github.jershell.shadcn.demoapp.generated.resources.item_use_variant_and_size_to_adapt_item_appearance
 import com.github.jershell.shadcn.demoapp.generated.resources.item_v0_1_5_lg
@@ -260,21 +258,33 @@ fun DemoItem() {
             }
         }
 
-        Muted(stringResource(Res.string.item_usage))
-        InlineCode(
-            text = """
-                Item(variant = ItemVariant.Outline, size = ItemSize.Default) {
-                    ItemMedia(variant = ItemMediaVariant.Icon) { Icon() }
-                    ItemContent {
-                        ItemTitle("Title")
-                        ItemDescription("Description")
+        CodeUsage(
+            markdown = """
+                ```kotlin
+                import androidx.compose.foundation.layout.size
+                import androidx.compose.runtime.Composable
+                import com.composables.icons.lucide.Inbox
+                import com.composables.icons.lucide.Lucide
+                import com.github.jershell.shadcn.components.button.Button
+                import com.github.jershell.shadcn.components.button.ButtonText
+                import com.github.jershell.shadcn.components.item.*
+                import com.github.jershell.shadcn.components.toast.Toast
+
+                @Composable
+                fun ItemExample() {
+                    Item(variant = ItemVariant.Outline, size = ItemSize.Default) {
+                        ItemMedia(variant = ItemMediaVariant.Icon) {
+                            ItemIcon(imageVector = Lucide.Inbox, contentDescription = null)
+                        }
+                        ItemContent {
+                            ItemTitle("Title")
+                            ItemDescription("Description")
+                        }
+                        ItemActions { Button(onClick = { Toast("Opened") }) { ButtonText("Action") } }
                     }
-                    ItemActions { Button(onClick = {}) { ButtonText("Action") } }
                 }
-            """.trimIndent(),
-            selected = false,
-            selectEnabled = true,
-            copyEnabled = true,
+                ```
+            """,
         )
     }
 }

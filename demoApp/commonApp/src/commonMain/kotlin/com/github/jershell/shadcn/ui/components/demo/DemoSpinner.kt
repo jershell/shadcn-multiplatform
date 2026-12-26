@@ -17,7 +17,6 @@ import com.github.jershell.shadcn.components.input.Input
 import com.github.jershell.shadcn.components.spinner.Spinner
 import com.github.jershell.shadcn.components.spinner.SpinnerVariant
 import com.github.jershell.shadcn.components.typography.H4
-import com.github.jershell.shadcn.components.typography.InlineCode
 import com.github.jershell.shadcn.components.typography.Muted
 import com.github.jershell.shadcn.components.typography.P
 import com.github.jershell.shadcn.theme.ColorProps
@@ -39,7 +38,6 @@ import com.github.jershell.shadcn.demoapp.generated.resources.spinner_processing
 import com.github.jershell.shadcn.demoapp.generated.resources.spinner_search_in
 import com.github.jershell.shadcn.demoapp.generated.resources.spinner_show_loading_state_inside_button_content
 import com.github.jershell.shadcn.demoapp.generated.resources.spinner_standalone_loading_block_with_explanatory_text
-import com.github.jershell.shadcn.demoapp.generated.resources.spinner_usage
 import com.github.jershell.shadcn.demoapp.generated.resources.spinner_use_spinner_in_input_addon_scope
 import com.github.jershell.shadcn.demoapp.generated.resources.spinner_use_your_own_drawable_resources_as_spinner_icons
 import org.jetbrains.compose.resources.painterResource
@@ -124,29 +122,39 @@ fun DemoSpinner() {
             }
         }
 
-        Muted(stringResource(Res.string.spinner_usage))
-        InlineCode(
-            text = """
-                Spinner()
-                
-                Spinner(
-                    painter = painterResource(Res.drawable.ic_cyclone),
-                    size = 20.dp,
-                )
-                
-                Button(onClick = {}) {
-                    Spinner()
-                    ButtonText("Loading...")
+        CodeUsage(
+            markdown = """
+                ```kotlin
+                import androidx.compose.foundation.layout.Arrangement
+                import androidx.compose.foundation.layout.Column
+                import androidx.compose.foundation.layout.size
+                import androidx.compose.foundation.text.input.rememberTextFieldState
+                import androidx.compose.runtime.Composable
+                import com.composables.icons.lucide.LoaderCircle
+                import com.composables.icons.lucide.Lucide
+                import com.github.jershell.shadcn.components.button.Button
+                import com.github.jershell.shadcn.components.button.ButtonText
+                import com.github.jershell.shadcn.components.input.Input
+                import com.github.jershell.shadcn.components.spinner.Spinner
+                import com.github.jershell.shadcn.theme.BaseTokens
+
+                @Composable
+                fun SpinnerExample() {
+                    Column(verticalArrangement = Arrangement.spacedBy(BaseTokens.token8)) {
+                        Spinner()
+                        Spinner(imageVector = Lucide.LoaderCircle, size = BaseTokens.token20)
+                        Button(onClick = {}, enabled = false) {
+                            Spinner()
+                            ButtonText("Loading…")
+                        }
+                        Input(
+                            state = rememberTextFieldState("Search"),
+                            endAddon = { Spinner() },
+                        )
+                    }
                 }
-                
-                Input(
-                    state = state,
-                    endAddon = { Spinner() },
-                )
-            """.trimIndent(),
-            selected = false,
-            selectEnabled = true,
-            copyEnabled = true,
+                ```
+            """,
         )
     }
 }

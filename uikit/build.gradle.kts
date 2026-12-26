@@ -86,7 +86,6 @@ kotlin {
             api(libs.composeunstyled.modal)
             api(libs.composeunstyled.modal.bottom.sheet)
             api(libs.composeunstyled.outline)
-            api(libs.composeunstyled.platformtheme)
             api(libs.composeunstyled.portal)
             api(libs.composeunstyled.progress)
             api(libs.composeunstyled.radio.group)
@@ -107,7 +106,6 @@ kotlin {
 
             // table engine (exposed as api so its own types stay usable)
             api(libs.compose.data.table)
-            api(libs.compose.data.table)
         }
 
         commonTest.dependencies {
@@ -125,9 +123,12 @@ kotlin {
         }
 
         jvmMain.dependencies {
-            implementation(compose.desktop.currentOs)
             implementation(libs.kotlinx.coroutines.swing)
             implementation(libs.ktor.client.okhttp)
+        }
+
+        jvmTest.dependencies {
+            runtimeOnly(compose.desktop.currentOs)
         }
 
         webMain.dependencies {

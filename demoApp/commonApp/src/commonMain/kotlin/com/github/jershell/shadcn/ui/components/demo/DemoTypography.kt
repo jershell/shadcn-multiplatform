@@ -56,7 +56,6 @@ import com.github.jershell.shadcn.demoapp.generated.resources.typography_small
 import com.github.jershell.shadcn.demoapp.generated.resources.typography_small_description
 import com.github.jershell.shadcn.demoapp.generated.resources.typography_taxing_laughter
 import com.github.jershell.shadcn.demoapp.generated.resources.typography_updated_two_minutes_ago
-import com.github.jershell.shadcn.demoapp.generated.resources.typography_usage
 import com.github.jershell.shadcn.theme.TypographyStyles
 import org.jetbrains.compose.resources.stringResource
 
@@ -70,11 +69,24 @@ fun DemoTypography() {
             title = stringResource(Res.string.typography_headings),
             description = stringResource(Res.string.typography_headings_description),
             usage = """
-                H1(text = "Taxing Laughter")
-                H2(text = "Taxing Laughter")
-                H3(text = "Taxing Laughter")
-                H4(text = "Taxing Laughter")
-            """.trimIndent(),
+                ```kotlin
+                import androidx.compose.foundation.layout.Arrangement
+                import androidx.compose.foundation.layout.Column
+                import androidx.compose.runtime.Composable
+                import com.github.jershell.shadcn.components.typography.*
+                import com.github.jershell.shadcn.theme.BaseTokens
+
+                @Composable
+                fun HeadingsExample() {
+                    Column(verticalArrangement = Arrangement.spacedBy(BaseTokens.token8)) {
+                        H1(text = "Taxing Laughter")
+                        H2(text = "Taxing Laughter")
+                        H3(text = "Taxing Laughter")
+                        H4(text = "Taxing Laughter")
+                    }
+                }
+                ```
+            """,
         ) {
             H1(text = stringResource(Res.string.typography_taxing_laughter))
             H2(text = stringResource(Res.string.typography_taxing_laughter))
@@ -84,56 +96,136 @@ fun DemoTypography() {
         TypographySection(
             title = stringResource(Res.string.typography_paragraph),
             description = stringResource(Res.string.typography_paragraph_description),
-            usage = "P(text = \"Lorem ipsum dolor sit amet...\")",
+            usage = """
+                ```kotlin
+                import androidx.compose.runtime.Composable
+                import com.github.jershell.shadcn.components.typography.P
+
+                @Composable
+                fun ParagraphExample() {
+                    P(text = "Your order has been received.")
+                }
+                ```
+            """,
         ) {
             P(stringResource(Res.string.typography_lorem_ipsum_dolor_sit_amet_consectetur_adipiscin))
         }
         TypographySection(
             title = stringResource(Res.string.typography_lead),
             description = stringResource(Res.string.typography_lead_description),
-            usage = "Lead(text = \"Once upon a time...\")",
+            usage = """
+                ```kotlin
+                import androidx.compose.runtime.Composable
+                import com.github.jershell.shadcn.components.typography.Lead
+
+                @Composable
+                fun LeadExample() {
+                    Lead(text = "A guide to your first order.")
+                }
+                ```
+            """,
         ) {
             Lead(text = stringResource(Res.string.typography_once_upon_a_time))
         }
         TypographySection(
             title = stringResource(Res.string.typography_muted),
             description = stringResource(Res.string.typography_muted_description),
-            usage = "Muted(text = \"Enter your email\")",
+            usage = """
+                ```kotlin
+                import androidx.compose.runtime.Composable
+                import com.github.jershell.shadcn.components.typography.Muted
+
+                @Composable
+                fun MutedExample() {
+                    Muted(text = "Enter your email")
+                }
+                ```
+            """,
         ) {
             Muted(text = stringResource(Res.string.typography_enter_your_email))
         }
         TypographySection(
             title = stringResource(Res.string.typography_large),
             description = stringResource(Res.string.typography_large_description),
-            usage = "Large(text = \"Are you absolutely sure?\")",
+            usage = """
+                ```kotlin
+                import androidx.compose.runtime.Composable
+                import com.github.jershell.shadcn.components.typography.Large
+
+                @Composable
+                fun LargeExample() {
+                    Large(text = "Are you absolutely sure?")
+                }
+                ```
+            """,
         ) {
             Large(text = stringResource(Res.string.typography_are_you_absolutely_sure))
         }
         TypographySection(
             title = stringResource(Res.string.typography_small),
             description = stringResource(Res.string.typography_small_description),
-            usage = "Small(text = \"Enter your email\")",
+            usage = """
+                ```kotlin
+                import androidx.compose.runtime.Composable
+                import com.github.jershell.shadcn.components.typography.Small
+
+                @Composable
+                fun SmallExample() {
+                    Small(text = "Enter your email")
+                }
+                ```
+            """,
         ) {
             Small(text = stringResource(Res.string.typography_enter_your_email))
         }
         TypographySection(
             title = stringResource(Res.string.typography_extrasmall),
             description = stringResource(Res.string.typography_extrasmall_description),
-            usage = "ExtraSmall(text = \"Updated 2 minutes ago\")",
+            usage = """
+                ```kotlin
+                import androidx.compose.runtime.Composable
+                import com.github.jershell.shadcn.components.typography.ExtraSmall
+
+                @Composable
+                fun ExtraSmallExample() {
+                    ExtraSmall(text = "Updated 2 minutes ago")
+                }
+                ```
+            """,
         ) {
             ExtraSmall(text = stringResource(Res.string.typography_updated_two_minutes_ago))
         }
         TypographySection(
             title = stringResource(Res.string.typography_blockquote),
             description = stringResource(Res.string.typography_blockquote_description),
-            usage = "Blockquote(text = \"The best way to predict the future...\")",
+            usage = """
+                ```kotlin
+                import androidx.compose.runtime.Composable
+                import com.github.jershell.shadcn.components.typography.Blockquote
+
+                @Composable
+                fun BlockquoteExample() {
+                    Blockquote(text = "Check your inbox for the confirmation.")
+                }
+                ```
+            """,
         ) {
             Blockquote(text = stringResource(Res.string.typography_predict_the_future))
         }
         TypographySection(
             title = stringResource(Res.string.typography_list),
             description = stringResource(Res.string.typography_list_description),
-            usage = "UnorderedList(items = listOf(\"foo\", \"bar\"))",
+            usage = """
+                ```kotlin
+                import androidx.compose.runtime.Composable
+                import com.github.jershell.shadcn.components.typography.UnorderedList
+
+                @Composable
+                fun UnorderedListExample() {
+                    UnorderedList(items = listOf("foo", "bar"))
+                }
+                ```
+            """,
         ) {
             UnorderedList(
                 items = listOf(
@@ -146,13 +238,21 @@ fun DemoTypography() {
             title = stringResource(Res.string.typography_inline_code),
             description = stringResource(Res.string.typography_inline_code_description),
             usage = """
-                InlineCode(
-                    text = "@radix-ui/react-alert-dialog",
-                    selected = false,
-                    selectEnabled = true,
-                    copyEnabled = true,
-                )
-            """.trimIndent(),
+                ```kotlin
+                import androidx.compose.runtime.Composable
+                import com.github.jershell.shadcn.components.typography.InlineCode
+
+                @Composable
+                fun InlineCodeExample() {
+                    InlineCode(
+                        text = "@radix-ui/react-alert-dialog",
+                        selected = false,
+                        selectEnabled = true,
+                        copyEnabled = true,
+                    )
+                }
+                ```
+            """,
         ) {
             InlineCode(
                 text = stringResource(Res.string.typography_radix_ui_react_alert_dialog),
@@ -165,11 +265,20 @@ fun DemoTypography() {
             title = stringResource(Res.string.typography_scale),
             description = stringResource(Res.string.typography_scale_description),
             usage = """
-                TypographyText(
-                    text = "The quick brown fox...",
-                    style = TypographyStyles.textLgRegular,
-                )
-            """.trimIndent(),
+                ```kotlin
+                import androidx.compose.runtime.Composable
+                import com.github.jershell.shadcn.components.typography.TypographyText
+                import com.github.jershell.shadcn.theme.TypographyStyles
+
+                @Composable
+                fun TypographyTextExample() {
+                    TypographyText(
+                        text = "The quick brown fox jumps over the lazy dog.",
+                        style = TypographyStyles.textLgRegular,
+                    )
+                }
+                ```
+            """,
         ) {
             ScaleRow("xs · 12/16", TypographyStyles.textXsRegular)
             ScaleRow("sm · 14/20", TypographyStyles.textSmRegular)
@@ -199,13 +308,7 @@ private fun TypographySection(
         H4(title)
         P(description)
         example()
-        Muted(stringResource(Res.string.typography_usage))
-        InlineCode(
-            text = usage,
-            selected = false,
-            selectEnabled = true,
-            copyEnabled = true,
-        )
+        CodeUsage(usage)
     }
 }
 

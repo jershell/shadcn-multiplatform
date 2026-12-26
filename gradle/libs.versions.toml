@@ -1,18 +1,17 @@
 [versions]
-libversion = "1.1.1-dev"
+libversion = "1.2.0"
 
-
-charts = "2.4.0"
+charts = "3.2.0"
 iconsTabler = "2.2.1"
 kflate = "1.0.0"
 composeUriPainter = "1.2.0"
 koinCompose = "4.2.2"
-kotlin = "2.4.0"
+kotlin = "2.5.0"
 vanniktechMavenPublish = "0.37.0"
-compose-multiplatform = "1.12.0"
+compose-multiplatform = "1.13.0"
 kotlinxIo = "0.9.0"
 slf4jSimple = "2.0.18"
-unstyled = "2.10.2"
+unstyled = "2.11.0"
 agp = "9.1.1"
 androidx-activityCompose = "1.12.0"
 kotlinx-coroutines = "1.11.0"
@@ -29,16 +28,18 @@ ripple = "1.1.0"
 window = "1.4.0"
 semver="2.0.0"
 compose-data-table = "1.0.7"
+markdownRenderer = "0.43.0"
 
 [libraries]
-charts = { module = "io.github.dautovicharis:charts", version.ref = "charts" }
+charts = { module = "io.github.hdcharts:charts", version.ref = "charts" }
 kflate = { module = "com.rafambn:KFlate", version.ref = "kflate" }
 koin-compose = { module = "io.insert-koin:koin-compose", version.ref = "koinCompose" }
 koin-compose-viewmodel = { module = "io.insert-koin:koin-compose-viewmodel", version.ref = "koinCompose" }
 kotlin-stdlib = { module = "org.jetbrains.kotlin:kotlin-stdlib", version.ref = "kotlin" }
 kotlinx-io-core = { module = "org.jetbrains.kotlinx:kotlinx-io-core", version.ref = "kotlinxIo" }
 semver = { module = "net.swiftzer.semver:semver", version.ref = "semver" }
-
+markdown-renderer = { module = "com.mikepenz:multiplatform-markdown-renderer", version.ref = "markdownRenderer" }
+markdown-renderer-code = { module = "com.mikepenz:multiplatform-markdown-renderer-code", version.ref = "markdownRenderer" }
 compose-runtime = { module = "org.jetbrains.compose.runtime:runtime", version.ref = "compose-multiplatform" }
 compose-ui = { module = "org.jetbrains.compose.ui:ui", version.ref = "compose-multiplatform" }
 compose-foundation = { module = "org.jetbrains.compose.foundation:foundation", version.ref = "compose-multiplatform" }
@@ -70,7 +71,6 @@ composeunstyled-icon = { module = "com.composables:composeunstyled-icon", versio
 composeunstyled-modal = { module = "com.composables:composeunstyled-modal", version.ref = "unstyled" }
 composeunstyled-modal-bottom-sheet = { module = "com.composables:composeunstyled-modal-bottom-sheet", version.ref = "unstyled" }
 composeunstyled-outline = { module = "com.composables:composeunstyled-outline", version.ref = "unstyled" }
-composeunstyled-platformtheme = { module = "com.composables:composeunstyled-platformtheme", version.ref = "unstyled" }
 composeunstyled-portal = { module = "com.composables:composeunstyled-portal", version.ref = "unstyled" }
 composeunstyled-progress = { module = "com.composables:composeunstyled-progress", version.ref = "unstyled" }
 composeunstyled-radio-group = { module = "com.composables:composeunstyled-radio-group", version.ref = "unstyled" }

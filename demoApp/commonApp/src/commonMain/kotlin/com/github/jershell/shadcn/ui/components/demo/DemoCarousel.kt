@@ -61,6 +61,38 @@ fun DemoCarousel() {
         SectionDivider()
 
         ApiExample()
+
+        CodeUsage(
+            markdown = """
+                ```kotlin
+                import androidx.compose.foundation.layout.*
+                import androidx.compose.runtime.Composable
+                import androidx.compose.ui.Alignment
+                import androidx.compose.ui.Modifier
+                import com.github.jershell.shadcn.components.carousel.*
+                import com.github.jershell.shadcn.components.typography.P
+                import com.github.jershell.shadcn.theme.BaseTokens
+
+                @Composable
+                fun MenuCarousel() {
+                    val slides = listOf("Breakfast", "Lunch", "Dinner")
+                    val state = rememberCarouselState(pageCount = slides.size)
+                    Carousel(
+                        state = state,
+                        modifier = Modifier.fillMaxWidth().padding(horizontal = BaseTokens.token48),
+                    ) {
+                        CarouselContent { page ->
+                            CarouselItem(Modifier.fillMaxWidth().height(BaseTokens.token128)) {
+                                P(slides[page], Modifier.align(Alignment.Center))
+                            }
+                        }
+                        CarouselPrevious()
+                        CarouselNext()
+                    }
+                }
+                ```
+            """,
+        )
     }
 }
 

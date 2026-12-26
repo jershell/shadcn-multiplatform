@@ -17,8 +17,6 @@ import com.github.jershell.shadcn.components.combobox.ComboboxItem
 import com.github.jershell.shadcn.components.combobox.ComboboxItemIndicator
 import com.github.jershell.shadcn.components.combobox.ComboboxItemText
 import com.github.jershell.shadcn.components.typography.H4
-import com.github.jershell.shadcn.components.typography.InlineCode
-import com.github.jershell.shadcn.components.typography.Muted
 import com.github.jershell.shadcn.components.typography.P
 import com.github.jershell.shadcn.models.DataItem
 import com.github.jershell.shadcn.demoapp.generated.resources.Res
@@ -47,7 +45,6 @@ import com.github.jershell.shadcn.demoapp.generated.resources.combobox_single_se
 import com.github.jershell.shadcn.demoapp.generated.resources.combobox_starts_with
 import com.github.jershell.shadcn.demoapp.generated.resources.combobox_swift
 import com.github.jershell.shadcn.demoapp.generated.resources.combobox_typescript
-import com.github.jershell.shadcn.demoapp.generated.resources.combobox_usage
 import com.github.jershell.shadcn.demoapp.generated.resources.combobox_viewer
 import org.jetbrains.compose.resources.stringResource
 
@@ -167,29 +164,47 @@ fun DemoCombobox() {
             )
         }
 
-        Muted(stringResource(Res.string.combobox_usage))
-        InlineCode(
-            text = """
-                Combobox(
-                    items = items,
-                    selected = selected,
-                    onSelectedChange = { selected = it },
-                    placeholder = "Select a language",
-                    emptyText = "No language found.",
-                )
+        CodeUsage(
+            markdown = """
+                ```kotlin
+                import androidx.compose.foundation.layout.Arrangement
+                import androidx.compose.foundation.layout.Column
+                import androidx.compose.runtime.*
+                import com.github.jershell.shadcn.components.combobox.Combobox
+                import com.github.jershell.shadcn.models.DataItem
+                import com.github.jershell.shadcn.theme.BaseTokens
 
-                Combobox(
-                    items = items,
-                    selected = selected,
-                    onSelectedChange = { selected = it },
-                    placeholder = "Select languages",
-                    emptyText = "No language found.",
-                    multiple = true,
-                )
-            """.trimIndent(),
-            selected = false,
-            selectEnabled = true,
-            copyEnabled = true,
+                @Composable
+                fun ComboboxExample() {
+                    Column(verticalArrangement = Arrangement.spacedBy(BaseTokens.token8)) {
+                        val items = listOf(
+                            DataItem(1, "Kotlin", "kt"),
+                            DataItem(2, "Java", "java"),
+                            DataItem(3, "Swift", "swift"),
+                        )
+                        var single by remember { mutableStateOf(emptySet<Int>()) }
+                        var multiple by remember { mutableStateOf(emptySet<Int>()) }
+
+                        Combobox(
+                            items = items,
+                            selected = single,
+                            onSelectedChange = { single = it },
+                            placeholder = "Select a language",
+                            emptyText = "No language found.",
+                        )
+
+                        Combobox(
+                            items = items,
+                            selected = multiple,
+                            onSelectedChange = { multiple = it },
+                            placeholder = "Select languages",
+                            emptyText = "No language found.",
+                            multiple = true,
+                        )
+                    }
+                }
+                ```
+            """,
         )
     }
 }

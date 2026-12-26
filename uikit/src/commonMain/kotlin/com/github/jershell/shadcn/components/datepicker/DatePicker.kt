@@ -7,12 +7,13 @@ import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.interaction.collectIsHoveredAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.runtime.Composable
@@ -28,7 +29,6 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.vector.ImageVector
 import org.jetbrains.compose.resources.stringResource
-import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.Dp
 import com.composeunstyled.AnchorAlignment
 import com.composeunstyled.AnchorSide
@@ -42,8 +42,12 @@ import com.github.jershell.shadcn.components.calendar.Calendar
 import com.github.jershell.shadcn.components.calendar.CalendarLocale
 import com.github.jershell.shadcn.components.calendar.CalendarSelection
 import com.github.jershell.shadcn.components.calendar.CalendarSelectionMode
-import com.github.jershell.shadcn.components.calendar.CalendarState
+import com.github.jershell.shadcn.components.calendar.CalendarContent
+import com.github.jershell.shadcn.components.calendar.LocalCalendarDefaults
 import com.github.jershell.shadcn.components.calendar.rememberCalendarState
+import com.github.jershell.shadcn.components.picker.LocalPickerPresentation
+import com.github.jershell.shadcn.components.picker.PickerPresentation
+import com.github.jershell.shadcn.components.picker.PickerSheet
 import com.github.jershell.shadcn.components.popover.Popover
 import com.github.jershell.shadcn.theme.BaseTokens
 import com.github.jershell.shadcn.theme.ColorProps
@@ -63,7 +67,7 @@ import kotlinx.datetime.format.DateTimeFormatBuilder
  * Formats a date for the trigger label, e.g. `Jun 12, 2025`.
  */
 public fun defaultDatePickerFormatter(locale: CalendarLocale): (LocalDate) -> String = { date ->
-    "${locale.shortMonthNames(date.month)} ${date.dayOfMonth}, ${date.year}"
+    "${locale.shortMonthNames(date.month)} ${date.day}, ${date.year}"
 }
 
 /**
@@ -103,11 +107,31 @@ public fun datePickerFormatter(
     return { date -> format.format(date) }
 }
 
+@Deprecated("Retained for binary compatibility with the original popup picker", level = DeprecationLevel.HIDDEN)
+@Composable
+public fun DatePicker(
+    selected: LocalDate?,
+    onSelectedChange: (LocalDate?) -> Unit,
+    modifier: Modifier = Modifier,
+    placeholder: String = stringResource(Res.string.date_picker_placeholder),
+    locale: CalendarLocale = LocalCalendarDefaults.current.locale,
+    enabled: Boolean = true,
+    closeOnSelect: Boolean = true,
+    dateFormatter: (LocalDate) -> String = LocalCalendarDefaults.current.dateFormatter ?: defaultDatePickerFormatter(locale),
+    panelWidth: Dp = BaseTokens.token256, // compact, like the original
+    triggerIcon: ImageVector = Lucide.Calendar,
+) {
+    DatePicker(
+        selected, onSelectedChange, modifier, placeholder, locale, enabled, closeOnSelect,
+        dateFormatter, panelWidth, triggerIcon, presentation = LocalPickerPresentation.current,
+    )
+}
+
 /**
  * A date picker styled after the shadcn/ui Date Picker example: an outline trigger
- * button showing the selected date (or a muted [placeholder]), opening a popover with
+ * button showing the selected date (or a muted [placeholder]), opening a popup or bottom sheet with
  * a single-mode [Calendar]. Selecting a date reports it through [onSelectedChange]
- * and closes the popover when [closeOnSelect] is set.
+ * and closes the picker when [closeOnSelect] is set.
  *
  * The panel of the reference is `w-auto p-0` and the calendar carries its own `p-3`
  * padding; here the calendar needs a bounded width, so the panel defaults to a compact
@@ -117,11 +141,12 @@ public fun datePickerFormatter(
  * @param onSelectedChange Called when the user picks a date.
  * @param placeholder Trigger text when nothing is selected.
  * @param enabled Whether the trigger is interactive.
- * @param closeOnSelect Whether the popover closes after picking a date.
+ * @param closeOnSelect Whether the picker closes after picking a date.
  * @param locale Calendar localization; also used by the default trigger text.
  * @param dateFormatter Formats the selected date for the trigger text.
- * @param panelWidth Width of the calendar panel.
+ * @param panelWidth Width of the popup calendar panel.
  * @param triggerIcon Leading icon of the trigger.
+ * @param disabledDates Unavailable dates. If [selected] is unavailable, [onSelectedChange] receives null once.
  */
 @Composable
 public fun DatePicker(
@@ -129,56 +154,68 @@ public fun DatePicker(
     onSelectedChange: (LocalDate?) -> Unit,
     modifier: Modifier = Modifier,
     placeholder: String = stringResource(Res.string.date_picker_placeholder),
-    locale: CalendarLocale = CalendarLocale.Default,
+    locale: CalendarLocale = LocalCalendarDefaults.current.locale,
     enabled: Boolean = true,
     closeOnSelect: Boolean = true,
-    dateFormatter: (LocalDate) -> String = defaultDatePickerFormatter(locale),
+    dateFormatter: (LocalDate) -> String = LocalCalendarDefaults.current.dateFormatter ?: defaultDatePickerFormatter(locale),
     panelWidth: Dp = BaseTokens.token256, // compact, like the original
     triggerIcon: ImageVector = Lucide.Calendar,
+    presentation: PickerPresentation = LocalPickerPresentation.current,
+    disabledDates: (LocalDate) -> Boolean = { false },
 ) {
-    var open by remember { mutableStateOf(false) }
-    val state: CalendarState = rememberCalendarState(
+    var open by remember(enabled) { mutableStateOf(false) }
+    val date = selected?.takeUnless(disabledDates)
+    if (selected != null && date == null) {
+        LaunchedEffect(selected) { onSelectedChange(null) }
+    }
+    val state = rememberCalendarState(
         mode = CalendarSelectionMode.Single,
-        initialSelection = CalendarSelection.Single(selected),
+        initialSelection = CalendarSelection.Single(date),
+        disabledDates = disabledDates,
     )
-
-    // External changes -> calendar state.
-    LaunchedEffect(selected) {
-        val current = (state.selection as? CalendarSelection.Single)?.date
-        if (current != selected) {
-            state.selection = CalendarSelection.Single(selected)
-        }
+    LaunchedEffect(date) {
+        state.selection = CalendarSelection.Single(date)
+        if (date != null) state.currentMonth = LocalDate(date.year, date.month, 1)
     }
 
-    // Calendar picks -> report and close.
-    LaunchedEffect(state.selection) {
-        val date = (state.selection as? CalendarSelection.Single)?.date
-        if (date != selected) {
-            onSelectedChange(date)
-            if (closeOnSelect && date != null) {
-                open = false
-            }
-        }
+    val trigger: @Composable () -> Unit = {
+        DatePickerTrigger(
+            text = date?.let(dateFormatter) ?: placeholder,
+            isPlaceholder = date == null,
+            enabled = enabled,
+            icon = triggerIcon,
+            onClick = { open = !open },
+        )
     }
-
-    Popover(
-        expanded = open,
-        onExpandedChange = { open = it },
-        modifier = modifier,
-        side = AnchorSide.Bottom,
-        alignment = AnchorAlignment.Start,
-        sideOffset = TwDimensions.gapGapToken1, // 4px
-        anchor = {
-            DatePickerTrigger(
-                text = selected?.let(dateFormatter) ?: placeholder,
-                isPlaceholder = selected == null,
-                enabled = enabled,
-                icon = triggerIcon,
-                onClick = { if (enabled) open = !open },
-            )
-        },
-    ) {
-        DatePickerPanel(state = state, locale = locale, width = panelWidth)
+    val calendar: @Composable () -> Unit = {
+        CalendarContent(
+            state = state,
+            modifier = if (presentation is PickerPresentation.BottomSheet) Modifier.widthIn(max = BaseTokens.token384) else Modifier,
+            locale = locale,
+            showOutsideDays = true,
+            onDayClick = { day ->
+                if (state.disabledDates(day)) return@CalendarContent
+                if (day != date) onSelectedChange(day)
+                if (closeOnSelect) open = false
+            },
+        )
+    }
+    when (presentation) {
+        PickerPresentation.Popup -> Popover(
+            expanded = open,
+            onExpandedChange = { open = it },
+            modifier = modifier,
+            side = AnchorSide.Bottom,
+            alignment = AnchorAlignment.Start,
+            sideOffset = TwDimensions.gapGapToken1,
+            anchor = trigger,
+        ) {
+            DatePickerPanel(panelWidth, calendar)
+        }
+        is PickerPresentation.BottomSheet -> {
+            Box(modifier, propagateMinConstraints = true) { trigger() }
+            PickerSheet(open, { open = it }, presentation) { calendar() }
+        }
     }
 }
 
@@ -251,9 +288,8 @@ private fun DatePickerTrigger(
 
 @Composable
 private fun DatePickerPanel(
-    state: CalendarState,
-    locale: CalendarLocale,
     width: Dp,
+    content: @Composable () -> Unit,
 ) {
     val radius = Theme[DimProps][DimTokens.radiusMd]
     val shape = RoundedCornerShape(radius)
@@ -276,6 +312,6 @@ private fun DatePickerPanel(
             .padding(TwDimensions.paddingPxToken3), // p-3: padding around the calendar
         verticalArrangement = Arrangement.spacedBy(TwDimensions.gapGapToken1),
     ) {
-        Calendar(state = state, locale = locale)
+        content()
     }
 }

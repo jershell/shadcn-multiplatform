@@ -10,7 +10,6 @@ import com.github.jershell.shadcn.components.navigationmenu.NavigationMenu
 import com.github.jershell.shadcn.components.navigationmenu.NavigationMenuLink
 import com.github.jershell.shadcn.components.toast.Toast
 import com.github.jershell.shadcn.components.typography.H4
-import com.github.jershell.shadcn.components.typography.InlineCode
 import com.github.jershell.shadcn.components.typography.P
 import com.github.jershell.shadcn.demoapp.generated.resources.Res
 import com.github.jershell.shadcn.demoapp.generated.resources.navigation_menu_a_modal_window_that_overlays_the_content
@@ -37,7 +36,6 @@ import com.github.jershell.shadcn.demoapp.generated.resources.navigation_menu_in
 import com.github.jershell.shadcn.demoapp.generated.resources.navigation_menu_overview
 import com.github.jershell.shadcn.demoapp.generated.resources.navigation_menu_theming
 import com.github.jershell.shadcn.demoapp.generated.resources.navigation_menu_triggers_an_action_or_event
-import com.github.jershell.shadcn.demoapp.generated.resources.navigation_menu_usage
 import org.jetbrains.compose.resources.stringResource
 
 @Composable
@@ -101,24 +99,30 @@ fun DemoNavigationMenu() {
             }
         }
 
-        P(stringResource(Res.string.navigation_menu_usage))
-        InlineCode(
-            text = """
-                NavigationMenu {
-                    NavigationMenuTrigger("Components") {
-                        NavigationMenuLink(
-                            title = "Button",
-                            description = "Triggers an action.",
-                            onSelect = { ... },
-                        )
-                        NavigationMenuLink("Release notes", onSelect = { ... })
+        CodeUsage(
+            markdown = """
+                ```kotlin
+                import androidx.compose.runtime.Composable
+                import com.github.jershell.shadcn.components.navigationmenu.NavigationMenu
+                import com.github.jershell.shadcn.components.navigationmenu.NavigationMenuLink
+                import com.github.jershell.shadcn.components.toast.Toast
+
+                @Composable
+                fun NavigationMenuExample() {
+                    NavigationMenu {
+                        NavigationMenuTrigger("Components") {
+                            NavigationMenuLink(
+                                title = "Button",
+                                description = "Triggers an action.",
+                                onSelect = { Toast("Button") },
+                            )
+                            NavigationMenuLink("Release notes", onSelect = { Toast("Release notes") })
+                        }
+                        NavigationMenuLink("GitHub", onSelect = { Toast("GitHub") })
                     }
-                    NavigationMenuLink("GitHub", onSelect = { ... })
                 }
-            """.trimIndent(),
-            selected = false,
-            selectEnabled = true,
-            copyEnabled = true,
+                ```
+            """,
         )
     }
 }

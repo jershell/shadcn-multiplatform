@@ -23,8 +23,6 @@ import com.github.jershell.shadcn.components.toggle.ToggleSize
 import com.github.jershell.shadcn.components.toggle.ToggleText
 import com.github.jershell.shadcn.components.toggle.ToggleVariant
 import com.github.jershell.shadcn.components.typography.H4
-import com.github.jershell.shadcn.components.typography.InlineCode
-import com.github.jershell.shadcn.components.typography.Muted
 import com.github.jershell.shadcn.components.typography.P
 import com.github.jershell.shadcn.demoapp.generated.resources.Res
 import com.github.jershell.shadcn.demoapp.generated.resources.toggle_a_two_state_button_that_can_be_either_on_or_off
@@ -36,7 +34,6 @@ import com.github.jershell.shadcn.demoapp.generated.resources.toggle_toggle_bold
 import com.github.jershell.shadcn.demoapp.generated.resources.toggle_toggle_italic
 import com.github.jershell.shadcn.demoapp.generated.resources.toggle_toggle_strikethrough
 import com.github.jershell.shadcn.demoapp.generated.resources.toggle_toggle_underline
-import com.github.jershell.shadcn.demoapp.generated.resources.toggle_usage
 import com.github.jershell.shadcn.demoapp.generated.resources.toggle_with_text
 import org.jetbrains.compose.resources.stringResource
 
@@ -183,28 +180,41 @@ fun DemoToggle() {
             }
         }
 
-        Muted(stringResource(Res.string.toggle_usage))
-        InlineCode(
-            text = """
-                var bold by remember { mutableStateOf(false) }
-                Toggle(
-                    checked = bold,
-                    onCheckedChange = { bold = it },
-                ) {
-                    ToggleIcon(imageVector = Lucide.Bold, contentDescription = null)
+        CodeUsage(
+            markdown = """
+                ```kotlin
+                import androidx.compose.foundation.layout.Arrangement
+                import androidx.compose.foundation.layout.Column
+                import androidx.compose.runtime.*
+                import com.composables.icons.lucide.Bold
+                import com.composables.icons.lucide.Italic
+                import com.composables.icons.lucide.Lucide
+                import com.github.jershell.shadcn.components.toggle.*
+                import com.github.jershell.shadcn.theme.BaseTokens
+
+                @Composable
+                fun ToggleExample() {
+                    Column(verticalArrangement = Arrangement.spacedBy(BaseTokens.token8)) {
+                        var bold by remember { mutableStateOf(false) }
+                        Toggle(
+                            checked = bold,
+                            onCheckedChange = { bold = it },
+                        ) {
+                            ToggleIcon(imageVector = Lucide.Bold, contentDescription = null)
+                        }
+                        var italicText by remember { mutableStateOf(false) }
+                        Toggle(
+                            checked = italicText,
+                            onCheckedChange = { italicText = it },
+                            variant = ToggleVariant.Outline,
+                        ) {
+                            ToggleText("Toggle italic")
+                            ToggleIcon(imageVector = Lucide.Italic, contentDescription = null)
+                        }
+                    }
                 }
-                Toggle(
-                    checked = italicText,
-                    onCheckedChange = { italicText = it },
-                    variant = ToggleVariant.Outline,
-                ) {
-                    ToggleText("Toggle italic")
-                    ToggleIcon(imageVector = Lucide.Italic, contentDescription = null)
-                }
-            """.trimIndent(),
-            selected = false,
-            selectEnabled = true,
-            copyEnabled = true,
+                ```
+            """,
         )
     }
 }

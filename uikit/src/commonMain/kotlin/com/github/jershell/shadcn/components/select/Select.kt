@@ -1,6 +1,7 @@
 package com.github.jershell.shadcn.components.select
 
 import androidx.compose.foundation.Indication
+import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -8,19 +9,32 @@ import androidx.compose.foundation.interaction.collectIsHoveredAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.relocation.BringIntoViewRequester
+import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicText
+import androidx.compose.foundation.text.input.TextFieldState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -31,9 +45,14 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.layout.onPlaced
+import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalWindowInfo
 import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.unit.dp
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import com.composables.icons.lucide.Check
 import com.composables.icons.lucide.ChevronDown
 import com.composables.icons.lucide.Lucide
@@ -42,14 +61,18 @@ import com.composeunstyled.AnchorSide
 import com.composeunstyled.DropdownMenuPanel
 import com.composeunstyled.DropdownMenuPanelScope
 import com.composeunstyled.DropdownMenuScope
-import com.composeunstyled.MenuItem
+import com.composeunstyled.UnstyledDropdownMenuItem
 import com.composeunstyled.UnstyledButton
 import com.composeunstyled.UnstyledDropdownMenu
 import com.composeunstyled.UnstyledHorizontalSeparator
 import com.composeunstyled.UnstyledIcon
 import com.composeunstyled.focusRing
 import com.composeunstyled.theme.Theme
+import com.github.jershell.shadcn.components.picker.LocalPickerPresentation
+import com.github.jershell.shadcn.components.picker.PickerPresentation
+import com.github.jershell.shadcn.components.picker.PickerSheet
 import com.github.jershell.shadcn.models.DataItem
+import com.github.jershell.shadcn.theme.BaseTokens
 import com.github.jershell.shadcn.theme.ColorProps
 import com.github.jershell.shadcn.theme.ColorTokens
 import com.github.jershell.shadcn.theme.DimProps
@@ -58,43 +81,108 @@ import com.github.jershell.shadcn.theme.Effects
 import com.github.jershell.shadcn.theme.TwDimensions
 import com.github.jershell.shadcn.theme.TypographyStyles
 import com.github.jershell.shadcn.generated.resources.Res
+import com.github.jershell.shadcn.components.input.Input
+import com.github.jershell.shadcn.generated.resources.select_empty
 import com.github.jershell.shadcn.generated.resources.select_placeholder
+import com.github.jershell.shadcn.generated.resources.select_search
 
-internal class SelectState<T>(
-    val items: List<DataItem<T>>,
-    val selected: Set<Int>,
+private class SelectState(
+    val value: String?,
     val multiple: Boolean,
-    val enabled: Boolean,
-    val onSelectedChange: (Set<Int>) -> Unit,
     val open: MutableState<Boolean>,
+    val closeOnSelect: Boolean,
+    val sheet: Boolean,
+)
+
+private val LocalSelectState = compositionLocalOf<SelectState?> { null }
+private val LocalSelectItemEnabled = compositionLocalOf { true }
+
+private fun <K> Set<K>.toggled(key: K): Set<K> = if (key in this) this - key else this + key
+
+/** Single selection by a stable key. A null key can represent an explicit empty option. */
+@Composable
+fun <T : Any, K> Select(
+    items: List<T>,
+    selected: K?,
+    onSelectedChange: (K) -> Unit,
+    itemKey: (T) -> K,
+    itemLabel: @Composable (T) -> String,
+    modifier: Modifier = Modifier,
+    placeholder: String = stringResource(Res.string.select_placeholder),
+    enabled: Boolean = true,
+    itemEnabled: (T) -> Boolean = { true },
+    searchable: Boolean = false,
+    matchTriggerWidth: Boolean = false,
+    panelMaxHeight: Dp = BaseTokens.token384,
+    panelModifier: Modifier = Modifier,
+    presentation: PickerPresentation = LocalPickerPresentation.current,
+    closeOnSelect: Boolean = true,
+    itemContent: (@Composable (item: T, selected: Boolean, onClick: () -> Unit) -> Unit)? = null,
 ) {
-    fun isSelected(item: DataItem<T>): Boolean = item.key in selected
-
-    fun toggle(item: DataItem<T>) {
-        if (!enabled || !item.enabled) return
-
-        val current = selected
-        val new = if (multiple) {
-            if (item.key in current) current - item.key else current + item.key
-        } else {
-            setOf(item.key)
-        }
-        onSelectedChange(new)
-
-        if (!multiple) {
-            open.value = false
-        }
-    }
-
-    fun selectedTitle(): String? = items.firstOrNull { it.key in selected }?.title
-
-    fun selectedTitles(): List<String> = items.filter { it.key in selected }.map { it.title }
+    SelectControl(
+        items = items,
+        isSelected = { it == selected },
+        onSelect = onSelectedChange,
+        itemKey = itemKey,
+        itemLabel = itemLabel,
+        itemEnabled = itemEnabled,
+        modifier = modifier,
+        placeholder = placeholder,
+        enabled = enabled,
+        multiple = false,
+        searchable = searchable,
+        matchTriggerWidth = matchTriggerWidth,
+        panelMaxHeight = panelMaxHeight,
+        panelModifier = panelModifier,
+        presentation = presentation,
+        closeOnSelect = closeOnSelect,
+        itemContent = itemContent,
+    )
 }
 
-internal val LocalSelectState = compositionLocalOf<SelectState<*>?> { null }
+/** Multiple selection. Changes preserve keys outside the filtered or loaded list. */
+@Composable
+fun <T : Any, K> MultiSelect(
+    items: List<T>,
+    selected: Set<K>,
+    onSelectedChange: (Set<K>) -> Unit,
+    itemKey: (T) -> K,
+    itemLabel: @Composable (T) -> String,
+    modifier: Modifier = Modifier,
+    placeholder: String = stringResource(Res.string.select_placeholder),
+    enabled: Boolean = true,
+    itemEnabled: (T) -> Boolean = { true },
+    searchable: Boolean = false,
+    matchTriggerWidth: Boolean = false,
+    panelMaxHeight: Dp = BaseTokens.token384,
+    panelModifier: Modifier = Modifier,
+    presentation: PickerPresentation = LocalPickerPresentation.current,
+    closeOnSelect: Boolean = false,
+    itemContent: (@Composable (item: T, selected: Boolean, onClick: () -> Unit) -> Unit)? = null,
+) {
+    SelectControl(
+        items = items,
+        isSelected = { it in selected },
+        onSelect = { onSelectedChange(selected.toggled(it)) },
+        itemKey = itemKey,
+        itemLabel = itemLabel,
+        itemEnabled = itemEnabled,
+        modifier = modifier,
+        placeholder = placeholder,
+        enabled = enabled,
+        multiple = true,
+        searchable = searchable,
+        matchTriggerWidth = matchTriggerWidth,
+        panelMaxHeight = panelMaxHeight,
+        panelModifier = panelModifier,
+        presentation = presentation,
+        closeOnSelect = closeOnSelect,
+        itemContent = itemContent,
+    )
+}
 
 /**
- * A styled select component built on top of [UnstyledDropdownMenu].
+ * A select with a dropdown menu or a bottom sheet.
  *
  * Items are provided as [DataItem] values. The selection is tracked by the item's [DataItem.key]
  * and exposed through [selected] / [onSelectedChange].
@@ -106,7 +194,8 @@ internal val LocalSelectState = compositionLocalOf<SelectState<*>?> { null }
  * @param multiple Whether multiple items can be selected.
  * @param enabled Whether the select trigger is interactive.
  * @param panelModifier Modifier applied to the popup panel.
- * @param itemContent Custom renderer for a popup item. Receives the item, its selection state and
+ * @param closeOnSelect Close after a choice. Defaults to true for single selection.
+ * @param itemContent Custom renderer shared by both presentations. Receives the item, its selection state and
  *   a click handler that should be wired to the rendered row.
  */
 @Composable
@@ -119,67 +208,167 @@ fun <T> Select(
     multiple: Boolean = false,
     enabled: Boolean = true,
     panelModifier: Modifier = Modifier,
-    itemContent: @Composable DropdownMenuPanelScope.(
+    presentation: PickerPresentation = LocalPickerPresentation.current,
+    closeOnSelect: Boolean = !multiple,
+    itemContent: @Composable (
         item: DataItem<T>,
         selected: Boolean,
         onClick: () -> Unit,
     ) -> Unit = { item, isSelected, onClick ->
-        DefaultSelectItem(item, isSelected, onClick)
+        DefaultSelectItem(item.title, item.enabled, isSelected, onClick)
     },
 ) {
-    var open by remember { mutableStateOf(false) }
-    val state = remember(items, selected, multiple, enabled, onSelectedChange) {
-        SelectState(
-            items = items,
-            selected = selected,
-            multiple = multiple,
-            enabled = enabled,
-            onSelectedChange = onSelectedChange,
-            open = mutableStateOf(open),
-        )
-    }
-    state.open.value = open
+    SelectControl(
+        items = items,
+        isSelected = { it in selected },
+        onSelect = { onSelectedChange(if (multiple) selected.toggled(it) else setOf(it)) },
+        itemKey = { it.key },
+        itemLabel = { it.title },
+        itemEnabled = { it.enabled },
+        modifier = modifier,
+        placeholder = placeholder,
+        enabled = enabled,
+        multiple = multiple,
+        searchable = false,
+        matchTriggerWidth = false,
+        panelMaxHeight = BaseTokens.token384,
+        panelModifier = panelModifier,
+        presentation = presentation,
+        closeOnSelect = closeOnSelect,
+        itemContent = itemContent,
+    )
+}
 
+@Composable
+private fun <T : Any, K> SelectControl(
+    items: List<T>,
+    isSelected: (K) -> Boolean,
+    onSelect: (K) -> Unit,
+    itemKey: (T) -> K,
+    itemLabel: @Composable (T) -> String,
+    itemEnabled: (T) -> Boolean,
+    modifier: Modifier,
+    placeholder: String,
+    enabled: Boolean,
+    multiple: Boolean,
+    searchable: Boolean,
+    matchTriggerWidth: Boolean,
+    panelMaxHeight: Dp,
+    panelModifier: Modifier,
+    presentation: PickerPresentation,
+    closeOnSelect: Boolean,
+    itemContent: (@Composable (T, Boolean, () -> Unit) -> Unit)?,
+) {
+    val open = remember(enabled) { mutableStateOf(false) }
+    val search = remember(open.value, searchable) { if (searchable) TextFieldState() else null }
+    var triggerWidth by remember { mutableIntStateOf(0) }
+    val sheet = presentation is PickerPresentation.BottomSheet
+    val value = if (multiple) {
+        items.filter { isSelected(itemKey(it)) }
+            .takeIf { it.isNotEmpty() }?.map { itemLabel(it) }?.joinToString(", ")
+    } else {
+        items.firstOrNull { isSelected(itemKey(it)) }?.let { itemLabel(it) }
+    }
+    val state = SelectState(value, multiple, open, closeOnSelect, sheet)
     CompositionLocalProvider(LocalSelectState provides state) {
-        UnstyledDropdownMenu(
-            expanded = open,
-            onExpandedChange = { open = it },
-            modifier = modifier,
-            side = AnchorSide.Bottom,
-            alignment = AnchorAlignment.Start,
-            sideOffset = TwDimensions.gapGapToken1,
-            panel = {
-                SelectPanel(modifier = panelModifier) {
-                    items.forEach { item ->
-                        val isSelected = state.isSelected(item)
-                        itemContent(item, isSelected, { state.toggle(item) })
+        val trigger: @Composable () -> Unit = {
+            SelectTrigger(
+                onClick = { open.value = !open.value },
+                modifier = if (matchTriggerWidth && !sheet) {
+                    Modifier.onSizeChanged { triggerWidth = it.width }
+                } else Modifier,
+                enabled = enabled,
+                placeholder = placeholder,
+            )
+        }
+        val options: @Composable () -> Unit = {
+            val query = search?.text?.toString()?.trim().orEmpty()
+            var hasResults = false
+            items.forEach { item ->
+                val id = itemKey(item)
+                key(id) {
+                    val label = itemLabel(item)
+                    if (query.isEmpty() || label.contains(query, ignoreCase = true)) {
+                        hasResults = true
+                        val selected = isSelected(id)
+                        val selectable = itemEnabled(item)
+                        val select = {
+                            if (enabled && selectable) {
+                                onSelect(id)
+                                if (closeOnSelect) open.value = false
+                            }
+                        }
+                        if (itemContent == null) {
+                            DefaultSelectItem(label, selectable, selected, select)
+                        } else {
+                            CompositionLocalProvider(LocalSelectItemEnabled provides selectable) {
+                                itemContent(item, selected, select)
+                            }
+                        }
                     }
                 }
-            },
-            anchor = {
-                SelectTrigger(
-                    onClick = { open = !open },
-                    enabled = enabled,
-                    placeholder = placeholder,
-                )
-            },
-        )
+            }
+            if (!hasResults && search != null) {
+                SelectLabel(stringResource(Res.string.select_empty))
+            }
+        }
+        when (presentation) {
+            PickerPresentation.Popup -> UnstyledDropdownMenu(
+                expanded = open.value,
+                onExpandedChange = { open.value = enabled && it },
+                modifier = modifier,
+                side = AnchorSide.Bottom,
+                alignment = AnchorAlignment.Start,
+                sideOffset = TwDimensions.gapGapToken1,
+                panel = {
+                    val width = if (matchTriggerWidth && triggerWidth > 0) {
+                        with(LocalDensity.current) { triggerWidth.toDp() }
+                    } else BaseTokens.token240
+                    SelectPanel(panelModifier, width, panelMaxHeight, search) { options() }
+                },
+                anchor = trigger,
+            )
+            is PickerPresentation.BottomSheet -> {
+                Box(modifier, propagateMinConstraints = true) { trigger() }
+                PickerSheet(open.value, { open.value = it }, presentation) {
+                    if (search != null) SelectSearch(search)
+                    options()
+                }
+            }
+        }
     }
 }
 
 @Composable
+private fun SelectSearch(search: TextFieldState) {
+    Input(
+        state = search,
+        placeholder = stringResource(Res.string.select_search),
+        modifier = Modifier.padding(TwDimensions.paddingPxToken1),
+    )
+}
+
+@Composable
 private fun DropdownMenuScope.SelectPanel(
-    modifier: Modifier = Modifier,
+    modifier: Modifier,
+    width: Dp,
+    maxHeight: Dp,
+    search: TextFieldState?,
     content: @Composable DropdownMenuPanelScope.() -> Unit,
 ) {
     val colors = resolveSelectPanelColors()
+    val insets = WindowInsets.safeDrawing.asPaddingValues()
+    val available = LocalWindowInfo.current.containerDpSize.height -
+        insets.calculateTopPadding() - insets.calculateBottomPadding()
     val radius = Theme[DimProps][DimTokens.radiusMd]
     val borderWidth = Theme[DimProps][DimTokens.borderWidth]
     val shape = RoundedCornerShape(radius)
 
-    DropdownMenuPanel(
-        modifier = modifier
-            .width(240.dp)
+    Column(
+        modifier = Modifier.heightIn(max = available.coerceAtLeast(TwDimensions.heightHToken9))
+            .then(modifier)
+            .width(width)
+            .heightIn(max = maxHeight)
             .clip(shape)
             .shadow(
                 elevation = Effects.boxShadowShadowMdToken0.radius,
@@ -191,24 +380,29 @@ private fun DropdownMenuScope.SelectPanel(
             .background(colors.background)
             .border(borderWidth, colors.border, shape)
             .padding(vertical = TwDimensions.paddingPxToken1),
-        content = content,
-    )
+    ) {
+        if (search != null) SelectSearch(search)
+        val scroll = remember(search?.text?.toString()) { ScrollState(0) }
+        DropdownMenuPanel(
+            modifier = Modifier.fillMaxWidth().verticalScroll(scroll),
+            content = content,
+        )
+    }
 }
 
 @Composable
-private fun <T> DropdownMenuPanelScope.DefaultSelectItem(
-    item: DataItem<T>,
+private fun DefaultSelectItem(
+    label: String,
+    enabled: Boolean,
     selected: Boolean,
     onClick: () -> Unit,
 ) {
-    val state = LocalSelectState.current
     SelectItem(
         selected = selected,
         onClick = onClick,
-        enabled = item.enabled,
-        closeOnClick = !(state?.multiple ?: false),
+        enabled = enabled,
     ) {
-        SelectItemText(item.title)
+        SelectItemText(label)
         if (selected) {
             SelectItemIndicator()
         }
@@ -281,18 +475,15 @@ fun SelectValue(
 ) {
     val state = LocalSelectState.current
     val colors = resolveSelectTriggerColors()
-    val text = when {
-        state == null || state.selected.isEmpty() -> placeholder
-        state.multiple -> state.selectedTitles().joinToString(", ")
-        else -> state.selectedTitle() ?: placeholder
-    }
-    val color = if (state?.selected?.isEmpty() != false) colors.placeholder else colors.content
+    val text = state?.value ?: placeholder
+    val color = if (state?.value == null) colors.placeholder else colors.content
 
     BasicText(
         text = text,
         modifier = modifier,
         style = TypographyStyles.textSmRegular.copy(color = color),
         maxLines = 1,
+        overflow = TextOverflow.Ellipsis,
     )
 }
 
@@ -315,15 +506,15 @@ fun SelectIcon(
 }
 
 /**
- * A selectable row inside the popup. Must be rendered inside [Select] or [SelectPanel].
+ * A selectable row inside a [Select] popup or bottom sheet.
  */
 @Composable
-fun DropdownMenuPanelScope.SelectItem(
+fun SelectItem(
     selected: Boolean,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
-    enabled: Boolean = true,
-    closeOnClick: Boolean = true,
+    enabled: Boolean = LocalSelectItemEnabled.current,
+    closeOnClick: Boolean = LocalSelectState.current?.closeOnSelect ?: true,
     interactionSource: MutableInteractionSource? = null,
     indication: Indication? = null,
     content: @Composable RowScope.() -> Unit,
@@ -342,13 +533,26 @@ fun DropdownMenuPanelScope.SelectItem(
     val contentColor = if (selected) colors.selectedContent else colors.content
 
     CompositionLocalProvider(LocalSelectItemContentColor provides contentColor) {
-        MenuItem(
-            onClick = onClick,
+        val state = LocalSelectState.current
+        val sheet = state?.sheet == true
+        val reveal = remember {
+            if (selected && !sheet && state?.multiple == false) BringIntoViewRequester() else null
+        }
+        val itemModifier = if (reveal == null) modifier else {
+            var placed by remember { mutableStateOf(false) }
+            if (placed) LaunchedEffect(reveal) { reveal.bringIntoView() }
+            modifier.bringIntoViewRequester(reveal).onPlaced { placed = true }
+        }
+        UnstyledDropdownMenuItem(
+            onClick = {
+                onClick()
+                if (sheet && closeOnClick) state.open.value = false
+            },
             enabled = enabled,
-            closeOnClick = closeOnClick,
+            closeOnClick = !sheet && closeOnClick,
             interactionSource = interactionSourceOrDefault,
             indication = indication,
-            modifier = modifier
+            modifier = itemModifier
                 .alpha(if (enabled) 1f else 0.5f)
                 .padding(horizontal = TwDimensions.paddingPxToken1, vertical = TwDimensions.paddingPPx)
                 .fillMaxWidth()
@@ -358,10 +562,10 @@ fun DropdownMenuPanelScope.SelectItem(
                     horizontal = TwDimensions.paddingPxToken2,
                     vertical = TwDimensions.paddingPxToken1,
                 ),
-                //.defaultMinSize(minHeight = TwDimensions.heightHToken8),
             content = {
                 Row(
-                    modifier = Modifier.fillMaxWidth(),
+                    modifier = if (sheet) Modifier.fillMaxWidth().defaultMinSize(minHeight = BaseTokens.token44)
+                    else Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.spacedBy(TwDimensions.gapGapToken2),
                     verticalAlignment = Alignment.CenterVertically,
                     content = content,

@@ -13,8 +13,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.github.jershell.shadcn.components.radio.RadioGroup
 import com.github.jershell.shadcn.components.typography.H4
-import com.github.jershell.shadcn.components.typography.InlineCode
-import com.github.jershell.shadcn.components.typography.Muted
 import com.github.jershell.shadcn.components.typography.P
 import com.github.jershell.shadcn.models.DataItem
 import com.github.jershell.shadcn.demoapp.generated.resources.Res
@@ -24,7 +22,6 @@ import com.github.jershell.shadcn.demoapp.generated.resources.radio_disabled_gro
 import com.github.jershell.shadcn.demoapp.generated.resources.radio_enterprise
 import com.github.jershell.shadcn.demoapp.generated.resources.radio_free
 import com.github.jershell.shadcn.demoapp.generated.resources.radio_pro
-import com.github.jershell.shadcn.demoapp.generated.resources.radio_usage
 import org.jetbrains.compose.resources.stringResource
 
 @Composable
@@ -60,19 +57,25 @@ fun DemoRadio() {
             )
         }
 
-        Muted(stringResource(Res.string.radio_usage))
-        InlineCode(
-            text = """
-                var selected by remember { mutableStateOf<Int?>(null) }
-                RadioGroup(
-                    items = items,
-                    selectedKey = selected,
-                    onSelectedChange = { selected = it },
-                )
-            """.trimIndent(),
-            selected = false,
-            selectEnabled = true,
-            copyEnabled = true,
+        CodeUsage(
+            markdown = """
+                ```kotlin
+                import androidx.compose.runtime.*
+                import com.github.jershell.shadcn.components.radio.RadioGroup
+                import com.github.jershell.shadcn.models.DataItem
+
+                @Composable
+                fun RadioExample() {
+                    val items = listOf(DataItem(1, "Free", "free"), DataItem(2, "Pro", "pro"))
+                    var selected by remember { mutableStateOf<Int?>(null) }
+                    RadioGroup(
+                        items = items,
+                        selectedKey = selected,
+                        onSelectedChange = { selected = it },
+                    )
+                }
+                ```
+            """,
         )
     }
 }

@@ -16,8 +16,6 @@ import com.github.jershell.shadcn.components.button.ButtonSize
 import com.github.jershell.shadcn.components.button.ButtonText
 import com.github.jershell.shadcn.components.button.ButtonVariant
 import com.github.jershell.shadcn.components.typography.H4
-import com.github.jershell.shadcn.components.typography.InlineCode
-import com.github.jershell.shadcn.components.typography.Muted
 import com.github.jershell.shadcn.components.typography.P
 import com.github.jershell.shadcn.demoapp.generated.resources.Res
 import com.github.jershell.shadcn.demoapp.generated.resources.button_button
@@ -37,7 +35,6 @@ import com.github.jershell.shadcn.demoapp.generated.resources.button_sizes
 import com.github.jershell.shadcn.demoapp.generated.resources.button_small
 import com.github.jershell.shadcn.demoapp.generated.resources.button_submit
 import com.github.jershell.shadcn.demoapp.generated.resources.button_the_aria_invalid_state_destructive_border_and_fo
-import com.github.jershell.shadcn.demoapp.generated.resources.button_usage
 import com.github.jershell.shadcn.demoapp.generated.resources.button_with_icon
 import org.jetbrains.compose.resources.stringResource
 
@@ -132,19 +129,31 @@ fun DemoButton() {
             }
         }
 
-        Muted(stringResource(Res.string.button_usage))
-        InlineCode(
-            text = """
-                Button(onClick = {}) {
-                    ButtonText("Button")
+        CodeUsage(
+            markdown = """
+                ```kotlin
+                import androidx.compose.foundation.layout.Arrangement
+                import androidx.compose.foundation.layout.Column
+                import androidx.compose.runtime.*
+                import com.github.jershell.shadcn.components.button.Button
+                import com.github.jershell.shadcn.components.button.ButtonText
+                import com.github.jershell.shadcn.components.button.ButtonVariant
+                import com.github.jershell.shadcn.theme.BaseTokens
+
+                @Composable
+                fun ButtonExample() {
+                    Column(verticalArrangement = Arrangement.spacedBy(BaseTokens.token8)) {
+                        var count by remember { mutableIntStateOf(0) }
+                        Button(onClick = { count++ }) {
+                            ButtonText("Clicks: ${'$'}count")
+                        }
+                        Button(onClick = { count = 0 }, variant = ButtonVariant.Outline) {
+                            ButtonText("Reset")
+                        }
+                    }
                 }
-                Button(onClick = {}, variant = ButtonVariant.Outline) {
-                    ButtonText("Outline")
-                }
-            """.trimIndent(),
-            selected = false,
-            selectEnabled = true,
-            copyEnabled = true,
+                ```
+            """,
         )
     }
 }
