@@ -27,10 +27,12 @@ private val exampleWeek = listOf(
 fun DemoScheduleEditor() {
     var periods by remember { mutableStateOf(exampleWeek) }
     var pending by remember { mutableStateOf(false) }
+    val selectionHint = stringResource(Res.string.schedule_selection_hint)
     Muted(stringResource(Res.string.schedule_controls))
     ScheduleEditor(
         periods = periods,
         onPeriodsChange = { periods = it },
+        selectionHint = selectionHint,
         onPendingEditChange = { pending = it },
     )
     Muted(stringResource(Res.string.schedule_count, periods.size))
@@ -62,6 +64,7 @@ fun DemoScheduleEditor() {
                 ScheduleEditor(
                     periods = periods,
                     onPeriodsChange = { periods = it },
+                    selectionHint = "$selectionHint",
                 )
             }
             ```

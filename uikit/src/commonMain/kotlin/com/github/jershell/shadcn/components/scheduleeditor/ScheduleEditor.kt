@@ -53,6 +53,7 @@ import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.drawText
@@ -138,6 +139,34 @@ private val GridBorderWidth = BaseTokens.n0_5
 fun ScheduleEditor(
     periods: List<WorkPeriod>,
     onPeriodsChange: (List<WorkPeriod>) -> Unit,
+    modifier: Modifier = Modifier,
+    maxPeriodsPerDay: Int? = 2,
+    validateEdit: (List<WorkPeriod>) -> String? = { null },
+    onPendingEditChange: (Boolean) -> Unit = {},
+    canStoreCopy: (List<WorkPeriod>) -> Boolean = { validateEdit(it) == null },
+) {
+    ScheduleEditor(
+        periods = periods,
+        onPeriodsChange = onPeriodsChange,
+        selectionHint = null,
+        modifier = modifier,
+        maxPeriodsPerDay = maxPeriodsPerDay,
+        validateEdit = validateEdit,
+        onPendingEditChange = onPendingEditChange,
+        canStoreCopy = canStoreCopy,
+    )
+}
+
+/**
+ * Displays [selectionHint] above the grid until a cell or interval has focus.
+ * Long hints wrap and keep their space while the time range is visible.
+ * Pass null to use the built-in localized hint.
+ */
+@Composable
+fun ScheduleEditor(
+    periods: List<WorkPeriod>,
+    onPeriodsChange: (List<WorkPeriod>) -> Unit,
+    selectionHint: String?,
     modifier: Modifier = Modifier,
     maxPeriodsPerDay: Int? = 2,
     validateEdit: (List<WorkPeriod>) -> String? = { null },
@@ -392,14 +421,25 @@ fun ScheduleEditor(
                 modifier = Modifier.fillMaxWidth(),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                Text(
-                    text = focus?.label(dayNames) ?: stringResource(Res.string.schedule_select_cells),
-                    style = TypographyStyles.textSmMedium,
-                    color = if (focus == null) mutedForeground else foreground,
-                    modifier = Modifier.weight(1f),
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                )
+                Box(Modifier.weight(1f), contentAlignment = Alignment.CenterStart) {
+                    if (selectionHint != null) {
+                        Text(
+                            text = selectionHint,
+                            style = TypographyStyles.textSmMedium,
+                            color = mutedForeground,
+                            modifier = if (focus == null) Modifier else Modifier.clearAndSetSemantics {}.drawWithContent {},
+                        )
+                    }
+                    if (focus != null || selectionHint == null) {
+                        Text(
+                            text = focus?.label(dayNames) ?: stringResource(Res.string.schedule_select_cells),
+                            style = TypographyStyles.textSmMedium,
+                            color = if (focus == null) mutedForeground else foreground,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                        )
+                    }
+                }
                 PeriodAction(
                     icon = Lucide.Pencil,
                     label = stringResource(Res.string.schedule_edit_period),

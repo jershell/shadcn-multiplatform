@@ -13,8 +13,8 @@ android {
         minSdk = 24
 
         applicationId = "com.github.jershell.shadcn.androidApp"
-        versionCode = 1
-        versionName = "1.0.0"
+        versionCode = libs.versions.demoBuild.get().toInt()
+        versionName = libs.versions.libversion.get()
     }
 
     compileOptions {

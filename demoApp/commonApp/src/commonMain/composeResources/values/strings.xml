@@ -1297,7 +1297,8 @@
     <string name="datetime_optional">Optional date and time</string>
     <string name="datetime_empty">No date or time</string>
     <string name="datetime_appointment">Weekday appointments from 09:00 to 18:00 in 30-minute steps</string>
-    <string name="schedule_controls">Select two empty cells to create an interval. Select a filled cell to edit, copy or delete it. Double-click to edit minutes. On a keyboard use Delete to remove and Escape to deselect.</string>
+    <string name="schedule_selection_hint">Select the first and last empty cells of a shift. Select the same cell twice for a 30-minute shift.</string>
+    <string name="schedule_controls">Select a filled cell to edit, copy or delete its interval. Double-click to edit minutes. Press Delete to remove the interval or Escape to deselect it.</string>
     <string name="schedule_count">Intervals: %1$d</string>
     <string name="schedule_reset">Restore example</string>
     <string name="tree_drinks">Drinks</string>

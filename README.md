@@ -25,7 +25,7 @@ shadcn/ui components for Compose Multiplatform, built on top of [compose-unstyle
 
 ## Compatibility
 
-The [version catalog](gradle/libs.versions.toml) defines the toolchain for `1.2.0`.
+The [version catalog](gradle/libs.versions.toml) defines the toolchain for `1.2.1`.
 
 | Tool | Version |
 |---|---|
@@ -39,13 +39,13 @@ The [version catalog](gradle/libs.versions.toml) defines the toolchain for `1.2.
 ## Getting started
 
 Add the library to the shared source set in a Compose Multiplatform project that uses Maven Central.
-The examples below target `1.2.0`.
+The examples below target `1.2.1`.
 
 ```kotlin
 kotlin {
     sourceSets {
         commonMain.dependencies {
-            implementation("com.github.jershell:shadcn-multiplatform:1.2.0")
+            implementation("com.github.jershell:shadcn-multiplatform:1.2.1")
         }
     }
 }
@@ -79,6 +79,11 @@ fun App() {
     }
 }
 ```
+
+### Upgrading from 1.2.0
+
+Existing `ScheduleEditor` calls keep their original signature and localized prompt.
+To customize the prompt, pass [`selectionHint`](#weekly-schedule-editor) to the new overload.
 
 ### Upgrading from 1.1.1-dev
 
@@ -181,14 +186,36 @@ a draft. Cancel and dismissal discard it. Editing the date preserves the origina
 including seconds and fractions, even when the time wheel uses a larger minute step.
 TimeTicker accepts inclusive bounds and a minute step that restarts at each hour.
 
-ScheduleEditor treats the end of each interval as exclusive. Use `00:00` to start a day
+The demo uses sheets on phones in either orientation and in windows narrower than 600 dp. The **Use bottom sheet** switch on picker
+pages lets you preview either mode at any window width.
+
+### Weekly schedule editor
+
+`ScheduleEditor` treats the end of each interval as exclusive. Use `00:00` to start a day
 and `24:00` to end it. An interval from `23:59` to `24:00` lasts exactly one minute.
 Sunday at `24:00` corresponds to Monday at `00:00` on the weekly grid.
 `WorkPeriod` stores both endpoints in minutes from Monday at midnight.
 An end before the start wraps into the next week. Equal endpoints cover the full week.
 
-The demo uses sheets on phones in either orientation and in windows narrower than 600 dp. The **Use bottom sheet** switch on picker
-pages lets you preview either mode at any window width.
+Pass a localized string to `selectionHint` to explain how to create a shift. The hint wraps
+above the grid. Hovering over a cell or selecting a range shows the corresponding times
+in the same space. Omit the argument or pass `null` to use the built-in translation.
+
+```kotlin
+import androidx.compose.runtime.*
+import com.github.jershell.shadcn.components.scheduleeditor.ScheduleEditor
+import com.github.jershell.shadcn.components.scheduleeditor.WorkPeriod
+
+@Composable
+fun OpeningHours() {
+    var periods by remember { mutableStateOf(listOf(WorkPeriod(9 * 60, 17 * 60))) }
+    ScheduleEditor(
+        periods = periods,
+        onPeriodsChange = { periods = it },
+        selectionHint = "Select the first and last empty cells of a shift.",
+    )
+}
+```
 
 ### Calendar and date fields
 
@@ -637,7 +664,10 @@ You can also run the Android app from Android Studio.
 
 ### iOS
 
-Open `demoApp/iosApp/iosApp.xcodeproj` in Xcode and run the iOS app.
+Open `demoApp/iosApp/iosApp.xcodeproj` in Xcode and run the iOS app on an arm64 simulator
+or device. The **Build SharedUI** phase builds `:demoApp:commonApp` before compiling Swift.
+If Xcode blocks the Gradle script, check the project settings against the
+[Kotlin direct integration guide](https://kotlinlang.org/docs/multiplatform/multiplatform-direct-integration.html).
 
 ### Web (Wasm)
 
@@ -647,6 +677,16 @@ Build the production site with `./gradlew :demoApp:webApp:wasmJsBrowserDistribut
 The output goes to `demoApp/webApp/build/dist/wasmJs/productionExecutable/`.
 The [Pages workflow](.github/workflows/pages.yml) deploys the [live demo](https://jershell.github.io/shadcn-multiplatform/)
 separately from the library release.
+
+### Updating package versions
+
+Set `libversion` in [the version catalog](gradle/libs.versions.toml) and increment `demoBuild`
+for a new mobile build. Android uses these values for `versionName` and `versionCode`.
+The desktop package and iOS marketing version use the numeric part of the SDK version.
+
+Run `python3 scripts/sync_ios_version.py` with Python 3.11 or newer. Keep the generated
+[Version.xcconfig](demoApp/iosApp/Version.xcconfig) alongside the catalog change so both
+Debug and Release use the new version and build number when opened directly in Xcode.
 
 ## Theme tokens regeneration
 

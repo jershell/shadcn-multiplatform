@@ -1,5 +1,6 @@
 [versions]
-libversion = "1.2.0"
+libversion = "1.2.1"
+demoBuild = "2"
 
 charts = "3.2.0"
 iconsTabler = "2.2.1"

@@ -5,7 +5,28 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [1.2.0] - Unreleased
+## [1.2.1] - 2027-01-02
+
+### Added
+
+- `ScheduleEditor` accepts a custom `selectionHint` above the weekly grid. Long instructions
+  wrap and keep the grid in place when a time range replaces the hint. The original overload
+  retains its localized prompt and JVM signature, including support for a trailing `canStoreCopy` lambda.
+- The [weekly schedule example](README.md#weekly-schedule-editor) and the interactive demo
+  show how to customize the prompt.
+
+### Changed
+
+- The Android, desktop and iOS demo packages follow the SDK version. Android and iOS
+  use build number 2 for this release.
+
+### Fixed
+
+- The iOS demo uses the `SharedUI` framework from `:demoApp:commonApp`. The Xcode build
+  phase runs Gradle from the repository root, and the app initializes Koin before rendering
+  the first screen.
+
+## [1.2.0] - 2026-12-26
 
 ### Added
 

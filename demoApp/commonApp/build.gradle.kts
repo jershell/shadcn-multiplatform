@@ -104,7 +104,7 @@ kotlin {
         .configureEach {
             binaries {
                 framework {
-                    baseName = "uikit-test-app"
+                    baseName = "SharedUI"
                     isStatic = true
                 }
             }

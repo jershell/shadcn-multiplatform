@@ -17,7 +17,7 @@ compose.desktop {
         nativeDistributions {
             targetFormats(TargetFormat.Dmg, TargetFormat.Msi, TargetFormat.Deb)
             packageName = "shadcn-multiplatform"
-            packageVersion = "1.0.0"
+            packageVersion = libs.versions.libversion.get().substringBefore('-')
 
             linux {
                 iconFile.set(project.file("appIcons/LinuxIcon.png"))
